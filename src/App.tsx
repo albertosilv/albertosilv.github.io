@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'react';
+import { CommandPalette } from './components/CommandPalette';
+import { Footer } from './components/Footer';
+import { Navbar } from './components/Navbar';
+import { useHashRoute } from './hooks/useHashRoute';
+import { ContactPage } from './pages/ContactPage';
+import { ExperiencePage } from './pages/ExperiencePage';
+import { HomePage } from './pages/HomePage';
+import { ProjectsPage } from './pages/ProjectsPage';
+import { ServicesPage } from './pages/ServicesPage';
+
+function getInitialTheme(): 'dark' | 'light' {
+  if (typeof window === 'undefined') return 'dark';
+  const stored = window.localStorage.getItem('portfolio-theme');
+  if (stored === 'light' || stored === 'dark') return stored;
+  return 'dark';
+}
+
+export function App() {
+  const { route, navigate } = useHashRoute();
+  const [theme, setTheme] = useState<'dark' | 'light'>(getInitialTheme);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    window.localStorage.setItem('portfolio-theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  function toggleTheme() {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)] transition-colors duration-200">
+      <a
+        href="#conteudo-principal"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[var(--text)] focus:px-3 focus:py-2 focus:text-xs focus:font-medium focus:text-[var(--bg)]"
+      >
+        Pular para o conteúdo principal
+      </a>
+
+      <Navbar
+        route={route}
+        onNavigate={navigate}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onOpenCommandPalette={() => setPaletteOpen(true)}
+      />
+
+      <main id="conteudo-principal" className="flex-1">
+        {route === '/' && (
+          <HomePage
+            theme={theme}
+            onNavigate={navigate}
+            onOpenCommandPalette={() => setPaletteOpen(true)}
+          />
+        )}
+        {route === '/experiencia' && <ExperiencePage />}
+        {route === '/projetos' && <ProjectsPage />}
+        {route === '/servicos' && <ServicesPage onNavigate={navigate} />}
+        {route === '/contato' && <ContactPage />}
+      </main>
+
+      <Footer />
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={navigate}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    </div>
+  );
+}
+
+export default App;
