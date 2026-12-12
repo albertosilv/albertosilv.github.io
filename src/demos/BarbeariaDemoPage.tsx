@@ -7,11 +7,13 @@ import {
   MapPin,
   MessageCircle,
   Phone,
+  Plus,
   Scissors,
   ShoppingBag,
   Star,
   Trash2,
   User,
+  X,
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
@@ -23,19 +25,19 @@ interface BarbeariaDemoPageProps {
 }
 
 const SERVICES = [
-  { id: 'corte', name: 'Corte Degradê / Social', duration: 35, price: 45, tag: 'Mais pedido' },
-  { id: 'barba', name: 'Barba Terapia (Toalha Quente)', duration: 25, price: 35, tag: 'Relax' },
-  { id: 'combo', name: 'Combo Corte + Barba', duration: 55, price: 70, tag: 'Economize R$ 10' },
+  { id: 'corte', name: 'Corte Degradê / Social', duration: 35, price: 45, tag: 'TOP' },
+  { id: 'barba', name: 'Barba Terapia (Toalha Quente)', duration: 25, price: 35, tag: '' },
+  { id: 'combo', name: 'Combo Corte + Barba', duration: 55, price: 70, tag: '-R$ 10' },
   { id: 'sobrancelha', name: 'Sobrancelha na Navalha', duration: 10, price: 15, tag: '' },
   { id: 'pigmentacao', name: 'Pigmentação / Disfarce', duration: 20, price: 30, tag: '' },
   { id: 'acabamento', name: 'Pezinho & Acabamento', duration: 15, price: 20, tag: '' },
 ];
 
 const BARBERS = [
-  { id: 'any', name: 'Qualquer disponível', role: 'Atendimento mais rápido' },
-  { id: 'lucas', name: 'Lucas Ferreira', role: 'Especialista em Degradê & Visagismo' },
-  { id: 'matheus', name: 'Matheus Rocha', role: 'Mestre em Barba Terapia' },
-  { id: 'rafael', name: 'Rafael Lima', role: 'Cortes Clássicos e Tesoura' },
+  { id: 'any', name: 'Qualquer disponível', role: 'Mais rápido' },
+  { id: 'lucas', name: 'Lucas Ferreira', role: 'Degradê & Visagismo' },
+  { id: 'matheus', name: 'Matheus Rocha', role: 'Barba Terapia' },
+  { id: 'rafael', name: 'Rafael Lima', role: 'Clássico & Tesoura' },
 ];
 
 const TIME_SLOTS = [
@@ -53,44 +55,32 @@ const TIME_SLOTS = [
 
 const PLANS = [
   {
-    name: 'Clube Corte',
+    code: 'TIER 01',
+    name: 'CLUBE CORTE',
     price: 99,
-    highlight: false,
-    perks: [
-      'Cortes ilimitados durante o mês',
-      'Agendamento prioritário pelo site',
-      '10% off em produtos da barbearia',
-      'Cancele quando quiser, sem fidelidade',
-    ],
+    featured: false,
+    perks: ['Cortes ilimitados no mês', 'Prioridade na agenda', '10% off em produtos'],
   },
   {
-    name: 'Clube Corte + Barba',
+    code: 'TIER 02 · MAIS ASSINADO',
+    name: 'CLUBE CORTE + BARBA',
     price: 159,
-    highlight: true,
-    perks: [
-      'Corte e Barba Terapia ilimitados no mês',
-      'Sobrancelha na navalha inclusa',
-      '1ª bebida cortesia em toda visita',
-      '15% off em pomadas, óleos e balms',
-    ],
+    featured: true,
+    perks: ['Corte e Barba ilimitados', 'Sobrancelha inclusa', '1ª bebida cortesia · 15% off produtos'],
   },
   {
-    name: 'Clube VIP Black',
+    code: 'TIER 03 · BLACK',
+    name: 'CLUBE VIP BLACK',
     price: 219,
-    highlight: false,
-    perks: [
-      'Tudo do Clube Corte + Barba',
-      'Pigmentação e hidratação inclusas',
-      '1 convidado com 50% off por mês',
-      'Atendimento garantido nos fins de semana',
-    ],
+    featured: false,
+    perks: ['Tudo do Corte + Barba', 'Pigmentação e hidratação', '1 convidado com 50% off/mês'],
   },
 ];
 
 const PRODUCTS = [
-  { name: 'Pomada Modeladora Efeito Matte', price: 48, desc: 'Fixação alta sem brilho, fácil remoção.' },
-  { name: 'Óleo Hidratante para Barba', price: 42, desc: 'Maciez imediata com aroma amadeirado.' },
-  { name: 'Balm Pós-Barba Refrescante', price: 45, desc: 'Acalma a pele e evita irritações.' },
+  { name: 'Pomada Efeito Matte', price: 48, desc: 'Fixação alta sem brilho.' },
+  { name: 'Óleo para Barba', price: 42, desc: 'Hidratação e aroma amadeirado.' },
+  { name: 'Balm Pós-Barba', price: 45, desc: 'Refrescância e proteção da pele.' },
 ];
 
 interface SavedBooking {
@@ -101,17 +91,12 @@ interface SavedBooking {
   time: string;
   total: number;
   duration: number;
-  customer: string;
 }
 
 const STORAGE_KEY = 'demo-barbearia-bookings';
 
 function getNextDays(): string[] {
-  const fmt = new Intl.DateTimeFormat('pt-BR', {
-    weekday: 'short',
-    day: '2-digit',
-    month: '2-digit',
-  });
+  const fmt = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
   const now = new Date();
   return Array.from({ length: 5 }, (_, idx) => {
     const d = new Date(now);
@@ -136,6 +121,7 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
   const [selectedDay, setSelectedDay] = useState(days[0]);
   const [selectedTime, setSelectedTime] = useState('10:30');
   const [customerName, setCustomerName] = useState('');
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [bookings, setBookings] = useState<SavedBooking[]>(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -144,13 +130,12 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
       return [];
     }
   });
-  const [justBooked, setJustBooked] = useState(false);
 
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
     } catch {
-      // ignore storage errors
+      // ignore
     }
   }, [bookings]);
 
@@ -166,6 +151,7 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
   const totals = useMemo(() => {
     const chosen = SERVICES.filter((s) => selectedServices.includes(s.id));
     return {
+      count: chosen.length,
       names: chosen.map((s) => s.name).join(' + '),
       price: chosen.reduce((acc, s) => acc + s.price, 0),
       duration: chosen.reduce((acc, s) => acc + s.duration, 0),
@@ -174,7 +160,7 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
 
   const barberObj = BARBERS.find((b) => b.id === barberId) ?? BARBERS[0];
 
-  const bookingMessage = `Fala, equipe da ${client.nome}! Agendei pelo site:\n\n• Cliente: ${customerName || 'Não informado'}\n• Serviços: ${totals.names}\n• Barbeiro: ${barberObj.name}\n• Data/Hora: ${selectedDay} às ${selectedTime}\n• Estimativa: R$ ${totals.price} (${totals.duration} min)\n\nPode confirmar meu horário?`;
+  const bookingMessage = `Fala, equipe da ${client.nome}! Agendei pelo site:\n\n• Cliente: ${customerName || 'Não informado'}\n• Serviços: ${totals.names}\n• Barbeiro: ${barberObj.name}\n• Data/Hora: ${selectedDay} às ${selectedTime}\n• Total: R$ ${totals.price} (${totals.duration} min)\n\nPode confirmar?`;
 
   function handleSaveBooking() {
     const entry: SavedBooking = {
@@ -185,398 +171,258 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
       time: selectedTime,
       total: totals.price,
       duration: totals.duration,
-      customer: customerName || 'Cliente',
     };
     setBookings((prev) => [entry, ...prev].slice(0, 5));
-    setJustBooked(true);
-    setTimeout(() => setJustBooked(false), 3000);
   }
 
-  function removeBooking(id: string) {
-    setBookings((prev) => prev.filter((b) => b.id !== id));
-  }
+  const displayFont = { fontFamily: '"Oswald", "Inter", sans-serif' };
 
   return (
-    <div className="min-h-screen bg-[#0B0B0E] text-zinc-100">
+    <div className="min-h-screen bg-[#09090B] pb-24 text-zinc-100">
       <DemoPreviewBanner
         clientName={client.nome}
         isProspectMode={client.isProspectMode}
         onNavigate={onNavigate}
       />
 
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-zinc-800/90 bg-[#0B0B0E]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500 text-zinc-950">
+      {/* ARCHITECTURAL INDUSTRIAL TOP BAR */}
+      <header className="sticky top-0 z-40 border-b border-zinc-800 bg-[#09090B]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-8 w-8 items-center justify-center bg-yellow-500 text-zinc-950">
               <Scissors className="h-4 w-4" />
-            </div>
-            <div>
-              <div className="text-sm font-bold tracking-tight text-white sm:text-base">
-                {client.nome}
-              </div>
-              <div className="text-[11px] text-zinc-400">{client.endereco}</div>
-            </div>
+            </span>
+            <span style={displayFont} className="text-lg font-bold uppercase tracking-wider text-white">
+              {client.nome}
+            </span>
           </div>
 
-          <nav className="hidden items-center gap-6 text-sm font-medium text-zinc-400 md:flex">
-            <button type="button" onClick={() => scrollToSection('agendar')} className="hover:text-amber-400">Agendar</button>
-            <button type="button" onClick={() => scrollToSection('clube')} className="hover:text-amber-400">Clube Mensal</button>
-            <button type="button" onClick={() => scrollToSection('produtos')} className="hover:text-amber-400">Produtos</button>
-          </nav>
+          <div className="hidden items-center gap-6 font-mono-tech text-[11px] uppercase tracking-widest text-zinc-400 md:flex">
+            <button type="button" onClick={() => scrollToSection('cardapio')} className="hover:text-yellow-400">
+              01. Serviços
+            </button>
+            <button type="button" onClick={() => scrollToSection('clube')} className="hover:text-yellow-400">
+              02. Clube Black
+            </button>
+            <button type="button" onClick={() => scrollToSection('produtos')} className="hover:text-yellow-400">
+              03. Produtos
+            </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => scrollToSection('agendar')}
-            className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-2 text-xs font-bold text-zinc-950 transition hover:bg-amber-400 sm:text-sm"
-          >
-            <Calendar className="h-4 w-4" />
-            <span>Agendar Horário</span>
-          </button>
+          <div className="flex items-center gap-3">
+            <span className="hidden font-mono-tech text-[11px] text-zinc-500 lg:inline">
+              TER–SÁB · 09H–20H
+            </span>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="bg-yellow-500 px-4 py-2 font-mono-tech text-xs font-bold uppercase tracking-wider text-zinc-950 transition hover:bg-yellow-400"
+            >
+              Agendar ({totals.count})
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-zinc-800/80">
-        <img
-          src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1600&q=80"
-          alt="Interior de barbearia moderna"
-          className="absolute inset-0 h-full w-full object-cover opacity-25"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0E] via-[#0B0B0E]/75 to-transparent" />
+      {/* BOLD MAGAZINE SPLIT HERO */}
+      <section className="border-b border-zinc-800">
+        <div className="mx-auto grid max-w-6xl lg:grid-cols-12">
+          <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-7 lg:border-r lg:border-zinc-800 lg:py-16">
+            <div>
+              <div className="inline-flex items-center gap-2 border border-yellow-500/40 bg-yellow-500/10 px-3 py-1 font-mono-tech text-[11px] uppercase tracking-wider text-yellow-400">
+                <Star className="h-3 w-3 fill-yellow-400" />
+                <span>
+                  {client.nota} GOOGLE ({client.aval} AVALIAÇÕES) · {client.bairro}
+                </span>
+              </div>
 
-        <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1.5 text-xs font-semibold text-amber-300">
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-              <span>
-                {client.nota} no Google ({client.aval} avaliações) · {client.bairro}
-              </span>
+              <h1
+                style={displayFont}
+                className="mt-6 text-5xl font-bold uppercase leading-[0.95] tracking-tight text-white sm:text-7xl"
+              >
+                ESTILO.
+                <br />
+                PRECISÃO.
+                <br />
+                <span className="text-yellow-400">ZERO FILA.</span>
+              </h1>
+
+              <p className="mt-6 max-w-md text-sm leading-relaxed text-zinc-400">
+                Monte seu atendimento direto no cardápio abaixo, escolha seu barbeiro e confirme o
+                horário sem depender de espera no WhatsApp.
+              </p>
             </div>
-
-            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.1]">
-              Corte de precisão, barba terapia e zero fila de espera.
-            </h1>
-            <p className="mt-4 text-sm leading-relaxed text-zinc-300 sm:text-base">
-              Agende seu horário na <strong>{client.nome}</strong> direto pelo site, escolha seu
-              barbeiro favorito ou faça parte do nosso Clube de Assinatura ilimitado.
-            </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
               <button
                 type="button"
-                onClick={() => scrollToSection('agendar')}
-                className="inline-flex items-center gap-2 rounded-full bg-amber-500 px-6 py-3 text-sm font-bold text-zinc-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-400"
+                onClick={() => scrollToSection('cardapio')}
+                className="bg-white px-6 py-3.5 font-mono-tech text-xs font-bold uppercase tracking-wider text-zinc-950 transition hover:bg-yellow-400"
               >
-                <Scissors className="h-4 w-4" />
-                <span>Reservar Horário Agora</span>
+                Escolher Serviços ↓
               </button>
               <button
                 type="button"
                 onClick={() => scrollToSection('clube')}
-                className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900/80 px-6 py-3 text-sm font-semibold text-white transition hover:border-amber-500/50"
+                className="border border-zinc-700 px-6 py-3.5 font-mono-tech text-xs font-bold uppercase tracking-wider text-zinc-200 transition hover:border-yellow-400 hover:text-yellow-400"
               >
-                <Crown className="h-4 w-4 text-amber-400" />
-                <span>Ver Clube Mensal</span>
+                Clube Ilimitado
               </button>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Interactive Booking App */}
-      <section id="agendar" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="max-w-2xl">
-          <span className="text-xs font-bold uppercase tracking-widest text-amber-400">
-            Agendamento Direto
-          </span>
-          <h2 className="mt-1.5 text-2xl font-bold text-white sm:text-3xl">
-            Monte seu atendimento em segundos
-          </h2>
-          <p className="mt-2 text-sm text-zinc-400">
-            Selecione um ou mais serviços — o valor total e o tempo são calculados automaticamente.
-          </p>
-        </div>
-
-        <div className="mt-8 grid gap-6 lg:grid-cols-12">
-          {/* Controls */}
-          <div className="space-y-6 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 sm:p-7 lg:col-span-7">
-            {/* Services */}
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                1. Escolha os Serviços
-              </label>
-              <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                {SERVICES.map((svc) => {
-                  const active = selectedServices.includes(svc.id);
-                  return (
-                    <button
-                      key={svc.id}
-                      type="button"
-                      onClick={() => toggleService(svc.id)}
-                      className={`flex items-start justify-between gap-2 rounded-xl border p-3.5 text-left transition ${
-                        active
-                          ? 'border-amber-500 bg-amber-500/10'
-                          : 'border-zinc-800 bg-zinc-950/60 hover:border-zinc-700'
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-white">{svc.name}</span>
-                        </div>
-                        <div className="mt-1 flex items-center gap-2 text-[11px] text-zinc-400">
-                          <span>{svc.duration} min</span>
-                          {svc.tag && (
-                            <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
-                              {svc.tag}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-sm font-bold text-amber-400">R$ {svc.price}</div>
-                        <div
-                          className={`mt-1 ml-auto flex h-4 w-4 items-center justify-center rounded border ${
-                            active
-                              ? 'border-amber-500 bg-amber-500 text-zinc-950'
-                              : 'border-zinc-700'
-                          }`}
-                        >
-                          {active && <Check className="h-3 w-3" />}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
+          <div className="relative min-h-[280px] overflow-hidden bg-zinc-900 lg:col-span-5">
+            <img
+              src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1000&q=80"
+              alt="Barbearia moderna"
+              className="h-full w-full object-cover grayscale contrast-125"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#09090B]/40" />
+            <div className="absolute right-4 bottom-4 left-4 border border-yellow-500/40 bg-black/80 p-4 backdrop-blur-sm">
+              <div className="font-mono-tech text-[10px] uppercase tracking-widest text-yellow-400">
+                ENDEREÇO
               </div>
+              <div className="mt-0.5 text-sm font-semibold text-white">{client.endereco}</div>
+              <div className="mt-0.5 font-mono-tech text-xs text-zinc-400">{client.telFormatted}</div>
             </div>
-
-            {/* Barber */}
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                2. Profissional
-              </label>
-              <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-                {BARBERS.map((b) => (
-                  <button
-                    key={b.id}
-                    type="button"
-                    onClick={() => setBarberId(b.id)}
-                    className={`flex items-center gap-2.5 rounded-xl border p-3 text-left transition ${
-                      barberId === b.id
-                        ? 'border-amber-500 bg-amber-500/10'
-                        : 'border-zinc-800 bg-zinc-950/60 hover:border-zinc-700'
-                    }`}
-                  >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-amber-400">
-                      <User className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-white">{b.name}</div>
-                      <div className="text-[11px] text-zinc-400">{b.role}</div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Day & Time */}
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                  3. Dia
-                </label>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {days.map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => setSelectedDay(d)}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                        selectedDay === d
-                          ? 'bg-amber-500 text-zinc-950'
-                          : 'border border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-zinc-700'
-                      }`}
-                    >
-                      {d}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                  4. Seu Nome
-                </label>
-                <input
-                  type="text"
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Ex: Lucas Andrade"
-                  className="mt-2 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-500"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                5. Horários Disponíveis
-              </label>
-              <div className="mt-2.5 grid grid-cols-5 gap-2">
-                {TIME_SLOTS.map((s) => (
-                  <button
-                    key={s.time}
-                    type="button"
-                    disabled={s.busy}
-                    onClick={() => setSelectedTime(s.time)}
-                    className={`rounded-lg py-2 text-xs font-bold transition ${
-                      s.busy
-                        ? 'cursor-not-allowed border border-zinc-800/50 bg-zinc-900/40 text-zinc-600 line-through'
-                        : selectedTime === s.time
-                          ? 'bg-amber-500 text-zinc-950'
-                          : 'border border-zinc-800 bg-zinc-950 text-zinc-200 hover:border-amber-500/60'
-                    }`}
-                  >
-                    {s.time}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Ticket & Saved Bookings */}
-          <div className="space-y-5 lg:col-span-5">
-            <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-b from-zinc-900 to-zinc-950 p-6 shadow-xl">
-              <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-                  Resumo do Horário
-                </span>
-                <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
-                  <Clock className="h-3.5 w-3.5 text-amber-400" />
-                  {totals.duration} min
-                </span>
-              </div>
-
-              <div className="mt-5 flex items-baseline justify-between">
-                <span className="text-xs text-zinc-400">Total estimado</span>
-                <span className="text-3xl font-extrabold text-white">R$ {totals.price}</span>
-              </div>
-
-              <dl className="mt-5 space-y-2.5 border-t border-zinc-800 pt-4 text-xs sm:text-sm">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-zinc-400">Serviços</dt>
-                  <dd className="text-right font-medium text-white">{totals.names}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-zinc-400">Barbeiro</dt>
-                  <dd className="font-medium text-white">{barberObj.name}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-zinc-400">Data e Hora</dt>
-                  <dd className="font-medium text-amber-300">
-                    {selectedDay} · {selectedTime}
-                  </dd>
-                </div>
-              </dl>
-
-              <div className="mt-6 space-y-2.5">
-                <a
-                  href={buildWhatsAppUrl(client.telDigits, bookingMessage)}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={handleSaveBooking}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3.5 text-sm font-bold text-zinc-950 transition hover:bg-amber-400"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>Confirmar no WhatsApp</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={handleSaveBooking}
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-900 py-2.5 text-xs font-semibold text-zinc-200 transition hover:border-amber-500/50"
-                >
-                  {justBooked ? 'Salvo em Meus Agendamentos!' : 'Salvar comprovante aqui'}
-                </button>
-              </div>
-            </div>
-
-            {bookings.length > 0 && (
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5">
-                <div className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                  Meus Agendamentos Salvos ({bookings.length})
-                </div>
-                <div className="mt-3 space-y-2.5">
-                  {bookings.map((b) => (
-                    <div
-                      key={b.id}
-                      className="flex items-start justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-xs"
-                    >
-                      <div>
-                        <div className="font-bold text-white">{b.services}</div>
-                        <div className="mt-0.5 text-zinc-400">
-                          {b.day} às {b.time} · {b.barber}
-                        </div>
-                        <div className="mt-0.5 font-semibold text-amber-400">
-                          R$ {b.total} ({b.duration} min)
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removeBooking(b.id)}
-                        aria-label="Remover agendamento"
-                        className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-800 hover:text-rose-400"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </section>
 
-      {/* Subscription Club */}
-      <section id="clube" className="border-y border-zinc-800/80 bg-zinc-950 py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="text-center">
-            <span className="text-xs font-bold uppercase tracking-widest text-amber-400">
-              Assinatura Mensal
-            </span>
-            <h2 className="mt-1.5 text-2xl font-bold text-white sm:text-3xl">
-              Clube {client.nome}: cabelo e barba sempre na régua
+      {/* CLASSIC DOTTED-LINE BARBER MENU (Interactive Selection!) */}
+      <section id="cardapio" className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-800 pb-5">
+          <div>
+            <div className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
+              01 // CARDÁPIO INTERATIVO
+            </div>
+            <h2 style={displayFont} className="mt-1 text-3xl font-bold uppercase text-white sm:text-4xl">
+              Toque nos serviços para montar seu horário
             </h2>
           </div>
+          <span className="font-mono-tech text-xs text-zinc-400">
+            {totals.count} selecionado(s) · {totals.duration} min
+          </span>
+        </div>
 
-          <div className="mt-10 grid gap-5 lg:grid-cols-3">
+        <div className="mt-4 divide-y divide-zinc-800/80 border-b border-zinc-800">
+          {SERVICES.map((svc) => {
+            const active = selectedServices.includes(svc.id);
+            return (
+              <button
+                key={svc.id}
+                type="button"
+                onClick={() => toggleService(svc.id)}
+                className={`group flex w-full items-center justify-between gap-4 px-3 py-5 text-left transition ${
+                  active ? 'bg-yellow-500/10' : 'hover:bg-zinc-900/70'
+                }`}
+              >
+                <div className="flex items-center gap-3.5">
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center border transition ${
+                      active
+                        ? 'border-yellow-400 bg-yellow-400 text-zinc-950'
+                        : 'border-zinc-700 text-zinc-500 group-hover:border-zinc-400'
+                    }`}
+                  >
+                    {active ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                  </span>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold uppercase tracking-wide text-white sm:text-base">
+                        {svc.name}
+                      </span>
+                      {svc.tag && (
+                        <span className="bg-yellow-500/20 px-1.5 py-0.5 font-mono-tech text-[10px] font-bold text-yellow-300">
+                          {svc.tag}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-0.5 font-mono-tech text-[11px] text-zinc-500">
+                      Duração: {svc.duration} min
+                    </div>
+                  </div>
+                </div>
+
+                {/* Dotted leader line */}
+                <div className="hidden flex-1 border-b border-dotted border-zinc-800 sm:block" />
+
+                <div className="font-mono-tech text-base font-bold text-yellow-400 sm:text-lg">
+                  R$ {svc.price}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Saved Bookings inline history */}
+        {bookings.length > 0 && (
+          <div className="mt-10 border border-zinc-800 bg-zinc-950 p-5">
+            <div className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
+              MEUS AGENDAMENTOS SALVOS ({bookings.length})
+            </div>
+            <div className="mt-3 divide-y divide-zinc-800">
+              {bookings.map((b) => (
+                <div key={b.id} className="flex items-center justify-between gap-3 py-3 text-xs">
+                  <div>
+                    <div className="font-bold text-white">{b.services}</div>
+                    <div className="font-mono-tech text-zinc-400">
+                      {b.day} · {b.time} · {b.barber} · R$ {b.total}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setBookings((prev) => prev.filter((x) => x.id !== b.id))}
+                    className="p-1.5 text-zinc-500 hover:text-rose-400"
+                    aria-label="Excluir agendamento"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* BLACK CARD MEMBERSHIP CLUB */}
+      <section id="clube" className="border-y border-zinc-800 bg-black py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
+            02 // ASSINATURA RECORRENTE
+          </div>
+          <h2 style={displayFont} className="mt-1 text-3xl font-bold uppercase text-white sm:text-4xl">
+            Black Card {client.nome}
+          </h2>
+
+          <div className="mt-8 grid gap-5 lg:grid-cols-3">
             {PLANS.map((plan) => (
               <div
                 key={plan.name}
-                className={`flex flex-col justify-between rounded-2xl border p-6 ${
-                  plan.highlight
-                    ? 'border-amber-500 bg-zinc-900 shadow-xl shadow-amber-500/10'
-                    : 'border-zinc-800 bg-zinc-900/50'
+                className={`flex flex-col justify-between border p-6 ${
+                  plan.featured
+                    ? 'border-yellow-500 bg-gradient-to-br from-zinc-900 via-zinc-950 to-black'
+                    : 'border-zinc-800 bg-zinc-950'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-bold text-white">{plan.name}</h3>
-                    {plan.highlight && (
-                      <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
-                        Mais assinado
-                      </span>
-                    )}
+                    <span className="font-mono-tech text-[10px] uppercase tracking-widest text-yellow-400">
+                      {plan.code}
+                    </span>
+                    <Crown className="h-4 w-4 text-yellow-400" />
                   </div>
-                  <div className="mt-4 flex items-baseline gap-1">
-                    <span className="text-3xl font-extrabold text-white">R$ {plan.price}</span>
-                    <span className="text-xs text-zinc-400">/mês</span>
+                  <h3 style={displayFont} className="mt-3 text-2xl font-bold uppercase text-white">
+                    {plan.name}
+                  </h3>
+                  <div className="mt-4 flex items-baseline gap-1 font-mono-tech">
+                    <span className="text-3xl font-bold text-white">R$ {plan.price}</span>
+                    <span className="text-xs text-zinc-500">/MÊS</span>
                   </div>
-
-                  <ul className="mt-5 space-y-2.5 border-t border-zinc-800 pt-5 text-xs text-zinc-300 sm:text-sm">
+                  <ul className="mt-5 space-y-2 border-t border-zinc-800 pt-5 text-xs text-zinc-300">
                     {plan.perks.map((p) => (
-                      <li key={p} className="flex items-start gap-2">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                      <li key={p} className="flex items-center gap-2">
+                        <Check className="h-3.5 w-3.5 text-yellow-400" />
                         <span>{p}</span>
                       </li>
                     ))}
@@ -586,17 +432,17 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                 <a
                   href={buildWhatsAppUrl(
                     client.telDigits,
-                    `Olá ${client.nome}! Quero saber como assinar o plano "${plan.name}" (R$ ${plan.price}/mês).`,
+                    `Fala ${client.nome}! Quero assinar o plano ${plan.name} (R$ ${plan.price}/mês).`,
                   )}
                   target="_blank"
                   rel="noreferrer"
-                  className={`mt-6 block w-full rounded-xl py-3 text-center text-sm font-bold transition ${
-                    plan.highlight
-                      ? 'bg-amber-500 text-zinc-950 hover:bg-amber-400'
-                      : 'border border-zinc-700 bg-zinc-950 text-white hover:border-amber-500/60'
+                  className={`mt-6 block py-3 text-center font-mono-tech text-xs font-bold uppercase tracking-wider transition ${
+                    plan.featured
+                      ? 'bg-yellow-500 text-zinc-950 hover:bg-yellow-400'
+                      : 'border border-zinc-700 text-white hover:border-yellow-400 hover:text-yellow-400'
                   }`}
                 >
-                  Quero Assinar
+                  Assinar Agora
                 </a>
               </div>
             ))}
@@ -604,71 +450,215 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
         </div>
       </section>
 
-      {/* Products */}
-      <section id="produtos" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="flex items-center gap-2">
-          <ShoppingBag className="h-5 w-5 text-amber-400" />
-          <h2 className="text-xl font-bold text-white sm:text-2xl">Linha Própria &amp; Cuidados</h2>
+      {/* PRODUCTS */}
+      <section id="produtos" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <div className="flex items-center gap-2 font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
+          <ShoppingBag className="h-4 w-4" />
+          <span>03 // LOJA DA BARBEARIA</span>
         </div>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          {PRODUCTS.map((prod) => (
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          {PRODUCTS.map((p) => (
             <div
-              key={prod.name}
-              className="flex flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5"
+              key={p.name}
+              className="flex items-center justify-between gap-3 border border-zinc-800 bg-zinc-950 p-4"
             >
               <div>
-                <h3 className="text-sm font-bold text-white">{prod.name}</h3>
-                <p className="mt-1.5 text-xs text-zinc-400">{prod.desc}</p>
+                <div className="text-sm font-bold uppercase text-white">{p.name}</div>
+                <div className="text-xs text-zinc-500">{p.desc}</div>
               </div>
-              <div className="mt-4 flex items-center justify-between border-t border-zinc-800 pt-3.5">
-                <span className="text-base font-extrabold text-amber-400">R$ {prod.price}</span>
-                <a
-                  href={buildWhatsAppUrl(
-                    client.telDigits,
-                    `Olá ${client.nome}! Quero reservar o produto "${prod.name}" (R$ ${prod.price}) para retirar no meu corte.`,
-                  )}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-amber-500 hover:text-amber-300"
-                >
-                  Reservar
-                </a>
-              </div>
+              <a
+                href={buildWhatsAppUrl(
+                  client.telDigits,
+                  `Olá ${client.nome}! Quero reservar ${p.name} (R$ ${p.price}).`,
+                )}
+                target="_blank"
+                rel="noreferrer"
+                className="shrink-0 border border-yellow-500/50 px-3 py-2 font-mono-tech text-xs font-bold text-yellow-400 hover:bg-yellow-500 hover:text-zinc-950"
+              >
+                R$ {p.price}
+              </a>
             </div>
           ))}
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-zinc-800 bg-black py-10 text-zinc-400">
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
-          <div>
-            <div className="text-base font-bold text-white">{client.nome}</div>
-            <div className="mt-1 flex items-center gap-1.5 text-xs">
-              <MapPin className="h-3.5 w-3.5 text-amber-400" />
-              <span>{client.endereco}</span>
+      <footer className="border-t border-zinc-800 py-8 text-zinc-500">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 font-mono-tech text-xs sm:px-6">
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5 text-yellow-400" />
+            {client.endereco}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Phone className="h-3.5 w-3.5 text-yellow-400" />
+            {client.telFormatted}
+          </span>
+        </div>
+      </footer>
+
+      {/* STICKY BOTTOM APP DOCK (Always shows live cart & opens booking drawer) */}
+      <div className="fixed right-0 bottom-0 left-0 z-50 border-t border-yellow-500/40 bg-[#09090B]/95 px-4 py-3 backdrop-blur-md">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="truncate text-xs font-bold uppercase text-white sm:text-sm">
+              {totals.names}
             </div>
-            <div className="mt-1 flex items-center gap-1.5 text-xs">
-              <Phone className="h-3.5 w-3.5 text-amber-400" />
-              <span>{client.telFormatted}</span>
+            <div className="flex items-center gap-2 font-mono-tech text-[11px] text-zinc-400">
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3 w-3 text-yellow-400" />
+                {totals.duration} min
+              </span>
+              <span>·</span>
+              <span className="font-bold text-yellow-400">R$ {totals.price}</span>
             </div>
           </div>
 
-          <a
-            href={buildWhatsAppUrl(
-              client.telDigits,
-              `Fala, equipe da ${client.nome}! Quero agendar um horário.`,
-            )}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-amber-500 px-5 py-2.5 text-sm font-bold text-zinc-950 transition hover:bg-amber-400"
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="inline-flex shrink-0 items-center gap-2 bg-yellow-500 px-5 py-2.5 font-mono-tech text-xs font-bold uppercase tracking-wider text-zinc-950 transition hover:bg-yellow-400"
           >
-            <MessageCircle className="h-4 w-4" />
-            <span>Chamar no WhatsApp</span>
-          </a>
+            <Calendar className="h-4 w-4" />
+            <span>Escolher Horário →</span>
+          </button>
         </div>
-      </footer>
+      </div>
+
+      {/* SLIDE-OVER BOOKING DRAWER */}
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-[70] flex justify-end bg-black/75 backdrop-blur-sm"
+          onClick={() => setDrawerOpen(false)}
+        >
+          <div
+            className="flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l border-zinc-800 bg-[#0D0D10] p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-6">
+              <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
+                <div>
+                  <div className="font-mono-tech text-[10px] uppercase tracking-widest text-yellow-400">
+                    FINALIZAR RESERVA
+                  </div>
+                  <div style={displayFont} className="text-2xl font-bold uppercase text-white">
+                    {client.nome}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="border border-zinc-700 p-2 text-zinc-400 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div>
+                <label className="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400">
+                  Barbeiro
+                </label>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {BARBERS.map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => setBarberId(b.id)}
+                      className={`flex items-center gap-2 border p-2.5 text-left text-xs ${
+                        barberId === b.id
+                          ? 'border-yellow-500 bg-yellow-500/10 text-white'
+                          : 'border-zinc-800 text-zinc-400'
+                      }`}
+                    >
+                      <User className="h-3.5 w-3.5 shrink-0 text-yellow-400" />
+                      <span className="truncate font-semibold">{b.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400">
+                  Dia
+                </label>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {days.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setSelectedDay(d)}
+                      className={`px-3 py-1.5 font-mono-tech text-[11px] font-bold ${
+                        selectedDay === d
+                          ? 'bg-yellow-500 text-zinc-950'
+                          : 'border border-zinc-800 text-zinc-300'
+                      }`}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400">
+                  Horário
+                </label>
+                <div className="mt-2 grid grid-cols-5 gap-1.5">
+                  {TIME_SLOTS.map((s) => (
+                    <button
+                      key={s.time}
+                      type="button"
+                      disabled={s.busy}
+                      onClick={() => setSelectedTime(s.time)}
+                      className={`py-2 font-mono-tech text-xs font-bold ${
+                        s.busy
+                          ? 'cursor-not-allowed border border-zinc-900 text-zinc-700 line-through'
+                          : selectedTime === s.time
+                            ? 'bg-yellow-500 text-zinc-950'
+                            : 'border border-zinc-800 text-zinc-200 hover:border-yellow-500/60'
+                      }`}
+                    >
+                      {s.time}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400">
+                  Seu Nome
+                </label>
+                <input
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Ex: Lucas Andrade"
+                  className="mt-2 w-full border border-zinc-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none focus:border-yellow-500"
+                />
+              </div>
+            </div>
+
+            <div className="mt-6 space-y-2.5 border-t border-zinc-800 pt-5">
+              <div className="flex items-baseline justify-between font-mono-tech">
+                <span className="text-xs text-zinc-400">TOTAL ({totals.duration} MIN)</span>
+                <span className="text-2xl font-bold text-yellow-400">R$ {totals.price}</span>
+              </div>
+              <a
+                href={buildWhatsAppUrl(client.telDigits, bookingMessage)}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => {
+                  handleSaveBooking();
+                  setDrawerOpen(false);
+                }}
+                className="flex w-full items-center justify-center gap-2 bg-yellow-500 py-3.5 font-mono-tech text-xs font-bold uppercase tracking-wider text-zinc-950 hover:bg-yellow-400"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>Confirmar no WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
