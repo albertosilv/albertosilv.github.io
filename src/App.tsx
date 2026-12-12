@@ -2,11 +2,16 @@ import { useEffect, useState } from 'react';
 import { CommandPalette } from './components/CommandPalette';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
-import { useHashRoute } from './hooks/useHashRoute';
+import { BarbeariaDemoPage } from './demos/BarbeariaDemoPage';
+import { BuffetDemoPage } from './demos/BuffetDemoPage';
+import { OdontoDemoPage } from './demos/OdontoDemoPage';
+import { VetDemoPage } from './demos/VetDemoPage';
+import { isDemoRoute, useHashRoute } from './hooks/useHashRoute';
 import { ContactPage } from './pages/ContactPage';
 import { ExperiencePage } from './pages/ExperiencePage';
 import { HomePage } from './pages/HomePage';
 import { ProjectsPage } from './pages/ProjectsPage';
+import { ProspeccaoPage } from './pages/ProspeccaoPage';
 import { ServicesPage } from './pages/ServicesPage';
 
 function getInitialTheme(): 'dark' | 'light' {
@@ -17,7 +22,7 @@ function getInitialTheme(): 'dark' | 'light' {
 }
 
 export function App() {
-  const { route, navigate } = useHashRoute();
+  const { route, params, navigate } = useHashRoute();
   const [theme, setTheme] = useState<'dark' | 'light'>(getInitialTheme);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
@@ -44,6 +49,22 @@ export function App() {
 
   function toggleTheme() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }
+
+  // Standalone full-screen experience for interactive client demos
+  if (isDemoRoute(route)) {
+    if (route === '/demo/buffet') {
+      return <BuffetDemoPage params={params} onNavigate={navigate} />;
+    }
+    if (route === '/demo/odonto') {
+      return <OdontoDemoPage params={params} onNavigate={navigate} />;
+    }
+    if (route === '/demo/vet') {
+      return <VetDemoPage params={params} onNavigate={navigate} />;
+    }
+    if (route === '/demo/barbearia') {
+      return <BarbeariaDemoPage params={params} onNavigate={navigate} />;
+    }
   }
 
   return (
@@ -75,6 +96,7 @@ export function App() {
         {route === '/projetos' && <ProjectsPage />}
         {route === '/servicos' && <ServicesPage onNavigate={navigate} />}
         {route === '/contato' && <ContactPage />}
+        {route === '/prospeccao' && <ProspeccaoPage onNavigate={navigate} />}
       </main>
 
       <Footer />

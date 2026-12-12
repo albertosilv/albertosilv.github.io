@@ -1,37 +1,79 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type RoutePath = '/' | '/experiencia' | '/projetos' | '/servicos' | '/contato';
+export type RoutePath =
+  | '/'
+  | '/experiencia'
+  | '/projetos'
+  | '/servicos'
+  | '/contato'
+  | '/demo/buffet'
+  | '/demo/odonto'
+  | '/demo/vet'
+  | '/demo/barbearia'
+  | '/prospeccao';
 
-const VALID_ROUTES: RoutePath[] = ['/', '/experiencia', '/projetos', '/servicos', '/contato'];
+const VALID_ROUTES: RoutePath[] = [
+  '/',
+  '/experiencia',
+  '/projetos',
+  '/servicos',
+  '/contato',
+  '/demo/buffet',
+  '/demo/odonto',
+  '/demo/vet',
+  '/demo/barbearia',
+  '/prospeccao',
+];
 
-function parseHash(): RoutePath {
-  if (typeof window === 'undefined') return '/';
+interface ParsedHash {
+  route: RoutePath;
+  params: URLSearchParams;
+}
+
+function parseHash(): ParsedHash {
+  if (typeof window === 'undefined') {
+    return { route: '/', params: new URLSearchParams() };
+  }
   const raw = window.location.hash.replace(/^#/, '') || '/';
-  const normalized = raw.startsWith('/') ? raw : `/${raw}`;
-  return VALID_ROUTES.includes(normalized as RoutePath) ? (normalized as RoutePath) : '/';
+  const [rawPath, rawQuery = ''] = raw.split('?');
+  const normalized = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+  const route = VALID_ROUTES.includes(normalized as RoutePath)
+    ? (normalized as RoutePath)
+    : '/';
+  return { route, params: new URLSearchParams(rawQuery) };
+}
+
+export function isDemoRoute(route: RoutePath): boolean {
+  return route.startsWith('/demo/');
 }
 
 export function useHashRoute() {
-  const [route, setRoute] = useState<RoutePath>(parseHash);
+  const [state, setState] = useState<ParsedHash>(parseHash);
 
   useEffect(() => {
     function handleHashChange() {
-      setRoute(parseHash());
+      setState(parseHash());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  const navigate = useCallback((to: RoutePath) => {
-    const targetHash = to === '/' ? '#/' : `#${to}`;
+  const navigate = useCallback((to: RoutePath, query?: Record<string, string>) => {
+    let targetHash = to === '/' ? '#/' : `#${to}`;
+    if (query) {
+      const qs = new URLSearchParams(
+        Object.entries(query).filter(([, v]) => v.trim() !== ''),
+      ).toString();
+      if (qs) targetHash += `?${qs}`;
+    }
     if (window.location.hash !== targetHash) {
       window.location.hash = targetHash;
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    setRoute(to);
+    setState(parseHash());
   }, []);
 
-  return { route, navigate };
+  return { route: state.route, params: state.params, navigate };
 }
