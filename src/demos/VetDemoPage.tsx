@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
-import { buildWhatsAppUrl, getDemoClient } from './demoUtils';
+import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
 interface VetDemoPageProps {
   params: URLSearchParams;
@@ -149,18 +149,19 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
           </div>
 
           <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-            <a href="#servicos-vet" className="hover:text-emerald-700">Estrutura</a>
-            <a href="#vacinas" className="hover:text-emerald-700">Guia de Vacinas</a>
-            <a href="#agendar-pet" className="hover:text-emerald-700">Agendar</a>
+            <button type="button" onClick={() => scrollToSection('servicos-vet')} className="hover:text-emerald-700">Estrutura</button>
+            <button type="button" onClick={() => scrollToSection('vacinas')} className="hover:text-emerald-700">Guia de Vacinas</button>
+            <button type="button" onClick={() => scrollToSection('agendar-pet')} className="hover:text-emerald-700">Agendar</button>
           </nav>
 
-          <a
-            href="#agendar-pet"
+          <button
+            type="button"
+            onClick={() => scrollToSection('agendar-pet')}
             className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 sm:text-sm"
           >
             <Calendar className="h-4 w-4" />
             <span>Agendar Pet</span>
-          </a>
+          </button>
         </div>
       </header>
 
@@ -183,13 +184,14 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
           </p>
 
           <div className="mt-7 flex flex-wrap gap-3">
-            <a
-              href="#agendar-pet"
+            <button
+              type="button"
+              onClick={() => scrollToSection('agendar-pet')}
               className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-900/15 transition hover:bg-emerald-700"
             >
               <PawPrint className="h-4 w-4" />
               <span>Agendar Consulta ou Banho</span>
-            </a>
+            </button>
             <a
               href={emergencyUrl}
               target="_blank"

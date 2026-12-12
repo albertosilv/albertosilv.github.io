@@ -77,3 +77,10 @@ export function getDemoClient(
 }
 
 export const DEVELOPER_WHATSAPP = '5583999957453';
+
+export function scrollToSection(sectionId: string): void {
+  const el = document.getElementById(sectionId);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}

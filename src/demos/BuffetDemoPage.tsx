@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
-import { buildWhatsAppUrl, getDemoClient } from './demoUtils';
+import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
 interface BuffetDemoPageProps {
   params: URLSearchParams;
@@ -247,10 +247,10 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
           </div>
 
           <nav className="hidden items-center gap-6 text-sm font-medium text-stone-600 md:flex">
-            <a href="#espacos" className="transition hover:text-amber-700">Espaços</a>
-            <a href="#pacotes" className="transition hover:text-amber-700">Pacotes</a>
-            <a href="#simulador" className="transition hover:text-amber-700">Orçamento</a>
-            <a href="#duvidas" className="transition hover:text-amber-700">Dúvidas</a>
+            <button type="button" onClick={() => scrollToSection('espacos')} className="transition hover:text-amber-700">Espaços</button>
+            <button type="button" onClick={() => scrollToSection('pacotes')} className="transition hover:text-amber-700">Pacotes</button>
+            <button type="button" onClick={() => scrollToSection('simulador')} className="transition hover:text-amber-700">Orçamento</button>
+            <button type="button" onClick={() => scrollToSection('duvidas')} className="transition hover:text-amber-700">Dúvidas</button>
           </nav>
 
           <a
@@ -293,13 +293,14 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href="#simulador"
+              <button
+                type="button"
+                onClick={() => scrollToSection('simulador')}
                 className="inline-flex items-center gap-2 rounded-full bg-amber-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-900/30 transition hover:bg-amber-500"
               >
                 <Calendar className="h-4 w-4" />
                 <span>Simular Orçamento Online</span>
-              </a>
+              </button>
               <a
                 href={whatsappDirectUrl}
                 target="_blank"

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
-import { buildWhatsAppUrl, getDemoClient } from './demoUtils';
+import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
 interface BarbeariaDemoPageProps {
   params: URLSearchParams;
@@ -220,18 +220,19 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
           </div>
 
           <nav className="hidden items-center gap-6 text-sm font-medium text-zinc-400 md:flex">
-            <a href="#agendar" className="hover:text-amber-400">Agendar</a>
-            <a href="#clube" className="hover:text-amber-400">Clube Mensal</a>
-            <a href="#produtos" className="hover:text-amber-400">Produtos</a>
+            <button type="button" onClick={() => scrollToSection('agendar')} className="hover:text-amber-400">Agendar</button>
+            <button type="button" onClick={() => scrollToSection('clube')} className="hover:text-amber-400">Clube Mensal</button>
+            <button type="button" onClick={() => scrollToSection('produtos')} className="hover:text-amber-400">Produtos</button>
           </nav>
 
-          <a
-            href="#agendar"
+          <button
+            type="button"
+            onClick={() => scrollToSection('agendar')}
             className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-2 text-xs font-bold text-zinc-950 transition hover:bg-amber-400 sm:text-sm"
           >
             <Calendar className="h-4 w-4" />
             <span>Agendar Horário</span>
-          </a>
+          </button>
         </div>
       </header>
 
@@ -262,20 +263,22 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href="#agendar"
+              <button
+                type="button"
+                onClick={() => scrollToSection('agendar')}
                 className="inline-flex items-center gap-2 rounded-full bg-amber-500 px-6 py-3 text-sm font-bold text-zinc-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-400"
               >
                 <Scissors className="h-4 w-4" />
                 <span>Reservar Horário Agora</span>
-              </a>
-              <a
-                href="#clube"
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('clube')}
                 className="inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900/80 px-6 py-3 text-sm font-semibold text-white transition hover:border-amber-500/50"
               >
                 <Crown className="h-4 w-4 text-amber-400" />
                 <span>Ver Clube Mensal</span>
-              </a>
+              </button>
             </div>
           </div>
         </div>

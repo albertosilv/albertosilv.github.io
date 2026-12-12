@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
-import { buildWhatsAppUrl, getDemoClient } from './demoUtils';
+import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
 interface OdontoDemoPageProps {
   params: URLSearchParams;
@@ -215,19 +215,20 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
           </div>
 
           <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-            <a href="#tratamentos" className="hover:text-teal-700">Tratamentos</a>
-            <a href="#agendamento" className="hover:text-teal-700">Agendar</a>
-            <a href="#equipe" className="hover:text-teal-700">Equipe</a>
-            <a href="#duvidas" className="hover:text-teal-700">Dúvidas</a>
+            <button type="button" onClick={() => scrollToSection('tratamentos')} className="hover:text-teal-700">Tratamentos</button>
+            <button type="button" onClick={() => scrollToSection('agendamento')} className="hover:text-teal-700">Agendar</button>
+            <button type="button" onClick={() => scrollToSection('equipe')} className="hover:text-teal-700">Equipe</button>
+            <button type="button" onClick={() => scrollToSection('duvidas')} className="hover:text-teal-700">Dúvidas</button>
           </nav>
 
-          <a
-            href="#agendamento"
+          <button
+            type="button"
+            onClick={() => scrollToSection('agendamento')}
             className="inline-flex items-center gap-1.5 rounded-full bg-teal-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-800 sm:text-sm"
           >
             <CalendarCheck className="h-4 w-4" />
             <span>Agendar Consulta</span>
-          </a>
+          </button>
         </div>
       </header>
 
@@ -251,13 +252,14 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
-              <a
-                href="#agendamento"
+              <button
+                type="button"
+                onClick={() => scrollToSection('agendamento')}
                 className="inline-flex items-center gap-2 rounded-full bg-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-900/15 transition hover:bg-teal-800"
               >
                 <CalendarCheck className="h-4 w-4" />
                 <span>Agendar Avaliação Online</span>
-              </a>
+              </button>
               <a
                 href={urgencyUrl}
                 target="_blank"
