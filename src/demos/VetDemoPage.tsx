@@ -4,6 +4,7 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   HeartPulse,
   Lock,
@@ -15,6 +16,7 @@ import {
   Phone,
   Plus,
   Scissors,
+  ShieldCheck,
   Star,
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
@@ -86,6 +88,34 @@ const PET_PLANS = [
     featured: false,
     perks: ['Check-up geriátrico semestral', 'Painel renal, hepático e cardíaco', 'Prioridade em internação e exames'],
   },
+];
+
+const VET_STRUCTURE = [
+  { title: 'Consultório Cat-Friendly', desc: 'Sala separada, silenciosa e sem cheiro de cães para reduzir o estresse dos felinos.' },
+  { title: 'Laboratório Próprio', desc: 'Hemograma e bioquímico com resultado em minutos para decisões rápidas na consulta.' },
+  { title: 'Cirurgia & Anestesia Inalatória', desc: 'Centro cirúrgico com monitor multiparamétrico e acompanhamento pós-anestésico.' },
+  { title: 'Ultrassom & Raio-X Digital', desc: 'Diagnóstico por imagem de alta definição sem precisar deslocar o pet para fora.' },
+  { title: 'Internação 24h Monitorada', desc: 'Enfermaria separada para cães e gatos com boletins frequentes no Portal do Tutor.' },
+  { title: 'Banho & Tosa com Rastreador', desc: 'Acompanhe pelo celular em tempo real: Check-in → No Banho → Secagem → Pronto!' },
+];
+
+const VET_TEAM = [
+  { initials: 'PM', name: 'Dra. Patrícia Moura', crmv: 'CRMV-PB 1420', role: 'Clínica Médica & Felinos', bio: 'Especialista em medicina felina e prevenção geriátrica com foco em manejo sem estresse.' },
+  { initials: 'DR', name: 'Dr. Diego Ramos', crmv: 'CRMV-PB 1894', role: 'Cirurgia & Ortopedia', bio: 'Atuação em cirurgias de tecidos moles, ortopedia e atendimento de emergências.' },
+  { initials: 'LS', name: 'Dra. Larissa Souza', crmv: 'CRMV-PB 2105', role: 'Dermatologia & Vacinação', bio: 'Foco em alergias, dermatologia pet e protocolos personalizados de imunização.' },
+];
+
+const VET_REVIEWS = [
+  { name: 'Juliana Freitas', pet: 'Tutora do Thor (Golden)', text: 'Amo acompanhar o Banho & Tosa ao vivo pelo portal! Quando muda para "Pronto" eu já saio de casa pra buscar ele.' },
+  { name: 'Eduardo Cavalcanti', pet: 'Tutor da Luna (Gata)', text: 'Minha gata sempre ficava nervosa em outras clínicas, mas aqui o consultório Cat-Friendly fez toda diferença.' },
+  { name: 'Camila Andrade', pet: 'Tutora da Mel (Shih-tzu)', text: 'Ter a carteirinha de vacinas digital e poder mandar mensagem no chat interno para a veterinária dá muita paz.' },
+];
+
+const VET_FAQS = [
+  { q: 'Como funciona o rastreador ao vivo do Banho & Tosa?', a: 'Assim que seu pet faz check-in, nossa equipe atualiza cada etapa no sistema (Check-in, No Banho, Secagem e Pronto) e você acompanha em tempo real no Portal do Tutor.' },
+  { q: 'Preciso fazer login em caso de emergência 24h?', a: 'Não! O botão laranja de Emergência 24h chama nossa equipe imediatamente sem precisar de cadastro ou login.' },
+  { q: 'Vocês atendem gatos em sala separada?', a: 'Sim! Temos sala de espera e consultório exclusivo para felinos, minimizando barulho e estresse.' },
+  { q: 'A carteirinha digital substitui o cartão de papel?', a: 'Todas as doses aplicadas na clínica ficam registradas com data e próximo reforço no seu Portal do Tutor, sempre à mão no celular.' },
 ];
 
 const TIME_SLOTS = ['08:30', '09:30', '10:30', '11:30', '14:00', '15:30', '17:00'];
@@ -170,6 +200,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [pendingBook, setPendingBook] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const [pets, setPets] = useState<PetProfile[]>(INITIAL_PETS);
   const [activePetId, setActivePetId] = useState<string>('p1');
@@ -1071,6 +1102,131 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                   ))}
                 </div>
               )}
+            </div>
+          </section>
+
+          {/* HOSPITAL STRUCTURE BENTO (6 cards) */}
+          <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+            <div className="max-w-2xl">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-indigo-600">
+                Estrutura Completa
+              </div>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-indigo-950">
+                Tudo que seu pet precisa no mesmo endereço
+              </h2>
+            </div>
+
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {VET_STRUCTURE.map((item) => (
+                <div key={item.title} className="rounded-3xl border border-indigo-100 bg-white p-6 shadow-xs">
+                  <ShieldCheck className="h-5 w-5 text-indigo-600" />
+                  <h3 className="mt-3 text-base font-extrabold text-indigo-950">{item.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* VET TEAM */}
+          <section className="border-y border-indigo-100 bg-slate-50 py-20">
+            <div className="mx-auto max-w-6xl px-5 sm:px-8">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-indigo-600">
+                Corpo Veterinário
+              </div>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-indigo-950">
+                Quem cuida do seu melhor amigo
+              </h2>
+
+              <div className="mt-10 grid gap-6 md:grid-cols-3">
+                {VET_TEAM.map((vet) => (
+                  <div key={vet.crmv} className="rounded-3xl bg-white p-6 shadow-xs ring-1 ring-indigo-100">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-sm font-extrabold text-white">
+                      {vet.initials}
+                    </div>
+                    <h3 className="mt-4 text-lg font-extrabold text-indigo-950">{vet.name}</h3>
+                    <div className="text-xs font-bold text-indigo-600">{vet.crmv}</div>
+                    <div className="mt-0.5 text-xs font-medium text-slate-500">{vet.role}</div>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600">{vet.bio}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* TUTOR REVIEWS */}
+          <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <div className="text-xs font-extrabold uppercase tracking-widest text-indigo-600">
+                  Avaliações Reais
+                </div>
+                <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-indigo-950">
+                  Tutores que confiam na {client.nome}
+                </h2>
+              </div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-4 py-1.5 text-xs font-bold text-indigo-900">
+                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                <span>{client.nota} no Google ({client.aval} avaliações)</span>
+              </div>
+            </div>
+
+            <div className="mt-10 grid gap-6 md:grid-cols-3">
+              {VET_REVIEWS.map((r) => (
+                <div key={r.name} className="flex flex-col justify-between rounded-3xl bg-[#EEF2FF]/60 p-6">
+                  <p className="text-sm leading-relaxed text-slate-700">“{r.text}”</p>
+                  <div className="mt-5 border-t border-indigo-200/60 pt-4">
+                    <div className="text-sm font-extrabold text-indigo-950">{r.name}</div>
+                    <div className="text-xs font-semibold text-indigo-600">{r.pet}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* FAQ + HOURS */}
+          <section className="border-t border-indigo-100 bg-slate-50 py-20">
+            <div className="mx-auto max-w-4xl px-5 sm:px-8">
+              <h2 className="text-center text-3xl font-extrabold text-indigo-950">
+                Dúvidas Frequentes
+              </h2>
+              <div className="mt-8 space-y-3">
+                {VET_FAQS.map((f, idx) => {
+                  const open = openFaq === idx;
+                  return (
+                    <div key={f.q} className="rounded-2xl bg-white ring-1 ring-indigo-100">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(open ? null : idx)}
+                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-indigo-950"
+                      >
+                        <span>{f.q}</span>
+                        <ChevronDown className={`h-4 w-4 shrink-0 text-indigo-600 transition ${open ? 'rotate-180' : ''}`} />
+                      </button>
+                      {open && (
+                        <div className="border-t border-slate-100 px-5 py-3.5 text-sm leading-relaxed text-slate-600">
+                          {f.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[#1E1B4B] p-6 text-white">
+                <div>
+                  <div className="text-base font-extrabold">Horários de Atendimento</div>
+                  <div className="mt-1 text-xs text-indigo-200">
+                    Clínica &amp; Banho: Seg a Sáb das 08h às 19h · Internação e Emergência: 24 horas
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setBookingModalOpen(true)}
+                  className="rounded-full bg-white px-6 py-2.5 text-xs font-extrabold text-indigo-950 hover:bg-indigo-100"
+                >
+                  Agendar Pet
+                </button>
+              </div>
             </div>
           </section>
 

@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   Clock,
   DollarSign,
@@ -15,6 +16,7 @@ import {
   MessageSquare,
   Phone,
   Plus,
+  ShieldCheck,
   Sparkles,
   Star,
 } from 'lucide-react';
@@ -30,9 +32,35 @@ interface OdontoDemoPageProps {
 }
 
 const DENTISTS = [
-  { id: 'camila', name: 'Dra. Camila Medeiros', cro: 'CRO-PB 7198', role: 'Clínica Geral & Estética', initials: 'CM' },
-  { id: 'rafael', name: 'Dr. Rafael Nóbrega', cro: 'CRO-PB 6412', role: 'Implantodontia & Prótese', initials: 'RN' },
-  { id: 'beatriz', name: 'Dra. Beatriz Almeida', cro: 'CRO-PB 7845', role: 'Ortodontia & Alinhadores', initials: 'BA' },
+  { id: 'camila', name: 'Dra. Camila Medeiros', cro: 'CRO-PB 7198', role: 'Clínica Geral & Estética', bio: 'Especialista em lentes de contato dental e clareamento com foco em naturalidade.', initials: 'CM' },
+  { id: 'rafael', name: 'Dr. Rafael Nóbrega', cro: 'CRO-PB 6412', role: 'Implantodontia & Prótese', bio: 'Mais de 10 anos em reabilitação oral e cirurgia guiada por tomografia 3D.', initials: 'RN' },
+  { id: 'beatriz', name: 'Dra. Beatriz Almeida', cro: 'CRO-PB 7845', role: 'Ortodontia & Alinhadores', bio: 'Certificada em alinhadores transparentes e ortodontia digital para adultos e jovens.', initials: 'BA' },
+];
+
+const ODONTO_PILLARS = [
+  { title: 'Atendimento sem dor', desc: 'Anestesia computadorizada, manejo gentil e foco total no conforto de quem tem receio de dentista.' },
+  { title: 'Scanner Intraoral 3D', desc: 'Adeus às massinhas desconfortáveis: escaneamento digital preciso para implantes, lentes e alinhadores.' },
+  { title: 'Orçamento Transparente', desc: 'Você visualiza seu odontograma no Portal do Paciente com valores claros antes de aprovar qualquer etapa.' },
+  { title: 'Biossegurança Hospitalar', desc: 'Central de esterilização monitorada e protocolos rigorosos em cada consultório.' },
+];
+
+const ODONTO_STEPS = [
+  { step: '01', title: 'Agendamento Online', desc: 'Escolha o dentista, convênio e horário livre direto no sistema — sem espera no telefone.' },
+  { step: '02', title: 'Diagnóstico & Odontograma', desc: 'Avaliação completa com mapeamento digital dente a dente e explicação sem termos difíceis.' },
+  { step: '03', title: 'Acompanhamento no Portal', desc: 'Aprove seu orçamento, tire dúvidas no chat interno e acompanhe cada evolução do tratamento.' },
+];
+
+const ODONTO_REVIEWS = [
+  { name: 'Renata Oliveira', treatment: 'Clareamento & Profilaxia', text: 'Eu sempre tive pavor de dentista, mas o ambiente é super calmo e a Dra. Camila explicou cada passo. Não senti nada de dor.' },
+  { name: 'Marcos Vinícius', treatment: 'Implante Dentário 3D', text: 'Fiz o planejamento 3D com o Dr. Rafael e acompanhei todo o orçamento pelo portal. Transparência total do início ao fim.' },
+  { name: 'Beatriz Cunha', treatment: 'Alinhadores Transparentes', text: 'Agendei pelo site em 1 minuto, fui atendida no horário certinho e já comecei meus alinhadores na mesma semana.' },
+];
+
+const ODONTO_FAQS = [
+  { q: 'Quais convênios odontológicos são aceitos?', a: 'Atendemos Unimed Odonto, Amil Dental, Bradesco Dental, SulAmérica e OdontoPrev, além de atendimento particular com parcelamento em até 12x sem juros.' },
+  { q: 'Tenho medo de dentista. Como funciona o atendimento?', a: 'Nossas consultas são sem pressa, com anestesia tópica antes de qualquer procedimento e explicação passo a passo para reduzir completamente a ansiedade.' },
+  { q: 'Posso ir em caso de dor de dente urgente?', a: 'Sim! Clique no link Plantão 24h no topo ou rodapé para atendimento prioritário no mesmo dia, sem precisar criar conta antes.' },
+  { q: 'A clínica possui estacionamento e acessibilidade?', a: 'Sim, contamos com estacionamento próprio para pacientes e acesso facilitado para idosos e cadeirantes.' },
 ];
 
 const TREATMENTS = [
@@ -112,6 +140,7 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [pendingBook, setPendingBook] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const [selTreatment, setSelTreatment] = useState(TREATMENTS[0].id);
   const [selDentist, setSelDentist] = useState(DENTISTS[0].id);
@@ -927,23 +956,158 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
           {/* SPECIALISTS IN WARM SAND CARDS */}
           <section id="equipe" className="bg-[#EFECE4] py-20">
             <div className="mx-auto max-w-5xl px-5 sm:px-8">
-              <h2 style={serif} className="text-3xl font-medium text-[#1F2421] sm:text-4xl">
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#2E473B]">
+                Equipe Especializada
+              </div>
+              <h2 style={serif} className="mt-2 text-3xl font-medium text-[#1F2421] sm:text-4xl">
                 Corpo Clínico
               </h2>
               <div className="mt-10 grid gap-6 md:grid-cols-3">
                 {DENTISTS.map((doc) => (
-                  <div key={doc.id} className="rounded-3xl bg-[#F7F5F0] p-6">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#2E473B] text-sm font-semibold text-white">
-                      {doc.initials}
+                  <div key={doc.id} className="flex flex-col justify-between rounded-3xl bg-[#F7F5F0] p-6">
+                    <div>
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#2E473B] text-sm font-semibold text-white">
+                        {doc.initials}
+                      </div>
+                      <h3 style={serif} className="mt-5 text-xl font-medium text-[#1F2421]">
+                        {doc.name}
+                      </h3>
+                      <div className="mt-1 text-xs font-semibold text-[#2E473B]">{doc.cro}</div>
+                      <div className="mt-0.5 text-xs font-medium text-stone-500">{doc.role}</div>
+                      <p className="mt-3 text-sm leading-relaxed text-stone-600">{doc.bio}</p>
                     </div>
-                    <h3 style={serif} className="mt-5 text-xl font-medium text-[#1F2421]">
-                      {doc.name}
-                    </h3>
-                    <div className="mt-1 text-xs font-semibold text-[#2E473B]">{doc.cro}</div>
-                    <p className="mt-1 text-sm text-stone-600">{doc.role}</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelDentist(doc.id);
+                        setBookingModalOpen(true);
+                      }}
+                      className="mt-5 self-start text-xs font-semibold text-[#2E473B] hover:underline"
+                    >
+                      Ver horários disponíveis →
+                    </button>
                   </div>
                 ))}
               </div>
+            </div>
+          </section>
+
+          {/* PILLARS + 3-STEP PATIENT JOURNEY */}
+          <section className="mx-auto max-w-5xl px-5 py-20 sm:px-8">
+            <div className="grid gap-12 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#2E473B]">
+                  Nosso Diferencial
+                </div>
+                <h2 style={serif} className="mt-2 text-3xl font-medium text-[#1F2421]">
+                  Tecnologia clínica com acolhimento real.
+                </h2>
+                <p className="mt-4 text-sm leading-relaxed text-stone-600">
+                  Cada detalhe da <strong>{client.nome}</strong> foi pensado para substituir a
+                  sensação fria de consultório por uma experiência tranquila e previsível.
+                </p>
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+                {ODONTO_PILLARS.map((p) => (
+                  <div key={p.title} className="rounded-2xl border border-[#DFD8CA] bg-white p-5">
+                    <ShieldCheck className="h-5 w-5 text-[#2E473B]" />
+                    <h3 className="mt-3 text-base font-bold text-[#1F2421]">{p.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{p.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 3-Step Journey */}
+            <div className="mt-16 rounded-3xl bg-[#2E473B] p-8 text-white sm:p-10">
+              <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C5D8CE]">
+                Como Funciona
+              </div>
+              <h3 style={serif} className="mt-2 text-2xl font-medium sm:text-3xl">
+                Sua jornada em 3 passos simples
+              </h3>
+              <div className="mt-8 grid gap-6 md:grid-cols-3">
+                {ODONTO_STEPS.map((s) => (
+                  <div key={s.step} className="border-t border-white/20 pt-4">
+                    <div className="font-mono-tech text-xs text-[#C5D8CE]">{s.step}</div>
+                    <div className="mt-2 text-base font-bold text-white">{s.title}</div>
+                    <p className="mt-1.5 text-sm leading-relaxed text-emerald-100/80">{s.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* PATIENT REVIEWS */}
+          <section className="border-t border-[#E6E1D6] bg-white py-20">
+            <div className="mx-auto max-w-5xl px-5 sm:px-8">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#2E473B]">
+                    Depoimentos
+                  </div>
+                  <h2 style={serif} className="mt-2 text-3xl font-medium text-[#1F2421]">
+                    O que dizem nossos pacientes
+                  </h2>
+                </div>
+                <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1F2421]">
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  <span>{client.nota} no Google ({client.aval} avaliações)</span>
+                </div>
+              </div>
+
+              <div className="mt-10 grid gap-6 md:grid-cols-3">
+                {ODONTO_REVIEWS.map((r) => (
+                  <div key={r.name} className="flex flex-col justify-between rounded-3xl bg-[#F7F5F0] p-6">
+                    <p className="text-sm leading-relaxed text-stone-700">“{r.text}”</p>
+                    <div className="mt-5 border-t border-[#E6E1D6] pt-4">
+                      <div className="text-sm font-bold text-[#1F2421]">{r.name}</div>
+                      <div className="text-xs text-[#2E473B]">{r.treatment}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* FAQ + HOURS */}
+          <section className="mx-auto max-w-4xl px-5 py-20 sm:px-8">
+            <h2 style={serif} className="text-center text-3xl font-medium text-[#1F2421]">
+              Perguntas Frequentes
+            </h2>
+            <div className="mt-8 divide-y divide-[#DFD8CA] border-y border-[#DFD8CA]">
+              {ODONTO_FAQS.map((f, idx) => {
+                const open = openFaq === idx;
+                return (
+                  <div key={f.q}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(open ? null : idx)}
+                      className="flex w-full items-center justify-between gap-4 py-5 text-left text-sm font-semibold text-[#1F2421]"
+                    >
+                      <span>{f.q}</span>
+                      <ChevronDown className={`h-4 w-4 shrink-0 text-[#2E473B] transition ${open ? 'rotate-180' : ''}`} />
+                    </button>
+                    {open && <p className="pb-5 text-sm leading-relaxed text-stone-600">{f.a}</p>}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[#EFECE4] p-6 text-sm">
+              <div>
+                <div className="font-bold text-[#1F2421]">Horário de Funcionamento</div>
+                <div className="mt-1 text-xs text-stone-600">
+                  Segunda a Sexta: 08h às 19h · Sábado: 08h às 13h · Plantão Urgência 24h
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBookingModalOpen(true)}
+                className="rounded-full bg-[#2E473B] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#1F332A]"
+              >
+                Agendar Horário
+              </button>
             </div>
           </section>
 
