@@ -11,6 +11,7 @@ import {
   LogOut,
   MapPin,
   MessageCircle,
+  MessageSquare,
   PawPrint,
   Phone,
   Plus,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
+import { DemoChatPanel, type ChatMessage } from './DemoChatPanel';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
@@ -134,6 +136,24 @@ const SEED_GROOMING: GroomingCard[] = [
 ];
 
 const STORAGE_KEY = 'demo-vet-saas-v3';
+const VET_CHAT_STORAGE_KEY = 'demo-vet-chat-v1';
+
+const SEED_VET_CHAT: ChatMessage[] = [
+  {
+    id: 'vc-1',
+    sender: 'admin',
+    author: 'Equipe Clínica & Banho',
+    text: 'Olá, Lucas! O Thor já está no banho super tranquilo. Assim que terminar a secagem avisamos por aqui!',
+    time: '10:05',
+  },
+  {
+    id: 'vc-2',
+    sender: 'client',
+    author: 'Lucas Andrade (Tutor)',
+    text: 'Que ótimo! Podem aproveitar e conferir se já está na hora da vacina da gripe?',
+    time: '10:09',
+  },
+];
 
 const STATUS_BADGE: Record<ApptStatus, { label: string; cls: string }> = {
   agendado: { label: 'Agendado', cls: 'bg-sky-100 text-sky-900' },
@@ -156,10 +176,23 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
   const [session, setSession] = useState<DemoSession | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
-  const [adminTab, setAdminTab] = useState<'agenda' | 'banho' | 'pve' | 'internacao'>('agenda');
+  const [adminTab, setAdminTab] = useState<'agenda' | 'banho' | 'pve' | 'chat' | 'internacao'>('agenda');
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [pendingBook, setPendingBook] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [unreadAdmin, setUnreadAdmin] = useState(1);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(VET_CHAT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as ChatMessage[];
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+      return SEED_VET_CHAT;
+    } catch {
+      return SEED_VET_CHAT;
+    }
+  });
 
   const [heroSpecies, setHeroSpecies] = useState<Species>('Cão');
   const [pets, setPets] = useState<PetProfile[]>(INITIAL_PETS);
@@ -200,6 +233,30 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
       // ignore
     }
   }, [appts]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(VET_CHAT_STORAGE_KEY, JSON.stringify(chatMessages));
+    } catch {
+      // ignore
+    }
+  }, [chatMessages]);
+
+  function handleSendChat(sender: 'client' | 'admin', text: string) {
+    const now = new Date();
+    const time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    setChatMessages((prev) => [
+      ...prev,
+      {
+        id: `vc-${Date.now()}`,
+        sender,
+        author: sender === 'admin' ? 'Equipe Veterinária' : `Lucas Andrade (${activePet.name})`,
+        text,
+        time,
+      },
+    ]);
+    if (sender === 'client') setUnreadAdmin((n) => n + 1);
+  }
 
   function notify(msg: string) {
     setToast(msg);
@@ -459,21 +516,32 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                     ['agenda', 'Agenda Clínica', Calendar],
                     ['banho', 'Kanban Banho & Tosa', Scissors],
                     ['pve', 'Prontuário (PVE) & Vacinas', ClipboardList],
+                    ['chat', 'Mensagens / Chat', MessageSquare],
                     ['internacao', 'Internação & Medicações', HeartPulse],
                   ] as const
                 ).map(([id, label, Icon]) => (
                   <button
                     key={id}
                     type="button"
-                    onClick={() => setAdminTab(id)}
-                    className={`flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-bold transition ${
+                    onClick={() => {
+                      setAdminTab(id);
+                      if (id === 'chat') setUnreadAdmin(0);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-bold transition ${
                       adminTab === id
                         ? 'bg-[#2D6A4F] text-white'
                         : 'text-slate-600 hover:bg-stone-100'
                     }`}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{label}</span>
+                    <span className="flex items-center gap-2.5">
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{label}</span>
+                    </span>
+                    {id === 'chat' && unreadAdmin > 0 && (
+                      <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-extrabold text-slate-950">
+                        {unreadAdmin}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
@@ -680,6 +748,23 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                 </div>
               )}
 
+              {adminTab === 'chat' && (
+                <DemoChatPanel
+                  role="admin"
+                  messages={chatMessages}
+                  onSend={(text) => handleSendChat('admin', text)}
+                  title="Chat com o Tutor — Lucas Andrade (Thor)"
+                  subtitle="Sincronizado com o Portal do Tutor"
+                  quickReplies={[
+                    'Seu pet já está cheiroso e pronto para retirada!',
+                    'Sim, conferimos a carteirinha e podemos aplicar hoje.',
+                    'Tudo certo com a evolução clínica de hoje.',
+                  ]}
+                  accentBg="bg-[#2D6A4F]"
+                  surfaceBg="bg-[#F8F5F0]"
+                />
+              )}
+
               {adminTab === 'internacao' && (
                 <div className="rounded-2xl border border-[#E5DFD3] bg-white p-6">
                   <h1 className="text-lg font-extrabold text-[#1B2A41]">Painel de Internação &amp; Medicações</h1>
@@ -845,6 +930,22 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                 ))}
               </div>
             </div>
+
+            {/* Tutor Direct Chat with Vet Clinic */}
+            <DemoChatPanel
+              role="client"
+              messages={chatMessages}
+              onSend={(text) => handleSendChat('client', text)}
+              title={`Chat com a Clínica — ${client.nome}`}
+              subtitle={`Atendimento para ${activePet.name} direto pelo sistema`}
+              quickReplies={[
+                `Como está o ${activePet.name} no Banho & Tosa?`,
+                'Posso adiantar a vacina pendente?',
+                'Dúvida sobre medicação prescrita',
+              ]}
+              accentBg="bg-[#2D6A4F]"
+              surfaceBg="bg-[#F8F5F0]"
+            />
           </main>
         )
       ) : (

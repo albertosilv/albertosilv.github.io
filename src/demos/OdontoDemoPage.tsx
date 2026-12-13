@@ -13,6 +13,7 @@ import {
   LogOut,
   MapPin,
   MessageCircle,
+  MessageSquare,
   Phone,
   Plus,
   ShieldCheck,
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
+import { DemoChatPanel, type ChatMessage } from './DemoChatPanel';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
@@ -91,6 +93,24 @@ const STATUS_BADGE: Record<ApptStatus, { label: string; cls: string }> = {
 };
 
 const STORAGE_KEY = 'demo-odonto-saas-v3';
+const CHAT_STORAGE_KEY = 'demo-odonto-chat-v1';
+
+const SEED_CHAT: ChatMessage[] = [
+  {
+    id: 'oc-1',
+    sender: 'admin',
+    author: 'Recepção Clínica',
+    text: 'Olá, Lucas! Seu plano de tratamento com o odontograma já está disponível aqui no portal. Qualquer dúvida sobre valores ou datas, pode falar por aqui.',
+    time: '09:15',
+  },
+  {
+    id: 'oc-2',
+    sender: 'client',
+    author: 'Lucas Andrade',
+    text: 'Obrigado! Consigo parcelar a restauração do dente 16 junto com o implante?',
+    time: '09:22',
+  },
+];
 
 export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
   const client = getDemoClient(params, {
@@ -105,10 +125,23 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
   const [session, setSession] = useState<DemoSession | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
-  const [adminTab, setAdminTab] = useState<'agenda' | 'odontograma' | 'prontuario' | 'financeiro'>('agenda');
+  const [adminTab, setAdminTab] = useState<'agenda' | 'odontograma' | 'prontuario' | 'chat' | 'financeiro'>('agenda');
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [pendingBook, setPendingBook] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [unreadAdmin, setUnreadAdmin] = useState(1);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(CHAT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as ChatMessage[];
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+      return SEED_CHAT;
+    } catch {
+      return SEED_CHAT;
+    }
+  });
 
   // Booking form state
   const [selTreatment, setSelTreatment] = useState(TREATMENTS[0].id);
@@ -153,6 +186,30 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
       // ignore
     }
   }, [appts]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatMessages));
+    } catch {
+      // ignore
+    }
+  }, [chatMessages]);
+
+  function handleSendChat(sender: 'client' | 'admin', text: string) {
+    const now = new Date();
+    const time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    setChatMessages((prev) => [
+      ...prev,
+      {
+        id: `oc-${Date.now()}`,
+        sender,
+        author: sender === 'admin' ? 'Recepção / Dentista' : 'Lucas Andrade',
+        text,
+        time,
+      },
+    ]);
+    if (sender === 'client') setUnreadAdmin((n) => n + 1);
+  }
 
   function notify(msg: string) {
     setToast(msg);
@@ -376,21 +433,32 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
                     ['agenda', 'Agenda Multi-Dentista', Calendar],
                     ['odontograma', 'Odontograma & Orçamento', Sparkles],
                     ['prontuario', 'Prontuário & Anamnese', ClipboardList],
+                    ['chat', 'Mensagens / Chat', MessageSquare],
                     ['financeiro', 'Financeiro & DRE', DollarSign],
                   ] as const
                 ).map(([id, label, Icon]) => (
                   <button
                     key={id}
                     type="button"
-                    onClick={() => setAdminTab(id)}
-                    className={`flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-bold transition ${
+                    onClick={() => {
+                      setAdminTab(id);
+                      if (id === 'chat') setUnreadAdmin(0);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-bold transition ${
                       adminTab === id
                         ? 'bg-[#1E3A34] text-white'
                         : 'text-stone-600 hover:bg-stone-100'
                     }`}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{label}</span>
+                    <span className="flex items-center gap-2.5">
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{label}</span>
+                    </span>
+                    {id === 'chat' && unreadAdmin > 0 && (
+                      <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                        {unreadAdmin}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
@@ -647,6 +715,23 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
                 </div>
               )}
 
+              {adminTab === 'chat' && (
+                <DemoChatPanel
+                  role="admin"
+                  messages={chatMessages}
+                  onSend={(text) => handleSendChat('admin', text)}
+                  title="Atendimento ao Paciente — Lucas Andrade"
+                  subtitle="Vinculado ao Prontuário & Odontograma"
+                  quickReplies={[
+                    'Sim! Conseguimos parcelar em até 12x sem juros no cartão.',
+                    'Sua consulta está confirmada para hoje!',
+                    'Orçamento atualizado no seu Portal do Paciente.',
+                  ]}
+                  accentBg="bg-[#1E3A34]"
+                  surfaceBg="bg-[#FAF9F6]"
+                />
+              )}
+
               {adminTab === 'financeiro' && (
                 <div className="space-y-5">
                   <div className="grid gap-4 sm:grid-cols-3">
@@ -766,6 +851,22 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
                 })}
               </div>
             </div>
+
+            {/* Patient Direct Chat with Clinic */}
+            <DemoChatPanel
+              role="client"
+              messages={chatMessages}
+              onSend={(text) => handleSendChat('client', text)}
+              title={`Chat Direto — ${client.nome}`}
+              subtitle="Converse com a recepção ou seu dentista pelo sistema"
+              quickReplies={[
+                'Posso remarcar meu horário?',
+                'Dúvida sobre o pós-procedimento',
+                'Quero parcelar meu orçamento',
+              ]}
+              accentBg="bg-[#1E3A34]"
+              surfaceBg="bg-[#FAF9F6]"
+            />
           </main>
         )
       ) : (
