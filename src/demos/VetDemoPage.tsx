@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Calendar,
+  Check,
   CheckCircle2,
   ClipboardList,
   HeartPulse,
@@ -14,7 +15,6 @@ import {
   Phone,
   Plus,
   Scissors,
-  ShieldCheck,
   Star,
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
@@ -62,9 +62,30 @@ interface GroomingCard {
 
 const VET_SERVICES = [
   { id: 'consulta', label: 'Consulta Clínica', price: 140, duration: '40 min', desc: 'Avaliação completa, diagnóstico e orientação preventiva.' },
-  { id: 'vacina', label: 'Vacinação Importada', price: 110, duration: '20 min', desc: 'V10, Antirrábica e V5 com registro na carteirinha digital.' },
+  { id: 'vacina', label: 'Vacinação Importada', price: 110, duration: '20 min', desc: 'V10, Antirrábica e V5 registradas na carteirinha digital.' },
   { id: 'exames', label: 'Exames & Ultrassom', price: 220, duration: '30 min', desc: 'Hemograma, bioquímico e diagnóstico por imagem no local.' },
   { id: 'banho', label: 'Banho & Tosa', price: 85, duration: '90 min', desc: 'Estética monitorada com rastreador de etapas ao vivo.' },
+];
+
+const PET_PLANS = [
+  {
+    name: 'Plano Essencial',
+    price: 89,
+    featured: false,
+    perks: ['Consultas ilimitadas em horário comercial', 'Vacina anual V10 ou V5 + Raiva', 'Carteirinha digital e chat com a clínica'],
+  },
+  {
+    name: 'Plano Completo + Banho',
+    price: 169,
+    featured: true,
+    perks: ['Tudo do Plano Essencial', '2 Banhos por mês com rastreador ao vivo', 'Hemograma anual + 20% off em exames'],
+  },
+  {
+    name: 'Plano Sênior (7+ anos)',
+    price: 199,
+    featured: false,
+    perks: ['Check-up geriátrico semestral', 'Painel renal, hepático e cardíaco', 'Prioridade em internação e exames'],
+  },
 ];
 
 const TIME_SLOTS = ['08:30', '09:30', '10:30', '11:30', '14:00', '15:30', '17:00'];
@@ -120,19 +141,19 @@ const SEED_CHAT: ChatMessage[] = [
 ];
 
 const STATUS_BADGE: Record<ApptStatus, { label: string; cls: string }> = {
-  agendado: { label: 'Agendado', cls: 'bg-sky-100 text-sky-800' },
+  agendado: { label: 'Agendado', cls: 'bg-indigo-100 text-indigo-800' },
   triagem: { label: 'Triagem', cls: 'bg-amber-100 text-amber-800' },
   em_consulta: { label: 'Em Consulta', cls: 'bg-violet-100 text-violet-800' },
   finalizado: { label: 'Finalizado', cls: 'bg-emerald-100 text-emerald-800' },
   cancelado: { label: 'Cancelado', cls: 'bg-rose-100 text-rose-800' },
 };
 
-const STORAGE_KEY = 'demo-vet-saas-v4';
-const CHAT_KEY = 'demo-vet-chat-v2';
+const STORAGE_KEY = 'demo-vet-saas-v5';
+const CHAT_KEY = 'demo-vet-chat-v3';
 
 export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
   const client = getDemoClient(params, {
-    nome: 'Hospital Vet Cuidar',
+    nome: 'PetCare+ Hospital Vet',
     bairro: 'Prata',
     nota: '4.6',
     aval: '844',
@@ -145,6 +166,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
   const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
   const [adminTab, setAdminTab] = useState<'agenda' | 'banho' | 'pve' | 'chat' | 'internacao'>('agenda');
   const [tutorTab, setTutorTab] = useState<'pets' | 'agenda' | 'chat'>('pets');
+  const [pricingMode, setPricingMode] = useState<'avulso' | 'planos'>('avulso');
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [pendingBook, setPendingBook] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -349,50 +371,51 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
       />
 
       {toast && (
-        <div className="fixed top-20 right-5 z-[90] flex max-w-sm items-center gap-2.5 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-sm font-medium text-emerald-900 shadow-xl">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+        <div className="fixed top-20 right-5 z-[90] flex max-w-sm items-center gap-2.5 rounded-2xl border border-indigo-200 bg-white px-4 py-3 text-sm font-medium text-indigo-950 shadow-xl">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-indigo-600" />
           <span>{toast}</span>
         </div>
       )}
 
-      {/* CLEAN SINGLE HEADER */}
-      <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+      {/* DETACHED FLOATING PILL NAVBAR (PetCare+ Framer style) */}
+      <div className="sticky top-3 z-40 px-4 pt-3">
+        <header className="mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full border border-indigo-100 bg-white/95 px-4 shadow-lg shadow-indigo-950/5 backdrop-blur-md sm:px-6">
           <button
             type="button"
             onClick={() => setActiveView('public')}
             className="flex items-center gap-2.5 text-left"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-white">
               <PawPrint className="h-4 w-4" />
             </span>
-            <span className="text-base font-bold tracking-tight text-slate-900">{client.nome}</span>
+            <span className="truncate text-sm font-extrabold tracking-tight text-indigo-950">
+              {client.nome}
+            </span>
           </button>
 
           {activeView === 'public' && (
-            <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
-              <button type="button" onClick={() => scrollToSection('servicos-vet')} className="hover:text-emerald-700">
-                Serviços
+            <nav className="hidden items-center gap-6 text-xs font-bold text-slate-600 md:flex">
+              <button type="button" onClick={() => scrollToSection('planos-vet')} className="hover:text-indigo-600">
+                Serviços &amp; Planos
               </button>
-              <a href={emergencyUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-amber-600 hover:text-amber-700">
-                <AlertTriangle className="h-4 w-4" />
-                <span>Emergência 24h</span>
+              <a href={emergencyUrl} target="_blank" rel="noreferrer" className="text-orange-600 hover:text-orange-700">
+                Emergência 24h
               </a>
             </nav>
           )}
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {session ? (
               <>
                 <button
                   type="button"
                   onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
-                  className="rounded-lg bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200"
+                  className="rounded-full bg-indigo-50 px-3.5 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100"
                 >
                   {activeView === 'portal'
-                    ? 'Ver Site'
+                    ? 'Site'
                     : session.role === 'admin'
-                      ? 'Painel Admin'
+                      ? 'Admin Vet'
                       : 'Portal Tutor'}
                 </button>
                 <button
@@ -402,16 +425,16 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                     setActiveView('public');
                   }}
                   title="Sair"
-                  className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:text-rose-600"
+                  className="rounded-full border border-slate-200 p-1.5 text-slate-500 hover:text-rose-600"
                 >
-                  <LogOut className="h-4 w-4" />
+                  <LogOut className="h-3.5 w-3.5" />
                 </button>
               </>
             ) : (
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-400"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:border-indigo-400 hover:text-indigo-700"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>Entrar</span>
@@ -422,28 +445,27 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
               <button
                 type="button"
                 onClick={() => setBookingModalOpen(true)}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                className="rounded-full bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700"
               >
-                Agendar Pet
+                Agendar
               </button>
             )}
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
       {/* ==================== AUTHENTICATED PORTALS ==================== */}
       {session && activeView === 'portal' ? (
-        <div className="min-h-[calc(100vh-4rem)] bg-slate-50 py-8">
+        <div className="min-h-[calc(100vh-4rem)] bg-[#F8FAFC] py-8">
           {session.role === 'admin' ? (
-            /* CLEAN HOSPITAL SAAS ADMIN */
             <div className="mx-auto grid max-w-6xl gap-6 px-5 sm:px-8 lg:grid-cols-12">
               <aside className="lg:col-span-3">
-                <div className="rounded-2xl bg-white p-3 shadow-xs ring-1 ring-slate-200/80">
+                <div className="rounded-3xl bg-white p-3 shadow-xs ring-1 ring-slate-200/80">
                   <div className="px-3 py-2">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
                       Sistema Vet
                     </div>
-                    <div className="mt-0.5 truncate text-sm font-bold text-slate-900">{client.nome}</div>
+                    <div className="mt-0.5 truncate text-sm font-extrabold text-indigo-950">{client.nome}</div>
                   </div>
                   <div className="mt-2 space-y-1">
                     {(
@@ -462,10 +484,10 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                           setAdminTab(id);
                           if (id === 'chat') setUnreadAdmin(0);
                         }}
-                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                        className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition ${
                           adminTab === id
-                            ? 'bg-emerald-600 text-white'
-                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                            ? 'bg-indigo-600 text-white'
+                            : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-900'
                         }`}
                       >
                         <span className="flex items-center gap-2.5">
@@ -473,7 +495,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                           <span>{label}</span>
                         </span>
                         {id === 'chat' && unreadAdmin > 0 && (
-                          <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-bold text-white">
+                          <span className="rounded-full bg-orange-500 px-2 py-0.5 text-[11px] font-bold text-white">
                             {unreadAdmin}
                           </span>
                         )}
@@ -485,16 +507,16 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
 
               <main className="lg:col-span-9">
                 {adminTab === 'agenda' && (
-                  <div className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
+                  <div className="rounded-3xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                       <div>
-                        <h1 className="text-lg font-bold text-slate-900">Agenda de Hoje ({appts.length})</h1>
+                        <h1 className="text-lg font-extrabold text-indigo-950">Agenda de Hoje ({appts.length})</h1>
                         <p className="text-sm text-slate-500">Agendamentos enviados pelos tutores.</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => setBookingModalOpen(true)}
-                        className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                        className="rounded-full bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
                       >
                         + Novo Horário
                       </button>
@@ -504,7 +526,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                         <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                           <div>
                             <div className="flex items-center gap-2.5">
-                              <span className="font-mono-tech text-sm font-bold text-emerald-700">{a.time}</span>
+                              <span className="font-mono-tech text-sm font-bold text-indigo-600">{a.time}</span>
                               <span className="text-sm font-bold text-slate-900">
                                 {a.petName} ({a.species})
                               </span>
@@ -520,14 +542,14 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                             <button
                               type="button"
                               onClick={() => setAppts((p) => p.map((x) => (x.id === a.id ? { ...x, status: 'em_consulta' } : x)))}
-                              className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200"
+                              className="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100"
                             >
                               Atender
                             </button>
                             <button
                               type="button"
                               onClick={() => setAppts((p) => p.map((x) => (x.id === a.id ? { ...x, status: 'finalizado' } : x)))}
-                              className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                              className="rounded-full bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
                             >
                               Finalizar
                             </button>
@@ -541,7 +563,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                 {adminTab === 'banho' && (
                   <div className="space-y-4">
                     <div>
-                      <h1 className="text-lg font-bold text-slate-900">Kanban Banho &amp; Tosa</h1>
+                      <h1 className="text-lg font-extrabold text-indigo-950">Kanban Banho &amp; Tosa</h1>
                       <p className="text-sm text-slate-500">
                         Ao avançar uma etapa aqui, o rastreador do Tutor atualiza automaticamente.
                       </p>
@@ -550,21 +572,21 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                       {GROOMING_STAGES.map((col) => {
                         const list = grooming.filter((g) => g.stage === col.id);
                         return (
-                          <div key={col.id} className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-slate-200/80">
+                          <div key={col.id} className="rounded-3xl bg-white p-4 shadow-xs ring-1 ring-slate-200/80">
                             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                              <span className="text-xs font-bold text-slate-900">{col.label}</span>
-                              <span className="text-xs font-semibold text-slate-400">{list.length}</span>
+                              <span className="text-xs font-extrabold text-indigo-950">{col.label}</span>
+                              <span className="text-xs font-bold text-indigo-500">{list.length}</span>
                             </div>
                             <div className="mt-3 space-y-3">
                               {list.map((g) => (
-                                <div key={g.id} className="rounded-xl bg-slate-50 p-3 text-xs">
-                                  <div className="font-bold text-slate-900">{g.petName}</div>
-                                  <div className="text-slate-500">{g.service}</div>
+                                <div key={g.id} className="rounded-2xl bg-indigo-50/60 p-3 text-xs">
+                                  <div className="font-bold text-indigo-950">{g.petName}</div>
+                                  <div className="text-slate-600">{g.service}</div>
                                   {col.id !== 'pronto' && (
                                     <button
                                       type="button"
                                       onClick={() => advanceGrooming(g.id)}
-                                      className="mt-2.5 w-full rounded-lg bg-emerald-600 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                                      className="mt-2.5 w-full rounded-xl bg-indigo-600 py-1.5 text-[11px] font-bold text-white hover:bg-indigo-700"
                                     >
                                       Avançar →
                                     </button>
@@ -580,10 +602,10 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                 )}
 
                 {adminTab === 'pve' && (
-                  <div className="space-y-6 rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
+                  <div className="space-y-6 rounded-3xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                       <div>
-                        <h1 className="text-lg font-bold text-slate-900">
+                        <h1 className="text-lg font-extrabold text-indigo-950">
                           Prontuário — {activePet.name} ({activePet.breed})
                         </h1>
                         <p className="text-xs text-slate-500">Peso: {activePet.weight}</p>
@@ -594,8 +616,8 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                             key={p.id}
                             type="button"
                             onClick={() => setActivePetId(p.id)}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                              activePetId === p.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'
+                            className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
+                              activePetId === p.id ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-700'
                             }`}
                           >
                             {p.name}
@@ -606,16 +628,16 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
 
                     <div className="grid gap-3 sm:grid-cols-3">
                       {activePet.vaccines.map((v) => (
-                        <div key={v.name} className="rounded-xl bg-slate-50 p-4 text-xs">
+                        <div key={v.name} className="rounded-2xl bg-slate-50 p-4 text-xs">
                           <div className="font-bold text-slate-900">{v.name}</div>
-                          <div className={`mt-1 font-medium ${v.status === 'em_dia' ? 'text-emerald-700' : 'text-amber-700'}`}>
+                          <div className={`mt-1 font-semibold ${v.status === 'em_dia' ? 'text-emerald-700' : 'text-orange-600'}`}>
                             {v.nextDue}
                           </div>
                           {v.status === 'pendente' && (
                             <button
                               type="button"
                               onClick={() => applyVaccineToday(activePet.id, v.name)}
-                              className="mt-3 w-full rounded-lg bg-emerald-600 py-1.5 font-semibold text-white"
+                              className="mt-3 w-full rounded-xl bg-indigo-600 py-1.5 font-bold text-white"
                             >
                               Aplicar Hoje
                             </button>
@@ -639,16 +661,16 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                         value={newPveNote}
                         onChange={(e) => setNewPveNote(e.target.value)}
                         placeholder="Registrar evolução clínica ou prescrição..."
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none focus:border-emerald-600"
+                        className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm outline-none focus:border-indigo-500"
                       />
-                      <button type="submit" className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white">
+                      <button type="submit" className="rounded-full bg-indigo-600 px-5 py-2 text-xs font-bold text-white">
                         Salvar no Prontuário
                       </button>
                     </form>
 
                     <div className="space-y-2.5">
                       {pveNotes.map((n, i) => (
-                        <div key={i} className="rounded-xl bg-slate-50 p-4 text-sm">
+                        <div key={i} className="rounded-2xl bg-slate-50 p-4 text-sm">
                           <div className="flex justify-between text-xs font-semibold text-slate-500">
                             <span>{n.vet}</span>
                             <span>{n.date}</span>
@@ -672,7 +694,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                       'Sim, podemos aplicar a vacina pendente hoje.',
                       'Tudo ótimo com a consulta de hoje!',
                     ]}
-                    accentBg="bg-emerald-600"
+                    accentBg="bg-indigo-600"
                     surfaceBg="bg-slate-50"
                   />
                 )}
@@ -680,10 +702,10 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                 {adminTab === 'internacao' && (
                   <div className="grid gap-4 sm:grid-cols-2">
                     {internados.map((item) => (
-                      <div key={item.id} className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
+                      <div key={item.id} className="rounded-3xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
                         <div className="flex items-center justify-between">
-                          <span className="text-base font-bold text-slate-900">{item.pet}</span>
-                          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-mono-tech text-xs font-bold text-emerald-700">
+                          <span className="text-base font-bold text-indigo-950">{item.pet}</span>
+                          <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 font-mono-tech text-xs font-bold text-indigo-700">
                             {item.temp}
                           </span>
                         </div>
@@ -695,8 +717,8 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                             onClick={() =>
                               setInternados((p) => p.map((x) => (x.id === item.id ? { ...x, medDone: !x.medDone } : x)))
                             }
-                            className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                              item.medDone ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900'
+                            className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
+                              item.medDone ? 'bg-emerald-600 text-white' : 'bg-orange-100 text-orange-800'
                             }`}
                           >
                             {item.medDone ? 'Aplicada ✓' : 'Marcar Aplicada'}
@@ -709,23 +731,21 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
               </main>
             </div>
           ) : (
-            /* CLEAN TABBED TUTOR PORTAL (Zero clutter — 1 clear screen per tab!) */
             <div className="mx-auto max-w-4xl px-5 sm:px-8">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-bold text-slate-900">Portal do Tutor</h1>
+                  <h1 className="text-2xl font-extrabold text-indigo-950">Portal do Tutor</h1>
                   <p className="text-sm text-slate-500">{client.nome} · Lucas Andrade</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setBookingModalOpen(true)}
-                  className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                  className="rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-700"
                 >
                   + Agendar para {activePet.name}
                 </button>
               </div>
 
-              {/* Clean Segmented Tabs */}
               <div className="mt-6 flex gap-2 border-b border-slate-200">
                 {(
                   [
@@ -738,10 +758,10 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                     key={id}
                     type="button"
                     onClick={() => setTutorTab(id)}
-                    className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${
+                    className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-bold transition ${
                       tutorTab === id
-                        ? 'border-emerald-600 text-emerald-700'
-                        : 'border-transparent text-slate-500 hover:text-slate-900'
+                        ? 'border-indigo-600 text-indigo-700'
+                        : 'border-transparent text-slate-500 hover:text-indigo-950'
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -753,17 +773,16 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
               <div className="mt-6">
                 {tutorTab === 'pets' && (
                   <div className="space-y-5">
-                    {/* Pet Switcher */}
                     <div className="flex flex-wrap items-center gap-2">
                       {pets.map((p) => (
                         <button
                           key={p.id}
                           type="button"
                           onClick={() => setActivePetId(p.id)}
-                          className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                          className={`rounded-full px-4 py-2 text-sm font-bold transition ${
                             activePetId === p.id
-                              ? 'bg-emerald-600 text-white'
-                              : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'
+                              ? 'bg-indigo-600 text-white'
+                              : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-indigo-50'
                           }`}
                         >
                           {p.name} ({p.species})
@@ -771,10 +790,9 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                       ))}
                     </div>
 
-                    {/* Live Banho & Tosa Tracker */}
                     {activePetGrooming && (
-                      <div className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
-                        <div className="text-sm font-bold text-slate-900">
+                      <div className="rounded-3xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
+                        <div className="text-sm font-extrabold text-indigo-950">
                           Acompanhamento ao vivo — {activePetGrooming.service} ({activePet.name})
                         </div>
                         <div className="mt-4 grid grid-cols-4 gap-3">
@@ -783,8 +801,8 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                             const ok = idx <= cur;
                             return (
                               <div key={st.id} className="text-center">
-                                <div className={`h-2 rounded-full ${ok ? 'bg-emerald-600' : 'bg-slate-200'}`} />
-                                <div className={`mt-2 text-xs font-semibold ${ok ? 'text-slate-900' : 'text-slate-400'}`}>
+                                <div className={`h-2 rounded-full ${ok ? 'bg-indigo-600' : 'bg-slate-200'}`} />
+                                <div className={`mt-2 text-xs font-bold ${ok ? 'text-indigo-950' : 'text-slate-400'}`}>
                                   {st.label}
                                 </div>
                               </div>
@@ -794,16 +812,15 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                       </div>
                     )}
 
-                    {/* Vaccine Booklet */}
-                    <div className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
-                      <div className="text-sm font-bold text-slate-900">
+                    <div className="rounded-3xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
+                      <div className="text-sm font-extrabold text-indigo-950">
                         Carteirinha de Vacinas — {activePet.name} ({activePet.breed} · {activePet.weight})
                       </div>
                       <div className="mt-4 grid gap-3 sm:grid-cols-3">
                         {activePet.vaccines.map((v) => (
-                          <div key={v.name} className="rounded-xl bg-slate-50 p-4">
-                            <div className="text-sm font-bold text-slate-900">{v.name}</div>
-                            <div className={`mt-1 text-xs font-semibold ${v.status === 'em_dia' ? 'text-emerald-700' : 'text-amber-700'}`}>
+                          <div key={v.name} className="rounded-2xl bg-indigo-50/50 p-4">
+                            <div className="text-sm font-bold text-indigo-950">{v.name}</div>
+                            <div className={`mt-1 text-xs font-semibold ${v.status === 'em_dia' ? 'text-emerald-700' : 'text-orange-600'}`}>
                               {v.status === 'em_dia' ? `✓ ${v.nextDue}` : `• ${v.nextDue}`}
                             </div>
                           </div>
@@ -811,25 +828,24 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                       </div>
                     </div>
 
-                    {/* Simple Add Pet */}
-                    <form onSubmit={addPet} className="flex flex-wrap gap-2 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-slate-200/80">
+                    <form onSubmit={addPet} className="flex flex-wrap gap-2 rounded-3xl bg-white p-4 shadow-xs ring-1 ring-slate-200/80">
                       <input
                         type="text"
                         value={newPetName}
                         onChange={(e) => setNewPetName(e.target.value)}
                         placeholder="Cadastrar outro pet (nome)..."
-                        className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-emerald-600"
+                        className="flex-1 rounded-full border border-slate-200 px-4 py-2 text-sm outline-none focus:border-indigo-500"
                       />
                       <select
                         value={newPetSpecies}
                         onChange={(e) => setNewPetSpecies(e.target.value as Species)}
-                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                        className="rounded-full border border-slate-200 px-3.5 py-2 text-sm"
                       >
                         <option value="Cão">Cão</option>
                         <option value="Gato">Gato</option>
                         <option value="Exótico">Exótico</option>
                       </select>
-                      <button type="submit" className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
+                      <button type="submit" className="inline-flex items-center gap-1 rounded-full bg-indigo-950 px-5 py-2 text-xs font-bold text-white hover:bg-indigo-700">
                         <Plus className="h-4 w-4" />
                         <span>Adicionar</span>
                       </button>
@@ -840,10 +856,10 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                 {tutorTab === 'agenda' && (
                   <div className="space-y-3">
                     {appts.map((a) => (
-                      <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
+                      <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
                         <div>
                           <div className="flex items-center gap-2.5">
-                            <span className="text-base font-bold text-slate-900">
+                            <span className="text-base font-bold text-indigo-950">
                               {a.petName} — {a.service}
                             </span>
                             <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_BADGE[a.status].cls}`}>
@@ -871,7 +887,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                       'Posso adiantar a vacina pendente?',
                       'Dúvida sobre medicação',
                     ]}
-                    accentBg="bg-emerald-600"
+                    accentBg="bg-indigo-600"
                     surfaceBg="bg-slate-50"
                   />
                 )}
@@ -880,100 +896,195 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
           )}
         </div>
       ) : (
-        /* ==================== CLEAN PUBLIC WEBSITE (Zero clutter!) ==================== */
+        /* ==================== PETCARE+ MODERN BENTO PUBLIC SITE ==================== */
         <>
-          <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 text-sm font-medium text-emerald-700">
-                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                <span>
-                  {client.nota} no Google ({client.aval} tutores) · {client.bairro}
-                </span>
+          {/* ASYMMETRIC MODERN BENTO HERO (Indigo Card + Vertical Photo + Coral 24h Tile) */}
+          <section className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
+            <div className="grid gap-5 lg:grid-cols-12">
+              {/* Left Deep Indigo Hero Block */}
+              <div className="flex flex-col justify-between rounded-[2rem] bg-[#1E1B4B] p-8 text-white shadow-xl shadow-indigo-950/15 sm:p-12 lg:col-span-7">
+                <div>
+                  <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-indigo-200">
+                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                    <span>
+                      {client.nota} no Google ({client.aval} tutores) · {client.bairro}
+                    </span>
+                  </div>
+
+                  <h1 className="mt-7 text-4xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.06]">
+                    Saúde veterinária com tecnologia e carinho real.
+                  </h1>
+                  <p className="mt-5 max-w-md text-base leading-relaxed text-indigo-200">
+                    Carteirinha digital de vacinas, rastreador ao vivo do Banho &amp; Tosa e chat
+                    direto com a equipe da <strong>{client.nome}</strong>.
+                  </p>
+                </div>
+
+                <div className="mt-10 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setBookingModalOpen(true)}
+                    className="rounded-full bg-white px-7 py-3.5 text-sm font-extrabold text-indigo-950 transition hover:bg-indigo-100"
+                  >
+                    Agendar Atendimento
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalOpen(true)}
+                    className="rounded-full border border-white/25 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-white/10"
+                  >
+                    Portal Tutor / Admin
+                  </button>
+                </div>
               </div>
 
-              <h1 className="mt-4 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl sm:leading-[1.1]">
-                Cuidado veterinário completo e acompanhamento ao vivo do seu pet.
-              </h1>
-              <p className="mt-5 text-base leading-relaxed text-slate-600">
-                Agende consultas, acompanhe a carteirinha digital de vacinas e o status do Banho &amp;
-                Tosa em tempo real na <strong>{client.nome}</strong>.
-              </p>
-
-              <div className="mt-8 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => setBookingModalOpen(true)}
-                  className="rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+              {/* Right Column: Vertical Photo + Coral Emergency Card */}
+              <div className="flex flex-col gap-5 lg:col-span-5">
+                <div className="flex-1 overflow-hidden rounded-[2rem]">
+                  <img
+                    src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=1000&q=80"
+                    alt="Pet feliz na clínica"
+                    className="h-72 w-full object-cover lg:h-full"
+                  />
+                </div>
+                <a
+                  href={emergencyUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between gap-4 rounded-[1.75rem] bg-orange-500 p-6 text-white shadow-md transition hover:bg-orange-600"
                 >
-                  Agendar Atendimento
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAuthModalOpen(true)}
-                  className="rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 transition hover:border-slate-500"
-                >
-                  Portal Tutor / Admin
-                </button>
+                  <div>
+                    <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-100">
+                      <AlertTriangle className="h-3.5 w-3.5" />
+                      <span>Plantão 24 Horas</span>
+                    </div>
+                    <div className="mt-1 text-lg font-extrabold">Emergência com seu pet?</div>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-orange-600">
+                    Chamar →
+                  </span>
+                </a>
               </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <img
-                src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=1000&q=80"
-                alt="Pet feliz na clínica veterinária"
-                className="h-80 w-full rounded-3xl object-cover shadow-lg sm:h-[420px]"
-              />
             </div>
           </section>
 
-          {/* CLEAN 2x2 SERVICES */}
-          <section id="servicos-vet" className="border-t border-slate-100 bg-slate-50 py-20">
+          {/* PETCARE+ TOGGLE: AVULSO VS PLANOS DE SAÚDE PET */}
+          <section id="planos-vet" className="bg-[#EEF2FF]/50 py-20">
             <div className="mx-auto max-w-6xl px-5 sm:px-8">
-              <h2 className="text-2xl font-bold text-slate-950 sm:text-3xl">Serviços &amp; Valores</h2>
-              <p className="mt-2 text-sm text-slate-600">
-                Atendimento especializado para cães, gatos e pets exóticos.
-              </p>
+              <div className="flex flex-col items-center justify-between gap-5 sm:flex-row">
+                <div>
+                  <h2 className="text-3xl font-extrabold tracking-tight text-indigo-950">
+                    Cuidado sob medida para o seu pet
+                  </h2>
+                  <p className="mt-1.5 text-sm text-slate-600">
+                    Escolha entre atendimentos avulsos ou planos mensais de prevenção.
+                  </p>
+                </div>
 
-              <div className="mt-10 grid gap-6 sm:grid-cols-2">
-                {VET_SERVICES.map((s) => (
-                  <div key={s.id} className="flex flex-col justify-between rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/70">
-                    <div>
-                      <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-                        <span className="inline-flex items-center gap-1">
-                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> {s.duration}
-                        </span>
-                        <span className="font-semibold text-emerald-700">R$ {s.price}</span>
-                      </div>
-                      <h3 className="mt-3 text-lg font-bold text-slate-900">{s.label}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-slate-600">{s.desc}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelServiceId(s.id);
-                        setBookingModalOpen(true);
-                      }}
-                      className="mt-6 self-start text-sm font-semibold text-emerald-700 hover:text-emerald-900"
-                    >
-                      Agendar horário →
-                    </button>
-                  </div>
-                ))}
+                <div className="inline-flex rounded-full bg-white p-1 shadow-xs ring-1 ring-indigo-100">
+                  <button
+                    type="button"
+                    onClick={() => setPricingMode('avulso')}
+                    className={`rounded-full px-5 py-2 text-xs font-bold transition ${
+                      pricingMode === 'avulso' ? 'bg-indigo-600 text-white' : 'text-slate-600'
+                    }`}
+                  >
+                    Serviços Avulsos
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPricingMode('planos')}
+                    className={`rounded-full px-5 py-2 text-xs font-bold transition ${
+                      pricingMode === 'planos' ? 'bg-indigo-600 text-white' : 'text-slate-600'
+                    }`}
+                  >
+                    Planos Pet
+                  </button>
+                </div>
               </div>
+
+              {pricingMode === 'avulso' ? (
+                <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {VET_SERVICES.map((s) => (
+                    <div key={s.id} className="flex flex-col justify-between rounded-3xl bg-white p-6 shadow-xs ring-1 ring-indigo-100">
+                      <div>
+                        <span className="inline-block rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
+                          {s.duration}
+                        </span>
+                        <h3 className="mt-4 text-lg font-extrabold text-indigo-950">{s.label}</h3>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600">{s.desc}</p>
+                      </div>
+                      <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+                        <span className="text-lg font-extrabold text-indigo-950">R$ {s.price}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelServiceId(s.id);
+                            setBookingModalOpen(true);
+                          }}
+                          className="rounded-full bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
+                        >
+                          Agendar
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="mt-10 grid gap-6 lg:grid-cols-3">
+                  {PET_PLANS.map((plan) => (
+                    <div
+                      key={plan.name}
+                      className={`flex flex-col justify-between rounded-3xl p-7 ${
+                        plan.featured
+                          ? 'bg-[#1E1B4B] text-white shadow-xl'
+                          : 'bg-white text-slate-900 shadow-xs ring-1 ring-indigo-100'
+                      }`}
+                    >
+                      <div>
+                        <h3 className="text-xl font-extrabold">{plan.name}</h3>
+                        <div className="mt-4 flex items-baseline gap-1">
+                          <span className="text-3xl font-extrabold">R$ {plan.price}</span>
+                          <span className={`text-xs ${plan.featured ? 'text-indigo-200' : 'text-slate-500'}`}>/mês</span>
+                        </div>
+                        <ul className="mt-6 space-y-3 text-sm">
+                          {plan.perks.map((perk) => (
+                            <li key={perk} className="flex items-start gap-2.5">
+                              <Check className={`mt-0.5 h-4 w-4 shrink-0 ${plan.featured ? 'text-indigo-300' : 'text-indigo-600'}`} />
+                              <span className={plan.featured ? 'text-indigo-100' : 'text-slate-600'}>{perk}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setBookingModalOpen(true)}
+                        className={`mt-8 w-full rounded-full py-3 text-xs font-extrabold transition ${
+                          plan.featured
+                            ? 'bg-white text-indigo-950 hover:bg-indigo-100'
+                            : 'bg-indigo-600 text-white hover:bg-indigo-700'
+                        }`}
+                      >
+                        Contratar no Portal
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
 
           {/* FOOTER */}
-          <footer className="border-t border-slate-100 bg-slate-950 py-10 text-slate-400">
+          <footer className="bg-[#1E1B4B] py-10 text-indigo-200">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 text-sm sm:px-8">
               <div>
-                <div className="font-bold text-white">{client.nome}</div>
-                <div className="mt-1 flex flex-wrap gap-4 text-xs">
-                  <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-emerald-400" /> {client.endereco}</span>
-                  <span className="inline-flex items-center gap-1"><Phone className="h-3.5 w-3.5 text-emerald-400" /> {client.telFormatted}</span>
+                <div className="font-extrabold text-white">{client.nome}</div>
+                <div className="mt-1 flex flex-wrap gap-4 text-xs text-indigo-300">
+                  <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {client.endereco}</span>
+                  <span className="inline-flex items-center gap-1"><Phone className="h-3.5 w-3.5" /> {client.telFormatted}</span>
                 </div>
               </div>
-              <a href={emergencyUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 hover:text-amber-300">
+              <a href={emergencyUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-300 hover:text-white">
                 <AlertTriangle className="h-4 w-4" />
                 <span>Emergência Pet 24h</span>
               </a>
@@ -982,32 +1093,32 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
         </>
       )}
 
-      {/* CLEAN BOOKING MODAL */}
+      {/* BOOKING MODAL */}
       {bookingModalOpen && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs" onClick={() => setBookingModalOpen(false)}>
-          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-4">
-              <h3 className="text-lg font-bold text-slate-900">Agendar Atendimento Pet</h3>
+              <h3 className="text-lg font-extrabold text-indigo-950">Agendar Atendimento Pet</h3>
               <button type="button" onClick={() => setBookingModalOpen(false)} className="text-slate-400 hover:text-slate-700">✕</button>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-slate-600">Serviço</label>
+                <label className="text-xs font-bold text-slate-600">Serviço</label>
                 <select value={selServiceId} onChange={(e) => setSelServiceId(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm">
                   {VET_SERVICES.map((s) => <option key={s.id} value={s.id}>{s.label} — R$ {s.price}</option>)}
                 </select>
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-600">Pet</label>
+                <label className="text-xs font-bold text-slate-600">Pet</label>
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   {pets.map((p) => (
                     <button
                       key={p.id}
                       type="button"
                       onClick={() => setActivePetId(p.id)}
-                      className={`rounded-lg px-3.5 py-2 text-xs font-semibold ${
-                        activePetId === p.id ? 'bg-emerald-600 text-white' : 'border border-slate-200 text-slate-700'
+                      className={`rounded-full px-4 py-2 text-xs font-bold ${
+                        activePetId === p.id ? 'bg-indigo-600 text-white' : 'border border-slate-200 text-slate-700'
                       }`}
                     >
                       {p.name} ({p.species})
@@ -1016,7 +1127,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-semibold text-slate-600">Horário (Hoje)</label>
+                <label className="text-xs font-bold text-slate-600">Horário (Hoje)</label>
                 <div className="mt-1.5 grid grid-cols-4 gap-2">
                   {TIME_SLOTS.map((slot) => {
                     const busy = busySlots.has(slot);
@@ -1026,8 +1137,8 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                         type="button"
                         disabled={busy}
                         onClick={() => setSelTime(slot)}
-                        className={`rounded-lg py-2 text-xs font-semibold ${
-                          busy ? 'cursor-not-allowed bg-slate-100 text-slate-400 line-through' : selTime === slot ? 'bg-emerald-600 text-white' : 'border border-slate-200 text-slate-700 hover:border-emerald-500'
+                        className={`rounded-xl py-2 text-xs font-bold ${
+                          busy ? 'cursor-not-allowed bg-slate-100 text-slate-400 line-through' : selTime === slot ? 'bg-indigo-600 text-white' : 'border border-slate-200 text-slate-700 hover:border-indigo-500'
                         }`}
                       >
                         {slot}
@@ -1039,7 +1150,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
               <button
                 type="button"
                 onClick={handleConfirmBooking}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-sm font-semibold text-white hover:bg-emerald-700"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-indigo-600 py-3.5 text-sm font-bold text-white hover:bg-indigo-700"
               >
                 {!session && <Lock className="h-4 w-4" />}
                 <span>{session ? 'Confirmar no Sistema' : 'Entrar e Confirmar'}</span>
@@ -1059,7 +1170,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
         businessName={client.nome}
         clientLabel="Tutor"
         adminLabel="Admin Vet"
-        theme="orange"
+        theme="sky"
       />
     </div>
   );
