@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
-  CalendarCheck,
+  Calendar,
   CheckCircle2,
-  ChevronDown,
+  ClipboardList,
   Clock,
-  CreditCard,
+  DollarSign,
   FileText,
   LayoutDashboard,
   Lock,
@@ -14,10 +14,10 @@ import {
   MapPin,
   MessageCircle,
   Phone,
+  Plus,
   ShieldCheck,
+  Sparkles,
   Star,
-  Stethoscope,
-  Users,
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
@@ -29,168 +29,72 @@ interface OdontoDemoPageProps {
   onNavigate: (to: RoutePath) => void;
 }
 
+const DENTISTS = [
+  { id: 'rafael', name: 'Dr. Rafael Nóbrega', cro: 'CRO-PB 6412', role: 'Implantodontia & Prótese', initials: 'RN' },
+  { id: 'camila', name: 'Dra. Camila Medeiros', cro: 'CRO-PB 7198', role: 'Estética & Lentes', initials: 'CM' },
+  { id: 'beatriz', name: 'Dra. Beatriz Almeida', cro: 'CRO-PB 7845', role: 'Ortodontia & Alinhadores', initials: 'BA' },
+];
+
 const TREATMENTS = [
-  {
-    id: 'avaliacao',
-    name: 'Avaliação & Limpeza Ultrassônica',
-    tag: 'Prevenção',
-    duration: '40 min',
-    coverage: 'Particular ou Convênio',
-    desc: 'Profilaxia completa com ultrassom, remoção de tártaro, polimento e plano preventivo personalizado.',
-    steps: ['Anamnese digital rápida', 'Limpeza com ultrassom sem dor', 'Plano preventivo claro'],
-  },
-  {
-    id: 'implante',
-    name: 'Implantes Dentários 3D',
-    tag: 'Reabilitação',
-    duration: 'Avaliação 45 min',
-    coverage: 'Particular (até 12x)',
-    desc: 'Planejamento tomográfico guiado por computador para implantes seguros e próteses em porcelana.',
-    steps: ['Avaliação óssea e estética', 'Planejamento digital preciso', 'Acompanhamento pós-operatório'],
-  },
-  {
-    id: 'ortodontia',
-    name: 'Ortodontia & Alinhadores',
-    tag: 'Estética',
-    duration: '40 min',
-    coverage: 'Particular ou Convênio',
-    desc: 'Alinhadores transparentes removíveis e aparelhos autoligados com previsão do resultado.',
-    steps: ['Escaneamento do sorriso', 'Previsão de tempo de tratamento', 'Manutenções ágeis'],
-  },
-  {
-    id: 'clareamento',
-    name: 'Clareamento Dental a Laser',
-    tag: 'Estética',
-    duration: '50 min',
-    coverage: 'Particular (até 6x)',
-    desc: 'Protocolo seguro em consultório com dessensibilizante e resultado natural desde a 1ª sessão.',
-    steps: ['Registro de tonalidade inicial', 'Aplicação protegida a laser', 'Orientações de manutenção'],
-  },
-  {
-    id: 'lentes',
-    name: 'Lentes de Contato Dental',
-    tag: 'Estética',
-    duration: 'Planejamento 1h',
-    coverage: 'Particular (até 12x)',
-    desc: 'Facetas ultrafinas em porcelana para harmonizar formato, cor e proporção do sorriso.',
-    steps: ['Mockup (teste do sorriso)', 'Confecção artesanal em porcelana', 'Cimentação definitiva'],
-  },
-  {
-    id: 'urgencia',
-    name: 'Encaixe Prioritário / Dor de Dente',
-    tag: 'Prioritário',
-    duration: 'Atendimento imediato',
-    coverage: 'Particular ou Convênio',
-    desc: 'Alívio rápido para dor aguda, dente quebrado, inchaço ou queda de restauração e coroa.',
-    steps: ['Triagem prioritária', 'Encaixe no mesmo dia', 'Resolução rápida da dor'],
-  },
+  { id: 'avaliacao', name: 'Avaliação Digital & Profilaxia', duration: '40 min', price: 180, coverage: 'Convênio ou Particular', dentistId: 'camila' },
+  { id: 'clareamento', name: 'Clareamento Dental a Laser', duration: '50 min', price: 850, coverage: 'Particular (até 6x)', dentistId: 'camila' },
+  { id: 'implante', name: 'Planejamento de Implante 3D', duration: '45 min', price: 2400, coverage: 'Particular (até 12x)', dentistId: 'rafael' },
+  { id: 'ortodontia', name: 'Alinhadores Transparentes', duration: '40 min', price: 1600, coverage: 'Particular / Convênio', dentistId: 'beatriz' },
+  { id: 'restauracao', name: 'Restauração em Resina Estética', duration: '45 min', price: 290, coverage: 'Convênio ou Particular', dentistId: 'camila' },
+  { id: 'canal', name: 'Endodontia (Tratamento de Canal)', duration: '60 min', price: 780, coverage: 'Convênio ou Particular', dentistId: 'rafael' },
 ];
 
-const INSURANCES = [
-  'Particular',
-  'Unimed Odonto',
-  'Amil Dental',
-  'Bradesco Dental',
-  'SulAmérica Odonto',
-  'OdontoPrev',
-];
+const INSURANCES = ['Particular', 'Unimed Odonto', 'Amil Dental', 'Bradesco Dental', 'SulAmérica', 'OdontoPrev'];
+const TIME_SLOTS = ['08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];
 
-const TIME_SLOTS = ['08:00', '09:30', '11:00', '14:00', '15:30', '17:00', '18:30'];
+const UPPER_TEETH = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
+const LOWER_TEETH = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
 
-const TEAM = [
-  { initials: 'RN', name: 'Dr. Rafael Nóbrega', cro: 'CRO-PB 6412', role: 'Implantodontia e Prótese', spec: 'implante' },
-  { initials: 'CM', name: 'Dra. Camila Medeiros', cro: 'CRO-PB 7198', role: 'Estética Dental e Lentes', spec: 'lentes' },
-  { initials: 'BA', name: 'Dra. Beatriz Almeida', cro: 'CRO-PB 7845', role: 'Ortodontia e Alinhadores', spec: 'ortodontia' },
-];
+type ToothCondition = 'saudavel' | 'carie' | 'canal' | 'implante' | 'concluido';
 
-const FAQS = [
-  {
-    q: 'Como funciona o agendamento online pelo sistema?',
-    a: 'Você escolhe o tratamento, convênio, dia e horário livre, entra na sua conta de paciente e o horário fica reservado automaticamente na agenda da clínica.',
-  },
-  {
-    q: 'Vocês atendem urgência odontológica sem precisar agendar antes?',
-    a: 'Sim. Para dor aguda ou trauma, você pode acionar o botão vermelho de Plantão 24h direto no topo sem precisar fazer login.',
-  },
-  {
-    q: 'A primeira avaliação já inclui o plano de tratamento?',
-    a: 'Sim, seu plano fica registrado no Portal do Paciente com todas as etapas e valores transparentes.',
-  },
-];
+const TOOTH_META: Record<ToothCondition, { label: string; color: string; price: number; procedure: string }> = {
+  saudavel: { label: 'Saudável', color: 'border-stone-200 bg-white text-stone-700', price: 0, procedure: '' },
+  carie: { label: 'Restauração', color: 'border-amber-500 bg-amber-100 text-amber-900', price: 290, procedure: 'Restauração em Resina' },
+  canal: { label: 'Endodontia', color: 'border-rose-500 bg-rose-100 text-rose-900', price: 780, procedure: 'Tratamento de Canal' },
+  implante: { label: 'Implante', color: 'border-sky-500 bg-sky-100 text-sky-900', price: 2400, procedure: 'Implante + Coroa' },
+  concluido: { label: 'Concluído', color: 'border-emerald-600 bg-emerald-100 text-emerald-900', price: 0, procedure: '' },
+};
 
-type AppointmentStatus = 'aguardando' | 'confirmada' | 'em_atendimento' | 'concluida' | 'cancelada';
+type ApptStatus = 'aguardando' | 'confirmada' | 'em_atendimento' | 'concluida' | 'cancelada';
 
-interface DentalAppointment {
+interface DentalAppt {
   id: string;
   protocol: string;
   patient: string;
+  dentistId: string;
   treatment: string;
-  isUrgent: boolean;
   insurance: string;
-  day: string;
   time: string;
-  status: AppointmentStatus;
+  day: string;
+  price: number;
+  status: ApptStatus;
 }
 
-const SEED_APPOINTMENTS: DentalAppointment[] = [
-  {
-    id: 'od-1',
-    protocol: '#OD-2041',
-    patient: 'Lucas Andrade',
-    treatment: 'Avaliação & Limpeza Ultrassônica',
-    isUrgent: false,
-    insurance: 'Unimed Odonto',
-    day: 'Hoje',
-    time: '09:30',
-    status: 'confirmada',
-  },
-  {
-    id: 'od-2',
-    protocol: '#OD-2042',
-    patient: 'Mariana Souza',
-    treatment: 'Encaixe Prioritário / Dor de Dente',
-    isUrgent: true,
-    insurance: 'Particular',
-    day: 'Hoje',
-    time: '11:00',
-    status: 'aguardando',
-  },
-  {
-    id: 'od-3',
-    protocol: '#OD-2043',
-    patient: 'Carlos Eduardo',
-    treatment: 'Clareamento Dental a Laser',
-    isUrgent: false,
-    insurance: 'Particular',
-    day: 'Hoje',
-    time: '15:30',
-    status: 'concluida',
-  },
+const SEED_APPTS: DentalAppt[] = [
+  { id: 'o1', protocol: '#OD-4102', patient: 'Lucas Andrade', dentistId: 'camila', treatment: 'Avaliação Digital & Profilaxia', insurance: 'Unimed Odonto', day: 'Hoje', time: '09:00', price: 180, status: 'confirmada' },
+  { id: 'o2', protocol: '#OD-4103', patient: 'Mariana Costa', dentistId: 'rafael', treatment: 'Planejamento de Implante 3D', insurance: 'Particular', day: 'Hoje', time: '10:00', price: 2400, status: 'em_atendimento' },
+  { id: 'o3', protocol: '#OD-4104', patient: 'Fernando Lima', dentistId: 'beatriz', treatment: 'Alinhadores Transparentes', insurance: 'Particular', day: 'Hoje', time: '14:00', price: 1600, status: 'aguardando' },
+  { id: 'o4', protocol: '#OD-4105', patient: 'Juliana Mendes', dentistId: 'camila', treatment: 'Clareamento Dental a Laser', insurance: 'Particular', day: 'Hoje', time: '15:00', price: 850, status: 'concluida' },
 ];
 
-const STORAGE_KEY = 'demo-odonto-appointments-v2';
-
-const STATUS_STYLE: Record<AppointmentStatus, { label: string; cls: string }> = {
-  aguardando: { label: 'Aguardando', cls: 'bg-amber-100 text-amber-800' },
-  confirmada: { label: 'Confirmada', cls: 'bg-sky-100 text-sky-800' },
-  em_atendimento: { label: 'Em atendimento', cls: 'bg-violet-100 text-violet-800' },
-  concluida: { label: 'Concluída', cls: 'bg-emerald-100 text-emerald-800' },
-  cancelada: { label: 'Cancelada', cls: 'bg-rose-100 text-rose-800' },
+const STATUS_BADGE: Record<ApptStatus, { label: string; cls: string }> = {
+  aguardando: { label: 'Aguardando', cls: 'bg-amber-100 text-amber-900' },
+  confirmada: { label: 'Confirmada', cls: 'bg-sky-100 text-sky-900' },
+  em_atendimento: { label: 'Na Cadeira', cls: 'bg-violet-100 text-violet-900' },
+  concluida: { label: 'Concluída', cls: 'bg-emerald-100 text-emerald-900' },
+  cancelada: { label: 'Cancelada', cls: 'bg-rose-100 text-rose-900' },
 };
 
-function getNextDays(): string[] {
-  const fmt = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
-  const now = new Date();
-  return Array.from({ length: 4 }, (_, i) => {
-    const d = new Date(now);
-    d.setDate(now.getDate() + i);
-    return i === 0 ? `Hoje (${fmt.format(d)})` : fmt.format(d);
-  });
-}
+const STORAGE_KEY = 'demo-odonto-saas-v3';
 
 export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
   const client = getDemoClient(params, {
-    nome: 'Clínica OdontoVida Campina',
+    nome: 'OdontoVida Clínica Boutique',
     bairro: 'Estação Velha',
     nota: '4.9',
     aval: '1.459',
@@ -198,91 +102,112 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
     endereco: 'Estação Velha, Campina Grande - PB',
   });
 
-  const nextDays = useMemo(getNextDays, []);
-  const [selectedTreatment, setSelectedTreatment] = useState(TREATMENTS[0].id);
-  const [activeExplorer, setActiveExplorer] = useState(TREATMENTS[0].id);
-  const [insurance, setInsurance] = useState('Particular');
-  const [selectedDay, setSelectedDay] = useState(nextDays[0]);
-  const [selectedTime, setSelectedTime] = useState('14:00');
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [pendingBook, setPendingBook] = useState(false);
   const [session, setSession] = useState<DemoSession | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
+  const [adminTab, setAdminTab] = useState<'agenda' | 'odontograma' | 'prontuario' | 'financeiro'>('agenda');
+  const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [pendingBook, setPendingBook] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  const [appointments, setAppointments] = useState<DentalAppointment[]>(() => {
+  // Booking form state
+  const [selTreatment, setSelTreatment] = useState(TREATMENTS[0].id);
+  const [selDentist, setSelDentist] = useState(DENTISTS[1].id);
+  const [selInsurance, setSelInsurance] = useState('Particular');
+  const [selTime, setSelTime] = useState('11:00');
+
+  // Interactive Odontograma state (32 teeth)
+  const [teeth, setTeeth] = useState<Record<number, ToothCondition>>({
+    16: 'carie',
+    21: 'concluido',
+    36: 'canal',
+    46: 'implante',
+  });
+  const [selectedTooth, setSelectedTooth] = useState<number>(16);
+  const [budgetApproved, setBudgetApproved] = useState(false);
+
+  // Clinical EHR notes
+  const [ehrNotes, setEhrNotes] = useState([
+    { date: '10/12/2026', author: 'Dra. Camila Medeiros', text: 'Profilaxia ultrassônica concluída sem sensibilidade. Indicada restauração preventiva no dente 16.' },
+    { date: '18/11/2026', author: 'Dr. Rafael Nóbrega', text: 'Tomografia 3D avaliada para região do dente 46. Excelente estrutura óssea para implante.' },
+  ]);
+  const [newNote, setNewNote] = useState('');
+
+  const [appts, setAppts] = useState<DentalAppt[]>(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as DentalAppointment[];
+        const parsed = JSON.parse(raw) as DentalAppt[];
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
-      return SEED_APPOINTMENTS;
+      return SEED_APPTS;
     } catch {
-      return SEED_APPOINTMENTS;
+      return SEED_APPTS;
     }
   });
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appts));
     } catch {
       // ignore
     }
-  }, [appointments]);
+  }, [appts]);
 
-  function showToast(msg: string) {
+  function notify(msg: string) {
     setToast(msg);
     setTimeout(() => setToast(null), 4000);
   }
 
-  const treatmentObj = TREATMENTS.find((t) => t.id === selectedTreatment) ?? TREATMENTS[0];
-  const explorerObj = TREATMENTS.find((t) => t.id === activeExplorer) ?? TREATMENTS[0];
+  const treatmentObj = TREATMENTS.find((t) => t.id === selTreatment) ?? TREATMENTS[0];
 
-  // Block slots already booked for this day
-  const busySlots = useMemo(() => {
+  const busySlotsForDentist = useMemo(() => {
     const taken = new Set<string>();
-    for (const a of appointments) {
-      if (
-        a.status !== 'cancelada' &&
-        (a.day === selectedDay || (selectedDay.startsWith('Hoje') && a.day === 'Hoje'))
-      ) {
+    for (const a of appts) {
+      if (a.status !== 'cancelada' && a.dentistId === selDentist) {
         taken.add(a.time);
       }
     }
     return taken;
-  }, [appointments, selectedDay]);
+  }, [appts, selDentist]);
 
-  const urgencyUrl = buildWhatsAppUrl(
-    client.telDigits,
-    `Olá ${client.nome}! Preciso de atendimento de URGÊNCIA odontológica agora.`,
-  );
+  const odontogramaBudget = useMemo(() => {
+    const items: { tooth: number; procedure: string; price: number }[] = [];
+    for (const [toothStr, cond] of Object.entries(teeth)) {
+      const meta = TOOTH_META[cond];
+      if (meta.price > 0) {
+        items.push({ tooth: Number(toothStr), procedure: meta.procedure, price: meta.price });
+      }
+    }
+    const total = items.reduce((acc, i) => acc + i.price, 0);
+    return { items, total };
+  }, [teeth]);
 
   function executeBooking(userSession: DemoSession) {
-    if (busySlots.has(selectedTime)) {
-      showToast('Este horário já está ocupado. Selecione outro horário livre.');
+    if (busySlotsForDentist.has(selTime)) {
+      notify('Este horário já está reservado para este dentista. Escolha outro.');
       return;
     }
-    const protocol = `#OD-${Math.floor(2100 + Math.random() * 7800)}`;
-    const entry: DentalAppointment = {
+    const protocol = `#OD-${Math.floor(4200 + Math.random() * 5500)}`;
+    const entry: DentalAppt = {
       id: `${Date.now()}`,
       protocol,
       patient: userSession.role === 'client' ? 'Lucas Andrade' : userSession.name,
+      dentistId: selDentist,
       treatment: treatmentObj.name,
-      isUrgent: treatmentObj.id === 'urgencia',
-      insurance,
-      day: selectedDay,
-      time: selectedTime,
+      insurance: selInsurance,
+      day: 'Hoje',
+      time: selTime,
+      price: treatmentObj.price,
       status: 'confirmada',
     };
-    setAppointments((prev) => [entry, ...prev]);
+    setAppts((prev) => [entry, ...prev]);
+    setBookingModalOpen(false);
     setActiveView('portal');
-    showToast(`Consulta ${protocol} agendada no sistema para ${selectedDay} às ${selectedTime}!`);
+    notify(`Consulta ${protocol} confirmada na agenda às ${selTime}!`);
   }
 
-  function handleBookClick() {
+  function handleConfirmBooking() {
     if (!session) {
       setPendingBook(true);
       setAuthModalOpen(true);
@@ -302,28 +227,35 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
     setActiveView('portal');
   }
 
-  function updateStatus(id: string, status: AppointmentStatus) {
-    setAppointments((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
+  function updateApptStatus(id: string, status: ApptStatus) {
+    setAppts((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
   }
 
-  function selectAndScrollTop(treatmentId: string) {
-    setSelectedTreatment(treatmentId);
-    setActiveView('public');
-    setTimeout(() => scrollToSection('hero-agendar'), 50);
+  function addEhrNote(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newNote.trim()) return;
+    setEhrNotes((prev) => [
+      { date: 'Hoje', author: 'Dr. Rafael Nóbrega', text: newNote.trim() },
+      ...prev,
+    ]);
+    setNewNote('');
+    notify('Evolução clínica registrada no prontuário.');
   }
 
-  const adminStats = useMemo(
-    () => ({
-      total: appointments.length,
-      urgent: appointments.filter((a) => a.isUrgent && a.status !== 'cancelada').length,
-      confirmed: appointments.filter((a) => a.status === 'confirmada' || a.status === 'concluida').length,
-      particular: appointments.filter((a) => a.insurance === 'Particular').length,
-    }),
-    [appointments],
+  const urgencyUrl = buildWhatsAppUrl(
+    client.telDigits,
+    `Olá ${client.nome}! Preciso de atendimento de URGÊNCIA odontológica hoje.`,
   );
 
+  const financialStats = useMemo(() => {
+    const active = appts.filter((a) => a.status !== 'cancelada');
+    const realized = appts.filter((a) => a.status === 'concluida').reduce((s, a) => s + a.price, 0);
+    const forecast = active.reduce((s, a) => s + a.price, 0);
+    return { realized, forecast, count: active.length };
+  }, [appts]);
+
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#1C2422]">
       <DemoPreviewBanner
         clientName={client.nome}
         isProspectMode={client.isProspectMode}
@@ -331,44 +263,42 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
       />
 
       {toast && (
-        <div className="fixed top-20 right-4 z-[90] flex max-w-sm items-center gap-2.5 rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-xs font-semibold text-emerald-800 shadow-2xl">
+        <div className="fixed top-20 right-4 z-[90] flex max-w-sm items-center gap-2.5 rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-xs font-semibold text-emerald-900 shadow-2xl">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
           <span>{toast}</span>
         </div>
       )}
 
-      {/* FLOATING DETACHED PILL NAVBAR */}
-      <div className="sticky top-3 z-40 px-4 pt-3">
-        <header className="mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full border border-sky-200/80 bg-white/95 px-4 shadow-lg shadow-sky-950/5 backdrop-blur-md sm:px-6">
+      {/* BOUTIQUE WELLNESS HEADER */}
+      <header className="sticky top-0 z-40 border-b border-[#E8E4DC] bg-[#FAF9F6]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <button
             type="button"
             onClick={() => setActiveView('public')}
-            className="flex items-center gap-2.5"
+            className="flex items-center gap-3 text-left"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-600 text-white">
-              <Stethoscope className="h-4 w-4" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1E3A34] text-[#E6D5B8]">
+              <Sparkles className="h-4 w-4" />
             </span>
-            <span className="truncate text-sm font-bold tracking-tight text-slate-900">
-              {client.nome}
-            </span>
+            <div>
+              <div className="text-sm font-bold tracking-tight text-[#1E3A34] sm:text-base">
+                {client.nome}
+              </div>
+              <div className="text-[11px] text-stone-500">{client.endereco}</div>
+            </div>
           </button>
 
           {activeView === 'public' && (
-            <nav className="hidden items-center gap-1 md:flex">
-              {[
-                ['especialidades', 'Especialidades'],
-                ['equipe', 'Corpo Clínico'],
-                ['duvidas', 'Dúvidas'],
-              ].map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => scrollToSection(id)}
-                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-sky-50 hover:text-sky-700"
-                >
-                  {label}
-                </button>
-              ))}
+            <nav className="hidden items-center gap-7 text-xs font-semibold tracking-wide text-stone-600 md:flex">
+              <button type="button" onClick={() => scrollToSection('tratamentos')} className="hover:text-[#1E3A34]">
+                Tratamentos
+              </button>
+              <button type="button" onClick={() => scrollToSection('especialistas')} className="hover:text-[#1E3A34]">
+                Especialistas
+              </button>
+              <button type="button" onClick={() => scrollToSection('convenios')} className="hover:text-[#1E3A34]">
+                Convênios
+              </button>
             </nav>
           )}
 
@@ -378,14 +308,14 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
                 <button
                   type="button"
                   onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3.5 py-1.5 text-xs font-bold text-sky-800 hover:bg-sky-200"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E3A34]/10 px-3.5 py-2 text-xs font-bold text-[#1E3A34] hover:bg-[#1E3A34]/20"
                 >
                   <LayoutDashboard className="h-3.5 w-3.5" />
                   <span>
                     {activeView === 'portal'
-                      ? 'Site'
+                      ? 'Ver Site'
                       : session.role === 'admin'
-                        ? 'Admin Clínica'
+                        ? 'Sistema Clínica'
                         : 'Portal Paciente'}
                   </span>
                 </button>
@@ -396,7 +326,7 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
                     setActiveView('public');
                   }}
                   title="Sair"
-                  className="rounded-full border border-slate-200 p-1.5 text-slate-500 hover:text-rose-600"
+                  className="rounded-xl border border-stone-200 p-2 text-stone-500 hover:text-rose-600"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -405,565 +335,769 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-sky-500 hover:text-sky-700"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8D1C4] bg-white px-3.5 py-2 text-xs font-bold text-[#1E3A34] transition hover:border-[#1E3A34]"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>Entrar</span>
               </button>
             )}
 
-            <a
-              href={urgencyUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden items-center gap-1.5 rounded-full bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-700 sm:inline-flex"
-            >
-              <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
-              <span>Plantão 24h</span>
-            </a>
+            {activeView === 'public' && (
+              <button
+                type="button"
+                onClick={() => setBookingModalOpen(true)}
+                className="rounded-xl bg-[#1E3A34] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#152B26]"
+              >
+                Agendar Consulta
+              </button>
+            )}
           </div>
-        </header>
-      </div>
+        </div>
+      </header>
 
-      {/* PORTAL VIEW */}
+      {/* ==================== AUTHENTICATED SAAS PORTAL ==================== */}
       {session && activeView === 'portal' ? (
-        <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-          {session.role === 'admin' ? (
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
-                <div>
-                  <span className="rounded-full bg-sky-100 px-3 py-1 text-[11px] font-bold text-sky-800">
-                    PAINEL RECEPÇÃO &amp; GESTÃO · {session.email}
-                  </span>
-                  <h1 className="mt-2 text-2xl font-bold text-slate-950">
-                    Agenda Clínica — {client.nome}
-                  </h1>
+        session.role === 'admin' ? (
+          /* REAL DENTAL SAAS ADMIN (Simples Dental / Clinicorp style with Sidebar) */
+          <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-12">
+            {/* Sidebar */}
+            <aside className="space-y-2 lg:col-span-3">
+              <div className="rounded-2xl bg-[#1E3A34] p-4 text-white">
+                <div className="text-[10px] font-bold uppercase tracking-widest text-[#E6D5B8]">
+                  Gestão Odontológica
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveView('public')}
-                  className="rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-sky-500"
-                >
-                  ← Voltar ao Site
-                </button>
+                <div className="mt-1 text-sm font-bold">{client.nome}</div>
+                <div className="mt-0.5 text-[11px] text-emerald-200/75">{session.email}</div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {[
-                  { icon: CalendarCheck, label: 'Consultas na Agenda', val: adminStats.total, cls: 'text-sky-700' },
-                  { icon: AlertCircle, label: 'Urgências', val: adminStats.urgent, cls: 'text-rose-600' },
-                  { icon: CheckCircle2, label: 'Confirmadas', val: adminStats.confirmed, cls: 'text-emerald-600' },
-                  { icon: Users, label: 'Particulares', val: adminStats.particular, cls: 'text-slate-900' },
-                ].map((kpi) => (
-                  <div key={kpi.label} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span>{kpi.label}</span>
-                      <kpi.icon className={`h-4 w-4 ${kpi.cls}`} />
-                    </div>
-                    <div className={`mt-2 text-2xl font-bold ${kpi.cls}`}>{kpi.val}</div>
-                  </div>
+              <div className="rounded-2xl border border-[#E8E4DC] bg-white p-2">
+                {(
+                  [
+                    ['agenda', 'Agenda Multi-Dentista', Calendar],
+                    ['odontograma', 'Odontograma & Orçamento', Sparkles],
+                    ['prontuario', 'Prontuário & Anamnese', ClipboardList],
+                    ['financeiro', 'Financeiro & DRE', DollarSign],
+                  ] as const
+                ).map(([id, label, Icon]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setAdminTab(id)}
+                    className={`flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-bold transition ${
+                      adminTab === id
+                        ? 'bg-[#1E3A34] text-white'
+                        : 'text-stone-600 hover:bg-stone-100'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{label}</span>
+                  </button>
                 ))}
               </div>
+            </aside>
 
-              <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h2 className="text-sm font-bold text-slate-900">
-                    Agenda Integrada ({appointments.length})
-                  </h2>
-                  <span className="text-xs text-slate-500">
-                    Agendamentos feitos por pacientes logados entram aqui automaticamente
-                  </span>
-                </div>
-                <div className="mt-3 divide-y divide-slate-100">
-                  {appointments.map((a) => (
-                    <div
-                      key={a.id}
-                      className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
+            {/* Main SaaS Workspace */}
+            <main className="space-y-6 lg:col-span-9">
+              {adminTab === 'agenda' && (
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h1 className="text-xl font-bold text-[#1E3A34]">Agenda por Profissional — Hoje</h1>
+                      <p className="text-xs text-stone-500">
+                        Clique nos botões de status para mover o paciente da recepção até a cadeira.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setBookingModalOpen(true)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E3A34] px-4 py-2 text-xs font-bold text-white hover:bg-[#152B26]"
                     >
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono-tech text-xs font-bold text-sky-700">{a.protocol}</span>
-                          <span className="text-sm font-bold text-slate-900">{a.patient}</span>
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${STATUS_STYLE[a.status].cls}`}
-                          >
-                            {STATUS_STYLE[a.status].label}
-                          </span>
-                          {a.isUrgent && (
-                            <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white">
-                              URGENTE
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Novo Encaixe</span>
+                    </button>
+                  </div>
+
+                  {/* Multi-Dentist Columns */}
+                  <div className="grid gap-4 md:grid-cols-3">
+                    {DENTISTS.map((doc) => {
+                      const docAppts = appts.filter((a) => a.dentistId === doc.id);
+                      return (
+                        <div key={doc.id} className="rounded-2xl border border-[#E8E4DC] bg-white p-4">
+                          <div className="flex items-center gap-2.5 border-b border-stone-100 pb-3">
+                            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1E3A34]/10 text-xs font-bold text-[#1E3A34]">
+                              {doc.initials}
                             </span>
-                          )}
+                            <div>
+                              <div className="text-xs font-bold text-stone-900">{doc.name}</div>
+                              <div className="text-[10px] text-stone-500">{doc.role}</div>
+                            </div>
+                          </div>
+
+                          <div className="mt-3 space-y-2.5">
+                            {docAppts.length === 0 ? (
+                              <div className="rounded-xl border border-dashed border-stone-200 p-4 text-center text-xs text-stone-400">
+                                Agenda livre
+                              </div>
+                            ) : (
+                              docAppts.map((a) => (
+                                <div key={a.id} className="rounded-xl border border-stone-200 bg-[#FAF9F6] p-3 text-xs">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="font-mono-tech font-bold text-[#1E3A34]">{a.time}</span>
+                                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${STATUS_BADGE[a.status].cls}`}>
+                                      {STATUS_BADGE[a.status].label}
+                                    </span>
+                                  </div>
+                                  <div className="mt-1.5 font-bold text-stone-900">{a.patient}</div>
+                                  <div className="text-[11px] text-stone-600">{a.treatment}</div>
+                                  <div className="mt-0.5 text-[10px] text-stone-400">
+                                    {a.protocol} · {a.insurance}
+                                  </div>
+
+                                  <div className="mt-2.5 flex flex-wrap gap-1 border-t border-stone-200/70 pt-2">
+                                    {a.status !== 'em_atendimento' && a.status !== 'concluida' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => updateApptStatus(a.id, 'em_atendimento')}
+                                        className="rounded-lg bg-violet-100 px-2 py-1 text-[10px] font-bold text-violet-900 hover:bg-violet-600 hover:text-white"
+                                      >
+                                        Chamar
+                                      </button>
+                                    )}
+                                    {a.status !== 'concluida' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => updateApptStatus(a.id, 'concluida')}
+                                        className="rounded-lg bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-900 hover:bg-emerald-600 hover:text-white"
+                                      >
+                                        Concluir
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              ))
+                            )}
+                          </div>
                         </div>
-                        <div className="mt-1 text-xs text-slate-600">{a.treatment}</div>
-                        <div className="mt-0.5 text-[11px] text-slate-400">
-                          {a.day} às {a.time} · {a.insurance}
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => updateStatus(a.id, 'confirmada')}
-                          className="rounded-full bg-sky-50 px-3 py-1.5 text-[11px] font-bold text-sky-700 hover:bg-sky-600 hover:text-white"
-                        >
-                          Confirmar
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => updateStatus(a.id, 'em_atendimento')}
-                          className="rounded-full bg-violet-50 px-3 py-1.5 text-[11px] font-bold text-violet-700 hover:bg-violet-600 hover:text-white"
-                        >
-                          Chamar
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => updateStatus(a.id, 'concluida')}
-                          className="rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-600 hover:text-white"
-                        >
-                          Concluir
-                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {adminTab === 'odontograma' && (
+                <div className="space-y-5 rounded-2xl border border-[#E8E4DC] bg-white p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
+                    <div>
+                      <h1 className="text-lg font-bold text-[#1E3A34]">
+                        Odontograma Interativo — Paciente: Lucas Andrade
+                      </h1>
+                      <p className="text-xs text-stone-500">
+                        Clique em qualquer dente (FDI 11–48) para registrar o diagnóstico e montar o orçamento automático.
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-[#FAF9F6] px-4 py-2 text-right">
+                      <div className="text-[10px] uppercase tracking-wider text-stone-500">Orçamento Calculado</div>
+                      <div className="text-lg font-extrabold text-[#1E3A34]">
+                        R$ {odontogramaBudget.total.toLocaleString('pt-BR')}
                       </div>
                     </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
-                <div>
-                  <span className="rounded-full bg-sky-100 px-3 py-1 text-[11px] font-bold text-sky-800">
-                    PORTAL DO PACIENTE · {session.email}
-                  </span>
-                  <h1 className="mt-2 text-2xl font-bold text-slate-950">Olá, Lucas Andrade</h1>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => selectAndScrollTop('avaliacao')}
-                  className="rounded-full bg-sky-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-sky-700"
-                >
-                  + Agendar Nova Consulta
-                </button>
-              </div>
-
-              <div className="rounded-3xl border border-sky-200 bg-sky-50/50 p-5">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-800">
-                  <FileText className="h-4 w-4" />
-                  <span>Plano de Tratamento em Andamento</span>
-                </div>
-                <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                  {[
-                    { step: 'Etapa 1', name: 'Avaliação & Profilaxia', done: true },
-                    { step: 'Etapa 2', name: 'Clareamento Sessão 1', done: true },
-                    { step: 'Etapa 3', name: 'Revisão & Manutenção', done: false },
-                  ].map((s) => (
-                    <div key={s.step} className="rounded-2xl bg-white p-4 shadow-sm">
-                      <div className="text-[11px] font-bold text-sky-600">{s.step}</div>
-                      <div className="mt-1 text-sm font-bold text-slate-900">{s.name}</div>
-                      <div className={`mt-1 text-xs font-semibold ${s.done ? 'text-emerald-600' : 'text-amber-600'}`}>
-                        {s.done ? '✓ Concluída' : '• Próxima etapa'}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="rounded-3xl border border-slate-200 bg-white p-5">
-                <h2 className="text-sm font-bold text-slate-900">Minhas Consultas Agendadas</h2>
-                <div className="mt-3 divide-y divide-slate-100">
-                  {appointments.map((a) => (
-                    <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5 text-xs">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono-tech font-bold text-sky-700">{a.protocol}</span>
-                          <span className="font-bold text-slate-900">{a.treatment}</span>
-                          <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${STATUS_STYLE[a.status].cls}`}>
-                            {STATUS_STYLE[a.status].label}
-                          </span>
-                        </div>
-                        <div className="mt-0.5 text-slate-500">
-                          {a.day} às {a.time} · {a.insurance}
-                        </div>
-                      </div>
-                      {a.status !== 'cancelada' && a.status !== 'concluida' && (
-                        <button
-                          type="button"
-                          onClick={() => updateStatus(a.id, 'cancelada')}
-                          className="rounded-full border border-slate-200 px-3 py-1 text-[11px] font-semibold text-slate-600 hover:border-rose-400 hover:text-rose-600"
-                        >
-                          Cancelar
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </main>
-      ) : (
-        <>
-          {/* HERO WITH IN-SYSTEM BOOKING BOX */}
-          <section
-            id="hero-agendar"
-            className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-20"
-          >
-            <div className="grid items-start gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-6 lg:pt-4">
-                <div className="inline-flex items-center gap-2 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800">
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                  <span>
-                    {client.nota} no Google ({client.aval} avaliações) · {client.bairro}
-                  </span>
-                </div>
-
-                <h1 className="mt-5 text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl sm:leading-[1.08]">
-                  Precisão clínica e agenda online integrada para o seu sorriso.
-                </h1>
-                <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
-                  Reserve sua consulta direto na agenda da <strong>{client.nome}</strong> ao lado e
-                  acompanhe seu plano de tratamento pelo Portal do Paciente.
-                </p>
-
-                <div className="mt-8 grid grid-cols-3 divide-x divide-slate-200 rounded-2xl border border-slate-200 bg-slate-50/70 py-4 text-center">
-                  <div className="px-2">
-                    <div className="text-lg font-bold text-sky-700 sm:text-xl">{client.nota}★</div>
-                    <div className="text-[11px] text-slate-500">{client.aval} aval.</div>
                   </div>
-                  <div className="px-2">
-                    <div className="text-lg font-bold text-slate-900 sm:text-xl">12x</div>
-                    <div className="text-[11px] text-slate-500">Sem juros*</div>
-                  </div>
-                  <div className="px-2">
-                    <div className="text-lg font-bold text-rose-600 sm:text-xl">24h</div>
-                    <div className="text-[11px] text-slate-500">Plantão</div>
-                  </div>
-                </div>
 
-                <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200">
-                  <img
-                    src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=900&q=80"
-                    alt="Consultório odontológico moderno"
-                    className="h-48 w-full object-cover"
-                  />
-                </div>
-              </div>
-
-              <div className="rounded-3xl border border-sky-200 bg-[#F0F9FF]/60 p-5 shadow-xl shadow-sky-950/5 sm:p-7 lg:col-span-6">
-                <div className="flex items-center justify-between border-b border-sky-200/70 pb-4">
+                  {/* Upper Arch */}
                   <div>
-                    <div className="text-xs font-bold uppercase tracking-wider text-sky-700">
-                      Agenda Online Integrada
+                    <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-stone-400">
+                      Arcada Superior (18 → 28)
                     </div>
-                    <div className="text-base font-bold text-slate-900">
-                      Agende direto no sistema da clínica
-                    </div>
-                  </div>
-                  <CalendarCheck className="h-5 w-5 text-sky-600" />
-                </div>
-
-                <div className="mt-5 space-y-4">
-                  <div>
-                    <label className="text-xs font-semibold text-slate-600">Tratamento</label>
-                    <select
-                      value={selectedTreatment}
-                      onChange={(e) => setSelectedTreatment(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 outline-none focus:border-sky-500"
-                    >
-                      {TREATMENTS.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.name} ({t.duration})
-                        </option>
-                      ))}
-                    </select>
-                    <div className="mt-1 text-[11px] text-sky-700">
-                      Modalidade: {treatmentObj.coverage}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-semibold text-slate-600">Convênio ou Particular</label>
-                    <select
-                      value={insurance}
-                      onChange={(e) => setInsurance(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-sky-500"
-                    >
-                      {INSURANCES.map((ins) => (
-                        <option key={ins} value={ins}>
-                          {ins}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-semibold text-slate-600">Dia</label>
-                    <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      {nextDays.map((d) => (
-                        <button
-                          key={d}
-                          type="button"
-                          onClick={() => setSelectedDay(d)}
-                          className={`rounded-xl py-2 text-xs font-semibold transition ${
-                            selectedDay === d
-                              ? 'bg-sky-600 text-white'
-                              : 'border border-slate-200 bg-white text-slate-700 hover:border-sky-400'
-                          }`}
-                        >
-                          {d}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-semibold text-slate-600">
-                      Horários Disponíveis (bloqueio em tempo real)
-                    </label>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {TIME_SLOTS.map((slot) => {
-                        const isBusy = busySlots.has(slot);
+                    <div className="grid grid-cols-8 gap-1.5 sm:grid-cols-16">
+                      {UPPER_TEETH.map((num) => {
+                        const cond = teeth[num] ?? 'saudavel';
+                        const active = selectedTooth === num;
                         return (
                           <button
-                            key={slot}
+                            key={num}
                             type="button"
-                            disabled={isBusy}
-                            onClick={() => setSelectedTime(slot)}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                              isBusy
-                                ? 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400 line-through'
-                                : selectedTime === slot
-                                  ? 'bg-slate-900 text-white'
-                                  : 'border border-slate-200 bg-white text-slate-700 hover:border-sky-400'
-                            }`}
+                            onClick={() => setSelectedTooth(num)}
+                            className={`flex flex-col items-center rounded-xl border py-2 text-xs font-bold transition ${
+                              TOOTH_META[cond].color
+                            } ${active ? 'ring-2 ring-[#1E3A34] ring-offset-1' : ''}`}
                           >
-                            {slot}
+                            <span className="text-[10px]">{num}</span>
+                            <span className="mt-1 h-2 w-2 rounded-full bg-current opacity-40" />
                           </button>
                         );
                       })}
                     </div>
                   </div>
 
-                  {!session && (
-                    <div className="flex items-start gap-2 rounded-xl bg-white/90 p-3 text-[11px] text-slate-600 ring-1 ring-sky-200/80">
-                      <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600" />
-                      <span>
-                        O agendamento exige login do paciente para gerar protocolo e liberar o
-                        acompanhamento no portal (1 clique no modo demo).
-                      </span>
+                  {/* Lower Arch */}
+                  <div>
+                    <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-stone-400">
+                      Arcada Inferior (48 → 38)
                     </div>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={handleBookClick}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-sky-600/20 transition hover:bg-sky-700"
-                  >
-                    {!session ? <Lock className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
-                    <span>
-                      {session ? 'Confirmar Consulta no Sistema' : 'Entrar e Confirmar Consulta'}
-                    </span>
-                  </button>
-
-                  <div className="flex items-center justify-center gap-4 text-[11px] text-slate-500">
-                    <span className="inline-flex items-center gap-1">
-                      <ShieldCheck className="h-3.5 w-3.5 text-sky-600" />
-                      Prontuário digital
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <CreditCard className="h-3.5 w-3.5 text-sky-600" />
-                      Pix, Cartão &amp; Convênios
-                    </span>
+                    <div className="grid grid-cols-8 gap-1.5 sm:grid-cols-16">
+                      {LOWER_TEETH.map((num) => {
+                        const cond = teeth[num] ?? 'saudavel';
+                        const active = selectedTooth === num;
+                        return (
+                          <button
+                            key={num}
+                            type="button"
+                            onClick={() => setSelectedTooth(num)}
+                            className={`flex flex-col items-center rounded-xl border py-2 text-xs font-bold transition ${
+                              TOOTH_META[cond].color
+                            } ${active ? 'ring-2 ring-[#1E3A34] ring-offset-1' : ''}`}
+                          >
+                            <span className="text-[10px]">{num}</span>
+                            <span className="mt-1 h-2 w-2 rounded-full bg-current opacity-40" />
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              </div>
-            </div>
-          </section>
 
-          {/* MASTER-DETAIL SPECIALTY EXPLORER */}
-          <section id="especialidades" className="border-y border-slate-200 bg-slate-50/70 py-16">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6">
-              <div className="max-w-xl">
-                <span className="text-xs font-bold uppercase tracking-widest text-sky-700">
-                  Especialidades Clínicas
-                </span>
-                <h2 className="mt-1.5 text-2xl font-bold text-slate-950 sm:text-3xl">
-                  Explore cada tratamento em detalhes
-                </h2>
-              </div>
-
-              <div className="mt-8 grid gap-6 lg:grid-cols-12">
-                <div className="space-y-2 lg:col-span-5">
-                  {TREATMENTS.map((t) => {
-                    const active = activeExplorer === t.id;
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => setActiveExplorer(t.id)}
-                        className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-left transition ${
-                          active
-                            ? 'border-sky-600 bg-sky-600 text-white shadow-md'
-                            : 'border-slate-200 bg-white text-slate-800 hover:border-sky-300'
-                        }`}
-                      >
-                        <div>
-                          <div className="text-sm font-bold">{t.name}</div>
-                          <div className={`text-xs ${active ? 'text-sky-100' : 'text-slate-500'}`}>
-                            {t.duration} · {t.coverage}
-                          </div>
-                        </div>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                            active ? 'bg-white/20 text-white' : 'bg-sky-50 text-sky-700'
+                  {/* Tooth Action Bar */}
+                  <div className="rounded-2xl bg-[#FAF9F6] p-4">
+                    <div className="text-xs font-bold text-stone-800">
+                      Dente selecionado: <span className="text-[#1E3A34]">#{selectedTooth}</span> —
+                      Definir condição clínica:
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {(Object.keys(TOOTH_META) as ToothCondition[]).map((cond) => (
+                        <button
+                          key={cond}
+                          type="button"
+                          onClick={() => setTeeth((prev) => ({ ...prev, [selectedTooth]: cond }))}
+                          className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+                            (teeth[selectedTooth] ?? 'saudavel') === cond
+                              ? 'border-[#1E3A34] bg-[#1E3A34] text-white'
+                              : 'border-stone-200 bg-white text-stone-700 hover:border-stone-400'
                           }`}
                         >
-                          {t.tag}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                          {TOOTH_META[cond].label}
+                          {TOOTH_META[cond].price > 0 ? ` (R$ ${TOOTH_META[cond].price})` : ''}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
-                <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-7">
-                  <div>
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-700">
-                      <Clock className="h-3.5 w-3.5" />
-                      <span>
-                        {explorerObj.duration} · {explorerObj.coverage}
+                  {/* Generated Budget Breakdown */}
+                  <div className="border-t border-stone-100 pt-4">
+                    <div className="text-xs font-bold uppercase tracking-wider text-stone-500">
+                      Plano de Tratamento Gerado ({odontogramaBudget.items.length} procedimentos)
+                    </div>
+                    <div className="mt-2 divide-y divide-stone-100">
+                      {odontogramaBudget.items.map((item) => (
+                        <div key={item.tooth} className="flex items-center justify-between py-2 text-xs">
+                          <span>
+                            <strong>Dente {item.tooth}</strong> — {item.procedure}
+                          </span>
+                          <span className="font-bold text-[#1E3A34]">R$ {item.price}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {adminTab === 'prontuario' && (
+                <div className="space-y-5 rounded-2xl border border-[#E8E4DC] bg-white p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
+                    <div>
+                      <h1 className="text-lg font-bold text-[#1E3A34]">Prontuário &amp; Anamnese Digital</h1>
+                      <p className="text-xs text-stone-500">Paciente: Lucas Andrade · Convênio Unimed Odonto</p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <span className="rounded-full bg-rose-100 px-3 py-1 text-[11px] font-bold text-rose-800">
+                        Alerta: Alergia a Dipirona
+                      </span>
+                      <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold text-emerald-800">
+                        Anamnese Assinada ✓
                       </span>
                     </div>
-                    <h3 className="mt-4 text-2xl font-bold text-slate-950">{explorerObj.name}</h3>
-                    <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-                      {explorerObj.desc}
-                    </p>
+                  </div>
 
-                    <div className="mt-6 border-t border-slate-100 pt-6">
-                      <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                        Etapas do protocolo
+                  <form onSubmit={addEhrNote} className="space-y-2.5">
+                    <label className="text-xs font-bold text-stone-600">Registrar Nova Evolução Clínica</label>
+                    <textarea
+                      rows={3}
+                      value={newNote}
+                      onChange={(e) => setNewNote(e.target.value)}
+                      placeholder="Descreva o procedimento realizado, materiais utilizados e recomendações..."
+                      className="w-full rounded-xl border border-stone-200 bg-[#FAF9F6] p-3 text-xs outline-none focus:border-[#1E3A34]"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-[#1E3A34] px-4 py-2 text-xs font-bold text-white hover:bg-[#152B26]"
+                    >
+                      Salvar no Prontuário
+                    </button>
+                  </form>
+
+                  <div className="space-y-3 border-t border-stone-100 pt-4">
+                    {ehrNotes.map((n, i) => (
+                      <div key={i} className="rounded-xl bg-[#FAF9F6] p-4 text-xs">
+                        <div className="flex items-center justify-between font-bold text-[#1E3A34]">
+                          <span>{n.author}</span>
+                          <span className="text-stone-400">{n.date}</span>
+                        </div>
+                        <p className="mt-1.5 leading-relaxed text-stone-700">{n.text}</p>
                       </div>
-                      <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                        {explorerObj.steps.map((st, idx) => (
-                          <div key={st} className="rounded-2xl bg-slate-50 p-3.5">
-                            <div className="text-xs font-bold text-sky-600">0{idx + 1}</div>
-                            <div className="mt-1 text-xs font-semibold text-slate-800">{st}</div>
-                          </div>
-                        ))}
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {adminTab === 'financeiro' && (
+                <div className="space-y-5">
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    <div className="rounded-2xl border border-[#E8E4DC] bg-white p-5">
+                      <div className="text-xs text-stone-500">Faturamento Previsto (Hoje)</div>
+                      <div className="mt-2 text-2xl font-extrabold text-[#1E3A34]">
+                        R$ {financialStats.forecast.toLocaleString('pt-BR')}
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border border-[#E8E4DC] bg-white p-5">
+                      <div className="text-xs text-stone-500">Recebido / Concluído</div>
+                      <div className="mt-2 text-2xl font-extrabold text-emerald-700">
+                        R$ {financialStats.realized.toLocaleString('pt-BR')}
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border border-[#E8E4DC] bg-white p-5">
+                      <div className="text-xs text-stone-500">Orçamento Odontograma</div>
+                      <div className="mt-2 text-2xl font-extrabold text-amber-700">
+                        R$ {odontogramaBudget.total.toLocaleString('pt-BR')}
                       </div>
                     </div>
                   </div>
+                </div>
+              )}
+            </main>
+          </div>
+        ) : (
+          /* PATIENT PORTAL */
+          <main className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E8E4DC] pb-5">
+              <div>
+                <span className="rounded-full bg-[#1E3A34]/10 px-3 py-1 text-[11px] font-bold text-[#1E3A34]">
+                  PORTAL DO PACIENTE · {session.email}
+                </span>
+                <h1 className="mt-2 text-2xl font-bold text-[#1E3A34]">Olá, Lucas Andrade</h1>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBookingModalOpen(true)}
+                className="rounded-xl bg-[#1E3A34] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#152B26]"
+              >
+                + Agendar Consulta
+              </button>
+            </div>
 
-                  <div className="mt-8 flex flex-wrap gap-3">
-                    <button
-                      type="button"
-                      onClick={() => selectAndScrollTop(explorerObj.id)}
-                      className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-6 py-3 text-xs font-bold text-white transition hover:bg-sky-700"
-                    >
-                      <CalendarCheck className="h-4 w-4" />
-                      <span>Agendar {explorerObj.name}</span>
-                    </button>
+            {/* Patient Budget Approval synced with Admin Odontograma! */}
+            <div className="rounded-2xl border border-[#E8E4DC] bg-white p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1E3A34]">
+                    <FileText className="h-4 w-4" />
+                    <span>Seu Plano de Tratamento (sincronizado com o Odontograma)</span>
+                  </div>
+                  <div className="mt-1 text-xs text-stone-500">
+                    {odontogramaBudget.items.length} procedimentos recomendados · Total R${' '}
+                    {odontogramaBudget.total.toLocaleString('pt-BR')} (em até 12x)
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBudgetApproved(true);
+                    notify('Orçamento aprovado online! A recepção já recebeu sua confirmação.');
+                  }}
+                  className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+                    budgetApproved
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-[#1E3A34] text-white hover:bg-[#152B26]'
+                  }`}
+                >
+                  {budgetApproved ? '✓ Orçamento Aprovado' : 'Aprovar Orçamento Online'}
+                </button>
+              </div>
+
+              <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+                {odontogramaBudget.items.map((item) => (
+                  <div key={item.tooth} className="rounded-xl bg-[#FAF9F6] p-3.5 text-xs">
+                    <div className="font-bold text-[#1E3A34]">Dente {item.tooth}</div>
+                    <div className="mt-0.5 font-semibold text-stone-800">{item.procedure}</div>
+                    <div className="mt-1 text-stone-500">R$ {item.price}</div>
+                  </div>
+                ))}
               </div>
             </div>
-          </section>
 
-          {/* TEAM */}
-          <section id="equipe" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-            <h2 className="text-2xl font-bold text-slate-950">Corpo Clínico</h2>
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
-              {TEAM.map((doc) => (
-                <div
-                  key={doc.cro}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-sm font-bold text-sky-800">
-                      {doc.initials}
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-slate-900">{doc.name}</div>
-                      <div className="text-[11px] font-semibold text-sky-700">{doc.cro}</div>
-                      <div className="text-xs text-slate-500">{doc.role}</div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => selectAndScrollTop(doc.spec)}
-                    className="shrink-0 rounded-full border border-slate-200 px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:border-sky-500 hover:text-sky-700"
-                  >
-                    Agendar
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* FAQ */}
-          <section id="duvidas" className="border-t border-slate-200 bg-slate-50 py-14">
-            <div className="mx-auto max-w-3xl px-4 sm:px-6">
-              <h2 className="text-center text-2xl font-bold text-slate-950">Dúvidas Frequentes</h2>
-              <div className="mt-6 space-y-2.5">
-                {FAQS.map((f, idx) => {
-                  const open = openFaq === idx;
+            {/* My Appointments */}
+            <div className="rounded-2xl border border-[#E8E4DC] bg-white p-6">
+              <h2 className="text-sm font-bold text-[#1E3A34]">Minhas Consultas</h2>
+              <div className="mt-3 divide-y divide-stone-100">
+                {appts.map((a) => {
+                  const doc = DENTISTS.find((d) => d.id === a.dentistId);
                   return (
-                    <div key={f.q} className="rounded-2xl border border-slate-200 bg-white">
-                      <button
-                        type="button"
-                        onClick={() => setOpenFaq(open ? null : idx)}
-                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-slate-900"
-                      >
-                        <span>{f.q}</span>
-                        <ChevronDown
-                          className={`h-4 w-4 shrink-0 text-sky-600 transition ${
-                            open ? 'rotate-180' : ''
-                          }`}
-                        />
-                      </button>
-                      {open && (
-                        <div className="border-t border-slate-100 px-5 py-3.5 text-sm text-slate-600">
-                          {f.a}
+                    <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5 text-xs">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono-tech font-bold text-[#1E3A34]">{a.protocol}</span>
+                          <span className="font-bold text-stone-900">{a.treatment}</span>
+                          <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${STATUS_BADGE[a.status].cls}`}>
+                            {STATUS_BADGE[a.status].label}
+                          </span>
                         </div>
+                        <div className="mt-0.5 text-stone-500">
+                          {a.day} às {a.time} · {doc?.name} · {a.insurance}
+                        </div>
+                      </div>
+                      {a.status !== 'cancelada' && a.status !== 'concluida' && (
+                        <button
+                          type="button"
+                          onClick={() => updateApptStatus(a.id, 'cancelada')}
+                          className="rounded-lg border border-stone-200 px-3 py-1 text-[11px] font-semibold text-stone-600 hover:border-rose-400 hover:text-rose-600"
+                        >
+                          Cancelar
+                        </button>
                       )}
                     </div>
                   );
                 })}
               </div>
             </div>
+          </main>
+        )
+      ) : (
+        /* ==================== PUBLIC BOUTIQUE WELLNESS WEBSITE ==================== */
+        <>
+          <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#DFD8CA] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1E3A34]">
+                <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+                <span>
+                  {client.nota} no Google ({client.aval} avaliações) · {client.bairro}
+                </span>
+              </div>
+
+              <h1 className="mt-5 text-4xl font-bold tracking-tight text-[#1E3A34] sm:text-5xl sm:leading-[1.08]">
+                Odontologia de precisão em um ambiente pensado para sua tranquilidade.
+              </h1>
+              <p className="mt-4 text-sm leading-relaxed text-stone-600 sm:text-base">
+                Agende sua consulta online na agenda real da <strong>{client.nome}</strong>,
+                acompanhe seu odontograma e plano de tratamento pelo Portal do Paciente.
+              </p>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => setBookingModalOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#1E3A34] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-[#1E3A34]/15 transition hover:bg-[#152B26]"
+                >
+                  <Calendar className="h-4 w-4" />
+                  <span>Agendar Consulta Online</span>
+                </button>
+                <a
+                  href={urgencyUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-5 py-3.5 text-xs font-bold text-rose-800 transition hover:bg-rose-100"
+                >
+                  <AlertCircle className="h-4 w-4" />
+                  <span>Urgência 24h (sem login)</span>
+                </a>
+              </div>
+
+              <div className="mt-10 grid grid-cols-3 gap-4 border-t border-[#E8E4DC] pt-6">
+                <div>
+                  <div className="text-lg font-bold text-[#1E3A34]">Odontograma</div>
+                  <div className="text-xs text-stone-500">Digital &amp; transparente</div>
+                </div>
+                <div>
+                  <div className="text-lg font-bold text-[#1E3A34]">Convênios</div>
+                  <div className="text-xs text-stone-500">e parcelamento 12x</div>
+                </div>
+                <div>
+                  <div className="text-lg font-bold text-[#1E3A34]">Portal Online</div>
+                  <div className="text-xs text-stone-500">Prontuário e agenda</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="relative overflow-hidden rounded-3xl border border-[#E8E4DC] bg-white p-3 shadow-2xl shadow-stone-900/5">
+                <img
+                  src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1000&q=80"
+                  alt="Clínica odontológica boutique"
+                  className="h-80 w-full rounded-2xl object-cover sm:h-[420px]"
+                />
+                <div className="absolute right-6 bottom-6 left-6 flex items-center justify-between rounded-2xl bg-white/95 p-4 shadow-lg backdrop-blur-md">
+                  <div>
+                    <div className="text-xs font-bold text-[#1E3A34]">Sistema Clínico Integrado</div>
+                    <div className="text-[11px] text-stone-500">
+                      Teste o Odontograma e a Agenda Multi-Dentista no modo Admin
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalOpen(true)}
+                    className="shrink-0 rounded-xl bg-[#1E3A34] px-3.5 py-2 text-xs font-bold text-white"
+                  >
+                    Testar Painel
+                  </button>
+                </div>
+              </div>
+            </div>
           </section>
 
-          {/* Footer */}
-          <footer className="bg-slate-950 py-10 text-slate-300">
-            <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
-              <div>
-                <div className="text-base font-bold text-white">{client.nome}</div>
-                <div className="mt-1 flex items-center gap-3 text-xs text-slate-400">
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3.5 w-3.5 text-sky-400" />
-                    {client.endereco}
+          {/* TREATMENTS WITH TRANSPARENT PRICING */}
+          <section id="tratamentos" className="border-y border-[#E8E4DC] bg-white py-16">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#9C7A47]">
+                    Especialidades &amp; Valores Transparentes
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Phone className="h-3.5 w-3.5 text-sky-400" />
-                    {client.telFormatted}
-                  </span>
+                  <h2 className="mt-1.5 text-2xl font-bold text-[#1E3A34] sm:text-3xl">
+                    Tratamentos com planejamento digital
+                  </h2>
                 </div>
               </div>
 
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {TREATMENTS.map((t) => (
+                  <div
+                    key={t.id}
+                    className="flex flex-col justify-between rounded-2xl border border-[#E8E4DC] bg-[#FAF9F6] p-5 transition hover:border-[#1E3A34]"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-stone-500">
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3 w-3" /> {t.duration}
+                        </span>
+                        <span className="text-[#9C7A47]">{t.coverage}</span>
+                      </div>
+                      <h3 className="mt-3 text-base font-bold text-[#1E3A34]">{t.name}</h3>
+                    </div>
+
+                    <div className="mt-5 flex items-center justify-between border-t border-[#E8E4DC] pt-4">
+                      <div>
+                        <span className="text-[10px] text-stone-400">A partir de</span>
+                        <div className="text-base font-extrabold text-[#1E3A34]">R$ {t.price}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelTreatment(t.id);
+                          setSelDentist(t.dentistId);
+                          setBookingModalOpen(true);
+                        }}
+                        className="rounded-xl bg-[#1E3A34] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#152B26]"
+                      >
+                        Agendar
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* SPECIALISTS & INSURANCES */}
+          <section id="especialistas" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+            <h2 className="text-2xl font-bold text-[#1E3A34]">Corpo Clínico</h2>
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              {DENTISTS.map((doc) => (
+                <div key={doc.id} className="flex items-center justify-between rounded-2xl border border-[#E8E4DC] bg-white p-5">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1E3A34] text-sm font-bold text-[#E6D5B8]">
+                      {doc.initials}
+                    </span>
+                    <div>
+                      <div className="text-sm font-bold text-stone-900">{doc.name}</div>
+                      <div className="text-[11px] font-semibold text-[#9C7A47]">{doc.cro}</div>
+                      <div className="text-xs text-stone-500">{doc.role}</div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelDentist(doc.id);
+                      setBookingModalOpen(true);
+                    }}
+                    className="rounded-xl border border-[#D8D1C4] px-3 py-1.5 text-xs font-bold text-[#1E3A34] hover:bg-[#1E3A34] hover:text-white"
+                  >
+                    Agenda
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div id="convenios" className="mt-12 rounded-2xl border border-[#E8E4DC] bg-white p-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-2 text-sm font-bold text-[#1E3A34]">
+                  <ShieldCheck className="h-5 w-5 text-[#9C7A47]" />
+                  <span>Convênios Aceitos &amp; Facilidades</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {INSURANCES.map((ins) => (
+                    <span key={ins} className="rounded-full bg-[#FAF9F6] px-3.5 py-1.5 text-xs font-semibold text-stone-700 ring-1 ring-[#E8E4DC]">
+                      {ins}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Footer */}
+          <footer className="bg-[#1E3A34] py-10 text-emerald-50">
+            <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6">
+              <div>
+                <div className="text-base font-bold text-white">{client.nome}</div>
+                <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-emerald-100/75">
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5 text-[#E6D5B8]" /> {client.endereco}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Phone className="h-3.5 w-3.5 text-[#E6D5B8]" /> {client.telFormatted}
+                  </span>
+                </div>
+              </div>
               <a
-                href={buildWhatsAppUrl(
-                  client.telDigits,
-                  `Olá, ${client.nome}! Tenho uma dúvida sobre convênios e atendimentos.`,
-                )}
+                href={buildWhatsAppUrl(client.telDigits, `Olá ${client.nome}, tenho uma dúvida.`)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-700 px-5 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-sky-400 hover:text-white"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"
               >
-                <MessageCircle className="h-4 w-4 text-sky-400" />
+                <MessageCircle className="h-4 w-4 text-[#E6D5B8]" />
                 <span>Dúvidas? Falar com a Recepção</span>
               </a>
             </div>
           </footer>
         </>
+      )}
+
+      {/* IN-SYSTEM BOOKING MODAL (Requires Login) */}
+      {bookingModalOpen && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          onClick={() => setBookingModalOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-3xl border border-[#E8E4DC] bg-white p-6 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-stone-100 pb-4">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-widest text-[#9C7A47]">
+                  Agendamento Integrado
+                </div>
+                <div className="text-lg font-bold text-[#1E3A34]">Reservar Horário na Agenda</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBookingModalOpen(false)}
+                className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-4">
+              <div>
+                <label className="text-xs font-bold text-stone-600">Tratamento</label>
+                <select
+                  value={selTreatment}
+                  onChange={(e) => setSelTreatment(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-stone-200 bg-[#FAF9F6] px-3 py-2.5 text-sm outline-none focus:border-[#1E3A34]"
+                >
+                  {TREATMENTS.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name} ({t.duration})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="text-xs font-bold text-stone-600">Dentista</label>
+                  <select
+                    value={selDentist}
+                    onChange={(e) => setSelDentist(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-stone-200 bg-[#FAF9F6] px-3 py-2.5 text-sm"
+                  >
+                    {DENTISTS.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-stone-600">Convênio</label>
+                  <select
+                    value={selInsurance}
+                    onChange={(e) => setSelInsurance(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-stone-200 bg-[#FAF9F6] px-3 py-2.5 text-sm"
+                  >
+                    {INSURANCES.map((ins) => (
+                      <option key={ins} value={ins}>
+                        {ins}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-stone-600">Horários Livres (Hoje)</label>
+                <div className="mt-1.5 grid grid-cols-4 gap-2">
+                  {TIME_SLOTS.map((slot) => {
+                    const busy = busySlotsForDentist.has(slot);
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        disabled={busy}
+                        onClick={() => setSelTime(slot)}
+                        className={`rounded-xl py-2 text-xs font-bold transition ${
+                          busy
+                            ? 'cursor-not-allowed bg-stone-100 text-stone-400 line-through'
+                            : selTime === slot
+                              ? 'bg-[#1E3A34] text-white'
+                              : 'border border-stone-200 text-stone-700 hover:border-[#1E3A34]'
+                        }`}
+                      >
+                        {slot}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {!session && (
+                <div className="flex items-start gap-2 rounded-xl bg-[#FAF9F6] p-3 text-[11px] text-stone-600">
+                  <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1E3A34]" />
+                  <span>
+                    Você fará login como Paciente no próximo passo (1 clique no modo demo) para
+                    vincular a consulta ao seu prontuário.
+                  </span>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={handleConfirmBooking}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1E3A34] py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#152B26]"
+              >
+                {!session ? <Lock className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+                <span>{session ? 'Confirmar na Agenda' : 'Entrar e Confirmar Consulta'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       <DemoAuthModal
