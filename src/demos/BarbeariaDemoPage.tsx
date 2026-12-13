@@ -3,10 +3,12 @@ import {
   BarChart3,
   Calendar,
   Check,
+  CheckCircle2,
   Clock,
   Crown,
   DollarSign,
   LayoutDashboard,
+  Lock,
   LogIn,
   LogOut,
   MapPin,
@@ -54,28 +56,19 @@ const BARBERS = [
   { id: 'rafael', name: 'Rafael Lima', role: 'Clássico & Tesoura' },
 ];
 
-const TIME_SLOTS = [
-  { time: '09:00', busy: false },
-  { time: '09:45', busy: true },
-  { time: '10:30', busy: false },
-  { time: '11:15', busy: false },
-  { time: '14:00', busy: false },
-  { time: '15:00', busy: true },
-  { time: '16:00', busy: false },
-  { time: '17:00', busy: false },
-  { time: '18:00', busy: false },
-  { time: '19:00', busy: false },
-];
+const BASE_TIME_SLOTS = ['09:00', '09:45', '10:30', '11:15', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
 
 const PLANS = [
   {
+    id: 'clube-corte',
     code: 'TIER 01',
     name: 'CLUBE CORTE',
     price: 99,
     featured: false,
-    perks: ['Cortes ilimitados no mês', 'Prioridade na agenda', '10% off em produtos'],
+    perks: ['Cortes ilimitados no mês', 'Prioridade na agenda do sistema', '10% off em produtos'],
   },
   {
+    id: 'clube-combo',
     code: 'TIER 02 · MAIS ASSINADO',
     name: 'CLUBE CORTE + BARBA',
     price: 159,
@@ -83,6 +76,7 @@ const PLANS = [
     perks: ['Corte e Barba ilimitados', 'Sobrancelha inclusa', '1ª bebida cortesia · 15% off produtos'],
   },
   {
+    id: 'clube-vip',
     code: 'TIER 03 · BLACK',
     name: 'CLUBE VIP BLACK',
     price: 219,
@@ -92,15 +86,16 @@ const PLANS = [
 ];
 
 const PRODUCTS = [
-  { name: 'Pomada Efeito Matte', price: 48, desc: 'Fixação alta sem brilho.' },
-  { name: 'Óleo para Barba', price: 42, desc: 'Hidratação e aroma amadeirado.' },
-  { name: 'Balm Pós-Barba', price: 45, desc: 'Refrescância e proteção da pele.' },
+  { id: 'pomada', name: 'Pomada Efeito Matte', price: 48, desc: 'Fixação alta sem brilho.' },
+  { id: 'oleo', name: 'Óleo para Barba', price: 42, desc: 'Hidratação e aroma amadeirado.' },
+  { id: 'balm', name: 'Balm Pós-Barba', price: 45, desc: 'Refrescância e proteção da pele.' },
 ];
 
 type BookingStatus = 'pendente' | 'confirmado' | 'concluido' | 'cancelado';
 
 interface SavedBooking {
   id: string;
+  code: string;
   customer: string;
   services: string;
   barber: string;
@@ -111,9 +106,18 @@ interface SavedBooking {
   status: BookingStatus;
 }
 
+interface ProductOrder {
+  id: string;
+  customer: string;
+  productName: string;
+  price: number;
+  status: 'reservado' | 'retirado';
+}
+
 const SEED_BOOKINGS: SavedBooking[] = [
   {
     id: 'seed-1',
+    code: '#BC-1021',
     customer: 'Lucas Andrade',
     services: 'Combo Corte + Barba',
     barber: 'Lucas Ferreira',
@@ -125,6 +129,7 @@ const SEED_BOOKINGS: SavedBooking[] = [
   },
   {
     id: 'seed-2',
+    code: '#BC-1022',
     customer: 'Pedro Henrique',
     services: 'Corte Degradê / Social',
     barber: 'Matheus Rocha',
@@ -136,6 +141,7 @@ const SEED_BOOKINGS: SavedBooking[] = [
   },
   {
     id: 'seed-3',
+    code: '#BC-1023',
     customer: 'Gabriel Costa',
     services: 'Barba Terapia (Toalha Quente) + Sobrancelha',
     barber: 'Rafael Lima',
@@ -147,7 +153,7 @@ const SEED_BOOKINGS: SavedBooking[] = [
   },
 ];
 
-const STORAGE_KEY = 'demo-barbearia-bookings-v2';
+const STORAGE_KEY = 'demo-barbearia-bookings-v3';
 
 function getNextDays(): string[] {
   const fmt = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
@@ -166,6 +172,12 @@ const STATUS_BADGE: Record<BookingStatus, string> = {
   cancelado: 'border-rose-500/40 bg-rose-500/15 text-rose-300',
 };
 
+type PendingAction =
+  | { type: 'book' }
+  | { type: 'subscribe'; planName: string; price: number }
+  | { type: 'reserve_product'; productName: string; price: number }
+  | null;
+
 export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps) {
   const client = getDemoClient(params, {
     nome: 'Barber Club Catolé',
@@ -179,15 +191,22 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
   const days = useMemo(getNextDays, []);
   const [services, setServices] = useState<BarberService[]>(DEFAULT_SERVICES);
   const [selectedServices, setSelectedServices] = useState<string[]>(['combo']);
-  const [barberId, setBarberId] = useState('any');
+  const [barberId, setBarberId] = useState('lucas');
   const [selectedDay, setSelectedDay] = useState(days[0]);
   const [selectedTime, setSelectedTime] = useState('10:30');
-  const [customerName, setCustomerName] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [session, setSession] = useState<DemoSession | null>(null);
   const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
+  const [pendingAction, setPendingAction] = useState<PendingAction>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const [activePlan, setActivePlan] = useState<{ name: string; price: number }>({
+    name: 'CLUBE CORTE + BARBA',
+    price: 159,
+  });
+  const [orders, setOrders] = useState<ProductOrder[]>([]);
 
   const [bookings, setBookings] = useState<SavedBooking[]>(() => {
     try {
@@ -210,6 +229,11 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
     }
   }, [bookings]);
 
+  function showToast(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(null), 4000);
+  }
+
   function toggleService(id: string) {
     setSelectedServices((prev) => {
       if (prev.includes(id)) {
@@ -231,21 +255,91 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
 
   const barberObj = BARBERS.find((b) => b.id === barberId) ?? BARBERS[0];
 
-  const bookingMessage = `Fala, equipe da ${client.nome}! Agendei pelo site:\n\n• Cliente: ${customerName || session?.name || 'Não informado'}\n• Serviços: ${totals.names}\n• Barbeiro: ${barberObj.name}\n• Data/Hora: ${selectedDay} às ${selectedTime}\n• Total: R$ ${totals.price} (${totals.duration} min)\n\nPode confirmar?`;
+  // Real conflict detection: block slots already booked for this day & barber
+  const busySlots = useMemo(() => {
+    const taken = new Set<string>(['09:45', '15:00']);
+    for (const b of bookings) {
+      if (
+        b.status !== 'cancelado' &&
+        (b.day === selectedDay || (selectedDay.startsWith('Hoje') && b.day === 'Hoje')) &&
+        (barberObj.id === 'any' || b.barber === barberObj.name)
+      ) {
+        taken.add(b.time);
+      }
+    }
+    return taken;
+  }, [bookings, selectedDay, barberObj]);
 
-  function handleSaveBooking() {
+  function executeBooking(userSession: DemoSession) {
+    if (busySlots.has(selectedTime)) {
+      showToast('Este horário acabou de ser ocupado. Escolha outro horário livre.');
+      return;
+    }
+    const code = `#BC-${Math.floor(1000 + Math.random() * 9000)}`;
     const entry: SavedBooking = {
       id: `${Date.now()}`,
-      customer: customerName.trim() || (session?.role === 'client' ? 'Lucas Andrade' : 'Cliente Site'),
+      code,
+      customer: userSession.role === 'client' ? 'Lucas Andrade' : userSession.name,
       services: totals.names,
       barber: barberObj.name,
       day: selectedDay,
       time: selectedTime,
       total: totals.price,
       duration: totals.duration,
-      status: 'pendente',
+      status: 'confirmado',
     };
     setBookings((prev) => [entry, ...prev]);
+    setDrawerOpen(false);
+    setActiveView('portal');
+    showToast(`Agendamento ${code} confirmado no sistema para ${selectedDay} às ${selectedTime}!`);
+  }
+
+  function executeSubscribe(planName: string, price: number) {
+    setActivePlan({ name: planName, price });
+    setActiveView('portal');
+    showToast(`Assinatura ${planName} (R$ ${price}/mês) ativada na sua conta!`);
+  }
+
+  function executeReserveProduct(userSession: DemoSession, productName: string, price: number) {
+    const order: ProductOrder = {
+      id: `${Date.now()}`,
+      customer: userSession.role === 'client' ? 'Lucas Andrade' : userSession.name,
+      productName,
+      price,
+      status: 'reservado',
+    };
+    setOrders((prev) => [order, ...prev]);
+    showToast(`Produto "${productName}" reservado no sistema para retirada na barbearia!`);
+  }
+
+  function requestProtectedAction(action: PendingAction) {
+    if (!action) return;
+    if (!session) {
+      setPendingAction(action);
+      setAuthModalOpen(true);
+      return;
+    }
+    if (action.type === 'book') executeBooking(session);
+    if (action.type === 'subscribe') executeSubscribe(action.planName, action.price);
+    if (action.type === 'reserve_product') {
+      executeReserveProduct(session, action.productName, action.price);
+    }
+  }
+
+  function handleLogin(next: DemoSession) {
+    setSession(next);
+    if (pendingAction && next.role === 'client') {
+      const action = pendingAction;
+      setPendingAction(null);
+      if (action.type === 'book') executeBooking(next);
+      if (action.type === 'subscribe') executeSubscribe(action.planName, action.price);
+      if (action.type === 'reserve_product') {
+        executeReserveProduct(next, action.productName, action.price);
+      }
+      return;
+    }
+    setPendingAction(null);
+    setActiveView('portal');
   }
 
   function updateBookingStatus(id: string, status: BookingStatus) {
@@ -255,16 +349,6 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
   function updateServicePrice(id: string, nextPrice: number) {
     if (Number.isNaN(nextPrice) || nextPrice < 0) return;
     setServices((prev) => prev.map((s) => (s.id === id ? { ...s, price: nextPrice } : s)));
-  }
-
-  function handleLogin(next: DemoSession) {
-    setSession(next);
-    setActiveView('portal');
-  }
-
-  function handleLogout() {
-    setSession(null);
-    setActiveView('public');
   }
 
   const adminStats = useMemo(() => {
@@ -287,7 +371,14 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
         onNavigate={onNavigate}
       />
 
-      {/* ARCHITECTURAL INDUSTRIAL TOP BAR */}
+      {toast && (
+        <div className="fixed top-16 right-4 z-[90] flex max-w-sm items-center gap-2.5 border border-emerald-500/50 bg-zinc-950/95 px-4 py-3 text-xs font-semibold text-emerald-300 shadow-2xl backdrop-blur-md">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+          <span>{toast}</span>
+        </div>
+      )}
+
+      {/* TOP BAR */}
       <header className="sticky top-0 z-40 border-b border-zinc-800 bg-[#09090B]/95 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
@@ -337,7 +428,10 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                 </button>
                 <button
                   type="button"
-                  onClick={handleLogout}
+                  onClick={() => {
+                    setSession(null);
+                    setActiveView('public');
+                  }}
                   title="Sair"
                   className="border border-zinc-700 p-1.5 text-zinc-400 hover:border-rose-500 hover:text-rose-400"
                 >
@@ -368,11 +462,10 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
         </div>
       </header>
 
-      {/* AUTHENTICATED PORTAL VIEW (ADMIN OR CLIENT) */}
+      {/* AUTHENTICATED PORTAL VIEW */}
       {session && activeView === 'portal' ? (
         <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
           {session.role === 'admin' ? (
-            /* ================= ADMIN DASHBOARD ================= */
             <div className="space-y-8">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
                 <div>
@@ -392,13 +485,12 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                 </button>
               </div>
 
-              {/* KPIs */}
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {[
                   { icon: Calendar, label: 'Agendamentos', value: String(adminStats.total), sub: `${adminStats.pending} pendente(s)` },
-                  { icon: DollarSign, label: 'Faturamento Previsto', value: `R$ ${adminStats.revenue}`, sub: 'Serviços ativos' },
-                  { icon: BarChart3, label: 'Confirmados / Concluídos', value: String(adminStats.confirmed), sub: 'Taxa de comparecimento' },
-                  { icon: Users, label: 'Assinantes Clube', value: '38', sub: 'Receita recorrente ativa' },
+                  { icon: DollarSign, label: 'Faturamento Previsto', value: `R$ ${adminStats.revenue}`, sub: 'Agenda ativa' },
+                  { icon: BarChart3, label: 'Confirmados / Concluídos', value: String(adminStats.confirmed), sub: 'Controle interno' },
+                  { icon: Users, label: 'Produtos Reservados', value: String(orders.length), sub: 'Retirada no balcão' },
                 ].map((k) => (
                   <div key={k.label} className="border border-zinc-800 bg-zinc-950 p-4">
                     <div className="flex items-center justify-between">
@@ -413,14 +505,13 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                 ))}
               </div>
 
-              {/* Live Bookings Management */}
               <div className="border border-zinc-800 bg-zinc-950 p-5">
                 <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                   <span className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
                     Agenda ao Vivo ({bookings.length})
                   </span>
                   <span className="text-[11px] text-zinc-500">
-                    Novas reservas do site aparecem aqui na hora
+                    Reservas feitas por clientes logados aparecem aqui na hora
                   </span>
                 </div>
 
@@ -432,6 +523,7 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                     >
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono-tech text-xs text-yellow-400">{b.code}</span>
                           <span className="text-sm font-bold text-white">{b.customer}</span>
                           <span
                             className={`border px-2 py-0.5 font-mono-tech text-[10px] uppercase ${STATUS_BADGE[b.status]}`}
@@ -473,10 +565,42 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                 </div>
               </div>
 
-              {/* Live Price Editor */}
+              {orders.length > 0 && (
+                <div className="border border-zinc-800 bg-zinc-950 p-5">
+                  <div className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
+                    Produtos Reservados pelos Clientes ({orders.length})
+                  </div>
+                  <div className="mt-3 divide-y divide-zinc-800">
+                    {orders.map((o) => (
+                      <div key={o.id} className="flex items-center justify-between py-3 text-xs">
+                        <div>
+                          <span className="font-bold text-white">{o.productName}</span>
+                          <span className="ml-2 text-zinc-400">· {o.customer} · R$ {o.price}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOrders((prev) =>
+                              prev.map((x) => (x.id === o.id ? { ...x, status: 'retirado' } : x)),
+                            )
+                          }
+                          className={`border px-2.5 py-1 font-mono-tech text-[10px] uppercase ${
+                            o.status === 'retirado'
+                              ? 'border-emerald-500/40 text-emerald-300'
+                              : 'border-yellow-500/50 text-yellow-300 hover:bg-yellow-500 hover:text-zinc-950'
+                          }`}
+                        >
+                          {o.status === 'retirado' ? 'Retirado ✓' : 'Marcar Retirado'}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="border border-zinc-800 bg-zinc-950 p-5">
                 <div className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
-                  Editor Rápido de Preços (reflete na hora no site)
+                  Editor Rápido de Preços (atualiza na hora no site)
                 </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {services.map((s) => (
@@ -503,7 +627,6 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
               </div>
             </div>
           ) : (
-            /* ================= CLIENT PORTAL ================= */
             <div className="space-y-8">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
                 <div>
@@ -526,20 +649,19 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                 </button>
               </div>
 
-              {/* Loyalty + Club Status */}
               <div className="grid gap-5 md:grid-cols-2">
                 <div className="border border-yellow-500/40 bg-gradient-to-br from-zinc-900 to-black p-6">
                   <div className="flex items-center justify-between">
                     <span className="font-mono-tech text-[10px] uppercase tracking-widest text-yellow-400">
-                      ASSINATURA ATIVA
+                      ASSINATURA ATIVA NO SISTEMA
                     </span>
                     <Crown className="h-4 w-4 text-yellow-400" />
                   </div>
                   <div style={displayFont} className="mt-2 text-2xl font-bold uppercase text-white">
-                    CLUBE CORTE + BARBA
+                    {activePlan.name}
                   </div>
                   <div className="mt-2 font-mono-tech text-xs text-zinc-400">
-                    Próxima renovação: 05/01/2027 · Cortes ilimitados liberados
+                    R$ {activePlan.price}/mês · Próxima renovação: 05/01/2027
                   </div>
                 </div>
 
@@ -562,13 +684,12 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                     ))}
                   </div>
                   <div className="mt-3 text-xs text-zinc-400">
-                    Faltam apenas <strong className="text-yellow-400">3 visitas</strong> para ganhar
-                    1 tratamento VIP cortesia.
+                    Faltam <strong className="text-yellow-400">3 visitas</strong> para ganhar 1
+                    tratamento VIP cortesia.
                   </div>
                 </div>
               </div>
 
-              {/* Client Bookings */}
               <div className="border border-zinc-800 bg-zinc-950 p-5">
                 <div className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
                   Meus Agendamentos ({bookings.length})
@@ -578,6 +699,7 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                     <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-xs">
                       <div>
                         <div className="flex items-center gap-2">
+                          <span className="font-mono-tech text-yellow-400">{b.code}</span>
                           <span className="font-bold text-white">{b.services}</span>
                           <span
                             className={`border px-2 py-0.5 font-mono-tech text-[10px] uppercase ${STATUS_BADGE[b.status]}`}
@@ -602,13 +724,28 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                   ))}
                 </div>
               </div>
+
+              {orders.length > 0 && (
+                <div className="border border-zinc-800 bg-zinc-950 p-5">
+                  <div className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
+                    Minhas Reservas de Produtos ({orders.length})
+                  </div>
+                  <div className="mt-3 divide-y divide-zinc-800">
+                    {orders.map((o) => (
+                      <div key={o.id} className="flex items-center justify-between py-2.5 text-xs">
+                        <span className="font-bold text-white">{o.productName} — R$ {o.price}</span>
+                        <span className="font-mono-tech uppercase text-emerald-400">{o.status}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </main>
       ) : (
-        /* ================= PUBLIC STOREFRONT VIEW ================= */
         <>
-          {/* BOLD MAGAZINE SPLIT HERO */}
+          {/* HERO */}
           <section className="border-b border-zinc-800">
             <div className="mx-auto grid max-w-6xl lg:grid-cols-12">
               <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-7 lg:border-r lg:border-zinc-800 lg:py-16">
@@ -632,8 +769,8 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                   </h1>
 
                   <p className="mt-6 max-w-md text-sm leading-relaxed text-zinc-400">
-                    Monte seu atendimento direto no cardápio abaixo, acompanhe seus pontos na Área
-                    do Cliente ou teste o Painel Admin no botão <strong>Entrar</strong>.
+                    Agendamento 100% online direto no sistema: escolha seus serviços, entre na sua
+                    conta e bloqueie seu horário em tempo real com seu barbeiro.
                   </p>
                 </div>
 
@@ -673,7 +810,7 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
             </div>
           </section>
 
-          {/* CLASSIC DOTTED-LINE BARBER MENU */}
+          {/* DOTTED BARBER MENU */}
           <section id="cardapio" className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-800 pb-5">
               <div>
@@ -739,11 +876,11 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
             </div>
           </section>
 
-          {/* BLACK CARD MEMBERSHIP CLUB */}
+          {/* BLACK CARD MEMBERSHIP CLUB (Requires Login, activates inside system!) */}
           <section id="clube" className="border-y border-zinc-800 bg-black py-16">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
               <div className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
-                02 // ASSINATURA RECORRENTE
+                02 // ASSINATURA RECORRENTE NO SISTEMA
               </div>
               <h2 style={displayFont} className="mt-1 text-3xl font-bold uppercase text-white sm:text-4xl">
                 Black Card {client.nome}
@@ -752,7 +889,7 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
               <div className="mt-8 grid gap-5 lg:grid-cols-3">
                 {PLANS.map((plan) => (
                   <div
-                    key={plan.name}
+                    key={plan.id}
                     className={`flex flex-col justify-between border p-6 ${
                       plan.featured
                         ? 'border-yellow-500 bg-gradient-to-br from-zinc-900 via-zinc-950 to-black'
@@ -783,74 +920,90 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                       </ul>
                     </div>
 
-                    <a
-                      href={buildWhatsAppUrl(
-                        client.telDigits,
-                        `Fala ${client.nome}! Quero assinar o plano ${plan.name} (R$ ${plan.price}/mês).`,
-                      )}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`mt-6 block py-3 text-center font-mono-tech text-xs font-bold uppercase tracking-wider transition ${
+                    <button
+                      type="button"
+                      onClick={() =>
+                        requestProtectedAction({
+                          type: 'subscribe',
+                          planName: plan.name,
+                          price: plan.price,
+                        })
+                      }
+                      className={`mt-6 flex w-full items-center justify-center gap-1.5 py-3 font-mono-tech text-xs font-bold uppercase tracking-wider transition ${
                         plan.featured
                           ? 'bg-yellow-500 text-zinc-950 hover:bg-yellow-400'
                           : 'border border-zinc-700 text-white hover:border-yellow-400 hover:text-yellow-400'
                       }`}
                     >
-                      Assinar Agora
-                    </a>
+                      {!session && <Lock className="h-3.5 w-3.5" />}
+                      <span>{session ? 'Ativar Plano na Conta' : 'Entrar para Assinar'}</span>
+                    </button>
                   </div>
                 ))}
               </div>
             </div>
           </section>
 
-          {/* PRODUCTS */}
+          {/* PRODUCTS (Requires Login, reserves inside system!) */}
           <section id="produtos" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
             <div className="flex items-center gap-2 font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
               <ShoppingBag className="h-4 w-4" />
-              <span>03 // LOJA DA BARBEARIA</span>
+              <span>03 // LOJA DA BARBEARIA (RESERVA NO SISTEMA)</span>
             </div>
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
               {PRODUCTS.map((p) => (
                 <div
-                  key={p.name}
+                  key={p.id}
                   className="flex items-center justify-between gap-3 border border-zinc-800 bg-zinc-950 p-4"
                 >
                   <div>
                     <div className="text-sm font-bold uppercase text-white">{p.name}</div>
                     <div className="text-xs text-zinc-500">{p.desc}</div>
                   </div>
-                  <a
-                    href={buildWhatsAppUrl(
-                      client.telDigits,
-                      `Olá ${client.nome}! Quero reservar ${p.name} (R$ ${p.price}).`,
-                    )}
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      requestProtectedAction({
+                        type: 'reserve_product',
+                        productName: p.name,
+                        price: p.price,
+                      })
+                    }
                     className="shrink-0 border border-yellow-500/50 px-3 py-2 font-mono-tech text-xs font-bold text-yellow-400 hover:bg-yellow-500 hover:text-zinc-950"
                   >
                     R$ {p.price}
-                  </a>
+                  </button>
                 </div>
               ))}
             </div>
           </section>
 
-          {/* Footer */}
+          {/* Footer (WhatsApp ONLY for general support/questions) */}
           <footer className="border-t border-zinc-800 py-8 text-zinc-500">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 font-mono-tech text-xs sm:px-6">
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-yellow-400" />
-                {client.endereco}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Phone className="h-3.5 w-3.5 text-yellow-400" />
-                {client.telFormatted}
-              </span>
+              <div className="flex flex-wrap items-center gap-4">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-yellow-400" />
+                  {client.endereco}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Phone className="h-3.5 w-3.5 text-yellow-400" />
+                  {client.telFormatted}
+                </span>
+              </div>
+              <a
+                href={buildWhatsAppUrl(client.telDigits, `Olá ${client.nome}, tenho uma dúvida.`)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-zinc-400 hover:text-yellow-400"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>Dúvidas? Fale no WhatsApp</span>
+              </a>
             </div>
           </footer>
 
-          {/* STICKY BOTTOM APP DOCK */}
+          {/* STICKY BOTTOM DOCK */}
           <div className="fixed right-0 bottom-0 left-0 z-50 border-t border-yellow-500/40 bg-[#09090B]/95 px-4 py-3 backdrop-blur-md">
             <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
               <div className="min-w-0">
@@ -880,7 +1033,7 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
         </>
       )}
 
-      {/* SLIDE-OVER BOOKING DRAWER */}
+      {/* SLIDE-OVER BOOKING DRAWER (100% IN-SYSTEM, REQUIRES LOGIN) */}
       {drawerOpen && (
         <div
           className="fixed inset-0 z-[70] flex justify-end bg-black/75 backdrop-blur-sm"
@@ -894,7 +1047,7 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
               <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
                 <div>
                   <div className="font-mono-tech text-[10px] uppercase tracking-widest text-yellow-400">
-                    FINALIZAR RESERVA
+                    AGENDAMENTO ONLINE NO SISTEMA
                   </div>
                   <div style={displayFont} className="text-2xl font-bold uppercase text-white">
                     {client.nome}
@@ -956,41 +1109,41 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
 
               <div>
                 <label className="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400">
-                  Horário
+                  Horários Livres (bloqueio automático)
                 </label>
                 <div className="mt-2 grid grid-cols-5 gap-1.5">
-                  {TIME_SLOTS.map((s) => (
-                    <button
-                      key={s.time}
-                      type="button"
-                      disabled={s.busy}
-                      onClick={() => setSelectedTime(s.time)}
-                      className={`py-2 font-mono-tech text-xs font-bold ${
-                        s.busy
-                          ? 'cursor-not-allowed border border-zinc-900 text-zinc-700 line-through'
-                          : selectedTime === s.time
-                            ? 'bg-yellow-500 text-zinc-950'
-                            : 'border border-zinc-800 text-zinc-200 hover:border-yellow-500/60'
-                      }`}
-                    >
-                      {s.time}
-                    </button>
-                  ))}
+                  {BASE_TIME_SLOTS.map((time) => {
+                    const isBusy = busySlots.has(time);
+                    return (
+                      <button
+                        key={time}
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setSelectedTime(time)}
+                        className={`py-2 font-mono-tech text-xs font-bold ${
+                          isBusy
+                            ? 'cursor-not-allowed border border-zinc-900 text-zinc-700 line-through'
+                            : selectedTime === time
+                              ? 'bg-yellow-500 text-zinc-950'
+                              : 'border border-zinc-800 text-zinc-200 hover:border-yellow-500/60'
+                        }`}
+                      >
+                        {time}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div>
-                <label className="font-mono-tech text-[11px] uppercase tracking-wider text-zinc-400">
-                  Seu Nome
-                </label>
-                <input
-                  type="text"
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Ex: Lucas Andrade"
-                  className="mt-2 w-full border border-zinc-800 bg-black px-3.5 py-2.5 text-sm text-white outline-none focus:border-yellow-500"
-                />
-              </div>
+              {!session && (
+                <div className="flex items-start gap-2.5 border border-yellow-500/30 bg-yellow-500/10 p-3.5 text-xs text-yellow-200">
+                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-yellow-400" />
+                  <span>
+                    Para confirmar o horário na agenda do sistema e acumular pontos fidelidade, faça
+                    login na próxima etapa (1 clique no modo demonstração).
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="mt-6 space-y-2.5 border-t border-zinc-800 pt-5">
@@ -998,38 +1151,27 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                 <span className="text-xs text-zinc-400">TOTAL ({totals.duration} MIN)</span>
                 <span className="text-2xl font-bold text-yellow-400">R$ {totals.price}</span>
               </div>
-              <a
-                href={buildWhatsAppUrl(client.telDigits, bookingMessage)}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => {
-                  handleSaveBooking();
-                  setDrawerOpen(false);
-                }}
-                className="flex w-full items-center justify-center gap-2 bg-yellow-500 py-3.5 font-mono-tech text-xs font-bold uppercase tracking-wider text-zinc-950 hover:bg-yellow-400"
-              >
-                <MessageCircle className="h-4 w-4" />
-                <span>Confirmar no WhatsApp</span>
-              </a>
               <button
                 type="button"
-                onClick={() => {
-                  handleSaveBooking();
-                  setDrawerOpen(false);
-                }}
-                className="w-full border border-zinc-700 py-2.5 font-mono-tech text-[11px] uppercase text-zinc-300 hover:border-yellow-500"
+                onClick={() => requestProtectedAction({ type: 'book' })}
+                className="flex w-full items-center justify-center gap-2 bg-yellow-500 py-3.5 font-mono-tech text-xs font-bold uppercase tracking-wider text-zinc-950 hover:bg-yellow-400"
               >
-                Apenas registrar na agenda
+                {!session ? <Lock className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+                <span>
+                  {session ? 'Confirmar Agendamento no Sistema' : 'Entrar e Confirmar Horário'}
+                </span>
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* AUTH MODAL (Cliente / Admin) */}
       <DemoAuthModal
         open={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
+        onClose={() => {
+          setAuthModalOpen(false);
+          setPendingAction(null);
+        }}
         onLogin={handleLogin}
         businessName={client.nome}
         clientLabel="Cliente"

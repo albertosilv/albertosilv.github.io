@@ -5,12 +5,14 @@ import {
   CheckCircle2,
   Heart,
   LayoutDashboard,
+  Lock,
   LogIn,
   LogOut,
   MapPin,
   MessageCircle,
   PawPrint,
   Phone,
+  Plus,
   Scissors,
   ShieldCheck,
   Star,
@@ -72,10 +74,18 @@ const VACCINE_TIMELINE: Record<
 
 const TIME_SLOTS = ['08:30', '10:00', '11:30', '14:00', '15:30', '17:00'];
 
-type PetBookingStatus = 'pendente' | 'confirmado' | 'em_atendimento' | 'finalizado';
+type PetBookingStatus = 'pendente' | 'confirmado' | 'em_atendimento' | 'finalizado' | 'cancelado';
+
+interface RegisteredPet {
+  id: string;
+  name: string;
+  species: 'Cão' | 'Gato' | 'Exótico';
+  size: 'Pequeno' | 'Médio' | 'Grande';
+}
 
 interface PetBooking {
   id: string;
+  protocol: string;
   tutor: string;
   petName: string;
   species: string;
@@ -88,6 +98,7 @@ interface PetBooking {
 const SEED_PET_BOOKINGS: PetBooking[] = [
   {
     id: 'vet-1',
+    protocol: '#VET-3011',
     tutor: 'Lucas Andrade',
     petName: 'Thor',
     species: 'Cão',
@@ -98,6 +109,7 @@ const SEED_PET_BOOKINGS: PetBooking[] = [
   },
   {
     id: 'vet-2',
+    protocol: '#VET-3012',
     tutor: 'Fernanda Lima',
     petName: 'Luna',
     species: 'Gato',
@@ -108,6 +120,7 @@ const SEED_PET_BOOKINGS: PetBooking[] = [
   },
   {
     id: 'vet-3',
+    protocol: '#VET-3013',
     tutor: 'Roberto Silva',
     petName: 'Mel',
     species: 'Cão',
@@ -118,13 +131,14 @@ const SEED_PET_BOOKINGS: PetBooking[] = [
   },
 ];
 
-const VET_STORAGE_KEY = 'demo-vet-bookings-v1';
+const VET_STORAGE_KEY = 'demo-vet-bookings-v2';
 
 const PET_STATUS_STYLE: Record<PetBookingStatus, { label: string; cls: string }> = {
   pendente: { label: 'Pendente', cls: 'bg-amber-100 text-amber-800' },
   confirmado: { label: 'Confirmado', cls: 'bg-sky-100 text-sky-800' },
   em_atendimento: { label: 'Em atendimento', cls: 'bg-orange-100 text-orange-800' },
   finalizado: { label: 'Finalizado', cls: 'bg-emerald-100 text-emerald-800' },
+  cancelado: { label: 'Cancelado', cls: 'bg-rose-100 text-rose-800' },
 };
 
 export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
@@ -140,15 +154,22 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
   const [serviceId, setServiceId] = useState('consulta');
   const [species, setSpecies] = useState<'Cão' | 'Gato' | 'Exótico'>('Cão');
   const [petSize, setPetSize] = useState<'Pequeno' | 'Médio' | 'Grande'>('Médio');
-  const [petName, setPetName] = useState('');
-  const [tutorName, setTutorName] = useState('');
-  const [slot, setSlot] = useState('10:00');
+  const [petName, setPetName] = useState('Thor');
+  const [slot, setSlot] = useState('08:30');
   const [vaccineTab, setVaccineTab] = useState<'filhote' | 'adulto' | 'senior'>('filhote');
-  const [sentCard, setSentCard] = useState(false);
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [pendingBook, setPendingBook] = useState(false);
   const [session, setSession] = useState<DemoSession | null>(null);
   const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
+  const [toast, setToast] = useState<string | null>(null);
+
+  const [myPets, setMyPets] = useState<RegisteredPet[]>([
+    { id: 'pet-1', name: 'Thor', species: 'Cão', size: 'Médio' },
+    { id: 'pet-2', name: 'Mia', species: 'Gato', size: 'Pequeno' },
+  ]);
+  const [newPetName, setNewPetName] = useState('');
+  const [newPetSpecies, setNewPetSpecies] = useState<'Cão' | 'Gato' | 'Exótico'>('Cão');
 
   const [petBookings, setPetBookings] = useState<PetBooking[]>(() => {
     try {
@@ -171,29 +192,83 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
     }
   }, [petBookings]);
 
+  function showToast(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(null), 4000);
+  }
+
   const selectedServiceLabel =
     QUICK_TILES.find((t) => t.id === serviceId)?.label ?? 'Atendimento Veterinário';
 
-  const bookingMessage = `Olá, equipe da ${client.nome}! Preenchi a Carteirinha do Pet no site:\n\n• Tutor(a): ${tutorName || session?.name || 'Não informado'}\n• Pet: ${petName || 'Sem nome'} (${species} · Porte ${petSize})\n• Serviço: ${selectedServiceLabel}\n• Horário preferido: ${slot}\n\nPodemos confirmar o horário?`;
+  const busySlots = useMemo(() => {
+    const taken = new Set<string>();
+    for (const b of petBookings) {
+      if (b.status !== 'cancelado') taken.add(b.slot);
+    }
+    return taken;
+  }, [petBookings]);
 
   const emergencyUrl = buildWhatsAppUrl(
     client.telDigits,
     `EMERGÊNCIA VETERINÁRIA! Olá ${client.nome}, estou com um pet (${species}) precisando de atendimento urgente agora.`,
   );
 
-  function savePetBooking() {
+  function executePetBooking(userSession: DemoSession) {
+    if (busySlots.has(slot)) {
+      showToast('Este horário já está reservado. Escolha outro horário livre.');
+      return;
+    }
+    const protocol = `#VET-${Math.floor(3100 + Math.random() * 6800)}`;
     const entry: PetBooking = {
       id: `${Date.now()}`,
-      tutor: tutorName.trim() || 'Tutor Site',
-      petName: petName.trim() || 'Pet',
+      protocol,
+      tutor: userSession.role === 'client' ? 'Lucas Andrade' : userSession.name,
+      petName: petName.trim() || 'Thor',
       species,
       size: petSize,
       service: selectedServiceLabel,
       slot,
-      status: 'pendente',
+      status: 'confirmado',
     };
     setPetBookings((prev) => [entry, ...prev]);
-    setSentCard(true);
+    setActiveView('portal');
+    showToast(`Agendamento ${protocol} registrado no sistema para ${entry.petName} às ${slot}!`);
+  }
+
+  function handleBookClick() {
+    if (!session) {
+      setPendingBook(true);
+      setAuthModalOpen(true);
+      return;
+    }
+    executePetBooking(session);
+  }
+
+  function handleLogin(next: DemoSession) {
+    setSession(next);
+    if (pendingBook && next.role === 'client') {
+      setPendingBook(false);
+      executePetBooking(next);
+      return;
+    }
+    setPendingBook(false);
+    setActiveView('portal');
+  }
+
+  function handleAddPet(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newPetName.trim()) return;
+    const created: RegisteredPet = {
+      id: `pet-${Date.now()}`,
+      name: newPetName.trim(),
+      species: newPetSpecies,
+      size: 'Médio',
+    };
+    setMyPets((prev) => [...prev, created]);
+    setPetName(created.name);
+    setSpecies(created.species);
+    setNewPetName('');
+    showToast(`Pet "${created.name}" adicionado à sua conta!`);
   }
 
   function updatePetStatus(id: string, status: PetBookingStatus) {
@@ -202,7 +277,6 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
 
   function pickServiceAndJump(id: string) {
     setServiceId(id);
-    setSentCard(false);
     setActiveView('public');
     setTimeout(() => scrollToSection('carteirinha'), 50);
   }
@@ -227,7 +301,14 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
         onNavigate={onNavigate}
       />
 
-      {/* TWO-TIER WARM NEIGHBORHOOD HEADER */}
+      {toast && (
+        <div className="fixed top-20 right-4 z-[90] flex max-w-sm items-center gap-2.5 rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-xs font-bold text-emerald-800 shadow-2xl">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+          <span>{toast}</span>
+        </div>
+      )}
+
+      {/* TWO-TIER HEADER */}
       <div className="bg-orange-600 px-4 py-2 text-xs text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-medium">
@@ -241,7 +322,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
             className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-0.5 font-bold text-white transition hover:bg-white/30"
           >
             <AlertTriangle className="h-3.5 w-3.5" />
-            <span>Emergência Pet 24h</span>
+            <span>Emergência Pet 24h (sem login)</span>
           </a>
         </div>
       </div>
@@ -335,7 +416,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
         </div>
       </header>
 
-      {/* AUTHENTICATED PORTAL VIEW (VET ADMIN OR TUTOR) */}
+      {/* PORTAL VIEW */}
       {session && activeView === 'portal' ? (
         <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
           {session.role === 'admin' ? (
@@ -374,7 +455,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
 
               <div className="rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-orange-100">
                 <h2 className="text-sm font-extrabold text-stone-900">
-                  Carteirinhas Recebidas ({petBookings.length})
+                  Agendamentos Recebidos no Sistema ({petBookings.length})
                 </h2>
                 <div className="mt-4 divide-y divide-stone-100">
                   {petBookings.map((p) => (
@@ -384,6 +465,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                     >
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono-tech text-xs font-bold text-orange-700">{p.protocol}</span>
                           <span className="text-sm font-extrabold text-stone-900">
                             {p.petName} ({p.species} · {p.size})
                           </span>
@@ -431,7 +513,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                     ÁREA DO TUTOR · {session.email}
                   </span>
                   <h1 className="mt-2 text-2xl font-extrabold text-stone-900">
-                    Carteirinha Digital — Thor (Cão · Médio)
+                    Meus Pets &amp; Carteirinha Digital
                   </h1>
                 </div>
                 <button
@@ -441,6 +523,73 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                 >
                   + Novo Agendamento
                 </button>
+              </div>
+
+              {/* My Pets + Quick Add Pet */}
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-orange-100">
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-stone-500">
+                    Pets Cadastrados ({myPets.length})
+                  </div>
+                  <div className="mt-3 space-y-2">
+                    {myPets.map((pet) => (
+                      <div
+                        key={pet.id}
+                        className="flex items-center justify-between rounded-2xl bg-[#FFF9F2] px-4 py-2.5 text-xs"
+                      >
+                        <span className="font-extrabold text-stone-900">
+                          {pet.name} · {pet.species} ({pet.size})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPetName(pet.name);
+                            setSpecies(pet.species);
+                            setPetSize(pet.size);
+                            pickServiceAndJump('consulta');
+                          }}
+                          className="font-bold text-orange-600 hover:underline"
+                        >
+                          Agendar →
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <form
+                  onSubmit={handleAddPet}
+                  className="rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-orange-100"
+                >
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-stone-500">
+                    Cadastrar Novo Pet
+                  </div>
+                  <div className="mt-3 flex gap-2">
+                    <input
+                      type="text"
+                      value={newPetName}
+                      onChange={(e) => setNewPetName(e.target.value)}
+                      placeholder="Nome do pet..."
+                      className="flex-1 rounded-xl border border-stone-200 bg-[#FFF9F2] px-3 py-2 text-xs outline-none focus:border-orange-500"
+                    />
+                    <select
+                      value={newPetSpecies}
+                      onChange={(e) => setNewPetSpecies(e.target.value as 'Cão' | 'Gato' | 'Exótico')}
+                      className="rounded-xl border border-stone-200 bg-[#FFF9F2] px-2.5 py-2 text-xs"
+                    >
+                      <option value="Cão">Cão</option>
+                      <option value="Gato">Gato</option>
+                      <option value="Exótico">Exótico</option>
+                    </select>
+                  </div>
+                  <button
+                    type="submit"
+                    className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-700 py-2 text-xs font-bold text-white hover:bg-emerald-800"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Adicionar Pet</span>
+                  </button>
+                </form>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-3">
@@ -466,6 +615,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                     <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5 text-xs">
                       <div>
                         <div className="flex items-center gap-2">
+                          <span className="font-mono-tech font-bold text-orange-700">{p.protocol}</span>
                           <span className="font-extrabold text-stone-900">
                             {p.petName} — {p.service}
                           </span>
@@ -475,6 +625,15 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                         </div>
                         <div className="mt-0.5 text-stone-500">Horário: {p.slot}</div>
                       </div>
+                      {p.status !== 'cancelado' && p.status !== 'finalizado' && (
+                        <button
+                          type="button"
+                          onClick={() => updatePetStatus(p.id, 'cancelado')}
+                          className="rounded-full border border-stone-200 px-3 py-1 text-[11px] font-bold text-stone-600 hover:border-rose-400 hover:text-rose-600"
+                        >
+                          Cancelar
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -484,7 +643,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
         </main>
       ) : (
         <>
-          {/* WARM BENTO-STYLE HERO */}
+          {/* BENTO HERO */}
           <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
             <div className="grid gap-5 lg:grid-cols-12">
               <div className="flex flex-col justify-between rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-orange-100 sm:p-9 lg:col-span-7">
@@ -497,12 +656,11 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                   </div>
 
                   <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-stone-900 sm:text-5xl sm:leading-[1.08]">
-                    Carinho de família com estrutura de hospital veterinário.
+                    Carinho de família com agendamento online e carteirinha digital.
                   </h1>
                   <p className="mt-4 text-sm leading-relaxed text-stone-600 sm:text-base">
-                    Escolha o que seu pet precisa abaixo ou clique em <strong>Entrar</strong> para
-                    ver a <strong>Carteirinha Digital do Tutor</strong> e o{' '}
-                    <strong>Painel Admin da Clínica</strong>.
+                    Agende consulta, vacina ou banho &amp; tosa direto no sistema da{' '}
+                    <strong>{client.nome}</strong> e acompanhe todo o histórico do seu pet.
                   </p>
                 </div>
 
@@ -546,7 +704,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                 >
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-orange-100">
-                      Urgência Veterinária
+                      Urgência Veterinária (Acesso Direto)
                     </div>
                     <div className="mt-0.5 text-base font-extrabold">
                       Seu pet não está bem agora?
@@ -560,7 +718,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
             </div>
           </section>
 
-          {/* CENTERED "CARTEIRINHA DO PET" BOOKING BOOKLET */}
+          {/* IN-SYSTEM BOOKING BOOKLET (REQUIRES LOGIN) */}
           <section id="carteirinha" className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
             <div className="overflow-hidden rounded-[2rem] border-2 border-emerald-700/20 bg-white shadow-xl shadow-orange-950/5">
               <div className="flex flex-wrap items-center justify-between gap-3 bg-emerald-800 px-6 py-5 text-white">
@@ -570,7 +728,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                   </div>
                   <div>
                     <div className="text-[11px] font-bold uppercase tracking-widest text-emerald-200">
-                      Pré-Agendamento Rápido
+                      Agendamento Integrado no Sistema
                     </div>
                     <h2 className="text-lg font-extrabold">Carteirinha do Pet</h2>
                   </div>
@@ -583,7 +741,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
               <div className="space-y-6 p-6 sm:p-8">
                 <div>
                   <label className="text-xs font-extrabold uppercase tracking-wider text-stone-500">
-                    O que vamos agendar?
+                    Serviço
                   </label>
                   <div className="mt-2.5 flex flex-wrap gap-2">
                     {QUICK_TILES.map((t) => (
@@ -602,6 +760,34 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                     ))}
                   </div>
                 </div>
+
+                {session && session.role === 'client' && myPets.length > 0 && (
+                  <div>
+                    <label className="text-xs font-extrabold uppercase tracking-wider text-stone-500">
+                      Selecionar Pet da sua Conta
+                    </label>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {myPets.map((pet) => (
+                        <button
+                          key={pet.id}
+                          type="button"
+                          onClick={() => {
+                            setPetName(pet.name);
+                            setSpecies(pet.species);
+                            setPetSize(pet.size);
+                          }}
+                          className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
+                            petName === pet.name
+                              ? 'bg-emerald-700 text-white'
+                              : 'border border-stone-200 text-stone-700'
+                          }`}
+                        >
+                          {pet.name} ({pet.species})
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
@@ -648,62 +834,67 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                   </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="text-xs font-extrabold uppercase tracking-wider text-stone-500">
+                    Nome do Pet
+                  </label>
                   <input
                     type="text"
                     value={petName}
                     onChange={(e) => setPetName(e.target.value)}
-                    placeholder="Nome do Pet (ex: Thor, Mel...)"
-                    className="w-full rounded-2xl border border-stone-200 bg-[#FFF9F2] px-4 py-3 text-sm outline-none focus:border-orange-500"
-                  />
-                  <input
-                    type="text"
-                    value={tutorName}
-                    onChange={(e) => setTutorName(e.target.value)}
-                    placeholder="Nome do Tutor"
-                    className="w-full rounded-2xl border border-stone-200 bg-[#FFF9F2] px-4 py-3 text-sm outline-none focus:border-orange-500"
+                    placeholder="Ex: Thor, Mel, Luna..."
+                    className="mt-2 w-full rounded-2xl border border-stone-200 bg-[#FFF9F2] px-4 py-3 text-sm outline-none focus:border-orange-500"
                   />
                 </div>
 
                 <div>
                   <label className="text-xs font-extrabold uppercase tracking-wider text-stone-500">
-                    Melhor Horário
+                    Horários Disponíveis (bloqueio automático)
                   </label>
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {TIME_SLOTS.map((t) => (
-                      <button
-                        key={t}
-                        type="button"
-                        onClick={() => setSlot(t)}
-                        className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
-                          slot === t
-                            ? 'bg-stone-900 text-white'
-                            : 'border border-stone-200 bg-white text-stone-700 hover:border-orange-400'
-                        }`}
-                      >
-                        {t}
-                      </button>
-                    ))}
+                    {TIME_SLOTS.map((t) => {
+                      const isBusy = busySlots.has(t);
+                      return (
+                        <button
+                          key={t}
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => setSlot(t)}
+                          className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+                            isBusy
+                              ? 'cursor-not-allowed border border-stone-200 bg-stone-100 text-stone-400 line-through'
+                              : slot === t
+                                ? 'bg-stone-900 text-white'
+                                : 'border border-stone-200 bg-white text-stone-700 hover:border-orange-400'
+                          }`}
+                        >
+                          {t}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                {sentCard && (
-                  <div className="flex items-center gap-2 rounded-2xl bg-emerald-50 p-3.5 text-xs font-semibold text-emerald-800">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                    <span>Carteirinha registrada na fila da clínica! Confira no Painel Admin ou no WhatsApp.</span>
+                {!session && (
+                  <div className="flex items-start gap-2 rounded-2xl bg-orange-50 p-3.5 text-xs text-orange-900">
+                    <Lock className="mt-0.5 h-4 w-4 shrink-0 text-orange-600" />
+                    <span>
+                      O agendamento é vinculado à sua conta de Tutor para atualizar automaticamente
+                      a Carteirinha Digital de Vacinas (entre em 1 clique no modo demo).
+                    </span>
                   </div>
                 )}
 
-                <a
-                  href={buildWhatsAppUrl(client.telDigits, bookingMessage)}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={savePetBooking}
+                <button
+                  type="button"
+                  onClick={handleBookClick}
                   className="flex w-full items-center justify-center gap-2 rounded-2xl bg-orange-600 px-6 py-4 text-sm font-extrabold text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-700"
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>Enviar Carteirinha no WhatsApp</span>
-                </a>
+                  {!session ? <Lock className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+                  <span>
+                    {session ? 'Confirmar Agendamento no Sistema' : 'Entrar e Agendar no Sistema'}
+                  </span>
+                </button>
               </div>
             </div>
           </section>
@@ -781,7 +972,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
             <div className="grid gap-4 sm:grid-cols-3">
               {[
                 { title: 'Laboratório & Exames', desc: 'Resultados rápidos para iniciar o tratamento sem perder tempo.' },
-                { title: 'Internação Monitorada', desc: 'Boletins frequentes no WhatsApp para tranquilidade da família.' },
+                { title: 'Internação Monitorada', desc: 'Acompanhamento constante para tranquilidade da família.' },
                 { title: 'Banho & Tosa com Carinho', desc: 'Ambiente tranquilo, água morna e supervisão veterinária.' },
               ].map((c) => (
                 <div key={c.title} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-orange-100">
@@ -812,14 +1003,14 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
               <a
                 href={buildWhatsAppUrl(
                   client.telDigits,
-                  `Olá, equipe da ${client.nome}! Gostaria de agendar atendimento para meu pet.`,
+                  `Olá, equipe da ${client.nome}! Tenho uma dúvida sobre atendimento veterinário.`,
                 )}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-orange-600 px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-orange-500"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-700 px-5 py-2.5 text-xs font-bold text-emerald-100 transition hover:border-orange-400 hover:text-white"
               >
-                <MessageCircle className="h-4 w-4" />
-                <span>Falar no WhatsApp</span>
+                <MessageCircle className="h-4 w-4 text-orange-400" />
+                <span>Dúvidas? Falar no WhatsApp</span>
               </a>
             </div>
           </footer>
@@ -828,11 +1019,11 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
 
       <DemoAuthModal
         open={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-        onLogin={(s) => {
-          setSession(s);
-          setActiveView('portal');
+        onClose={() => {
+          setAuthModalOpen(false);
+          setPendingBook(false);
         }}
+        onLogin={handleLogin}
         businessName={client.nome}
         clientLabel="Tutor"
         adminLabel="Admin Vet"
