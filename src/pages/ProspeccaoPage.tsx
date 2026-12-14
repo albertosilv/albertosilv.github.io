@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
+  CheckCircle2,
   Copy,
   ExternalLink,
   MessageCircle,
@@ -17,15 +18,19 @@ interface ProspeccaoPageProps {
 }
 
 type NicheKey = 'buffet' | 'odonto' | 'vet' | 'barbearia';
+type ContactStatus = 'novo' | 'contatado' | 'respondeu' | 'fechado';
 
 interface LeadPreset {
+  id: string;
   niche: NicheKey;
   nome: string;
   bairro: string;
+  cidade: string;
   nota: string;
   aval: string;
   tel: string;
   situacao: string;
+  defaultStatus: ContactStatus;
 }
 
 const NICHE_META: Record<
@@ -35,53 +40,121 @@ const NICHE_META: Record<
   buffet: {
     label: 'Buffet & Eventos',
     route: '/demo/buffet',
-    hook: 'com galeria dos espaços e simulador automático de orçamento que já chega estruturado no WhatsApp',
+    hook: 'com galeria dos espaços, pacotes e simulador automático de orçamento que já chega estruturado no WhatsApp',
   },
   odonto: {
     label: 'Clínica Odontológica',
     route: '/demo/odonto',
-    hook: 'com agendamento online por tratamento, destaque para urgência e envio direto pro WhatsApp da recepção',
+    hook: 'com agendamento online integrado, Portal do Paciente, Chat Interno e Painel Admin com Odontograma Digital (basta clicar em Entrar no topo para testar)',
   },
   vet: {
     label: 'Clínica Veterinária',
     route: '/demo/vet',
-    hook: 'com pré-agendamento por ficha rápida do pet, botão de urgência e guia interativo de vacinas',
+    hook: 'com Portal do Tutor, Carteirinha Digital de Vacinas, Rastreador ao Vivo do Banho & Tosa, Chat Interno e Painel Hospitalar (basta clicar em Entrar no topo para testar)',
   },
   barbearia: {
     label: 'Barbearia Premium',
     route: '/demo/barbearia',
-    hook: 'com agendamento rápido de serviços/barbeiro, clube de assinatura mensal e confirmação no WhatsApp',
+    hook: 'com agendamento online sem fila, Clube de Assinatura mensal, Área do Cliente e Painel Admin com controle de horários e preços (basta clicar em Entrar no topo para testar)',
   },
 };
 
-const HOT_LEADS_CG: LeadPreset[] = [
-  { niche: 'buffet', nome: 'Encanto Verde Buffet e Recepções', bairro: 'Alto Branco', nota: '4.5', aval: '691', tel: '83987108207', situacao: 'Sem site' },
-  { niche: 'buffet', nome: 'Regallier Buffet', bairro: 'Universitário', nota: '4.8', aval: '407', tel: '83991458987', situacao: 'Só link WhatsApp' },
-  { niche: 'buffet', nome: 'JS Recepções Buffet e Eventos', bairro: 'Cinza', nota: '4.6', aval: '184', tel: '83986612686', situacao: 'Sem site' },
-  { niche: 'buffet', nome: 'DJu Festas & Eventos', bairro: 'Três Irmãs', nota: '4.8', aval: '91', tel: '83988896810', situacao: 'Sem site' },
-  { niche: 'odonto', nome: 'OdontoDuarte', bairro: 'Estação Velha', nota: '4.9', aval: '1.459', tel: '83987572028', situacao: 'Sem site próprio' },
-  { niche: 'odonto', nome: 'Clínica Dr. Angelim Dentista 24h', bairro: 'Centro', nota: '4.8', aval: '128', tel: '8333416266', situacao: 'Sem site' },
-  { niche: 'odonto', nome: 'Odontoclínica Centro Odontológico', bairro: 'Centro', nota: '5.0', aval: '114', tel: '83991980988', situacao: 'Só Instagram' },
-  { niche: 'odonto', nome: 'Dr. Pedro Freitas Dentista 24h', bairro: 'Prata', nota: '4.9', aval: '30', tel: '83988069696', situacao: 'Sem site' },
-  { niche: 'vet', nome: 'Climev Veterinários', bairro: 'São José', nota: '4.4', aval: '918', tel: '8333223556', situacao: 'Sem site' },
-  { niche: 'vet', nome: 'CIVET Centro Integrado Veterinário', bairro: 'Prata', nota: '4.5', aval: '844', tel: '8333222607', situacao: 'Sem site' },
-  { niche: 'vet', nome: 'Cuidar Clínica Veterinária', bairro: 'Liberdade', nota: '4.4', aval: '798', tel: '8333369925', situacao: 'Sem site' },
-  { niche: 'vet', nome: 'Prontocão Consultório Veterinário', bairro: 'Centro', nota: '4.6', aval: '392', tel: '8333420971', situacao: 'Sem site' },
-  { niche: 'barbearia', nome: 'Honorato Barber Club Partage', bairro: 'Catolé', nota: '4.7', aval: '1.187', tel: '83991399084', situacao: 'Só Instagram' },
-  { niche: 'barbearia', nome: 'Barbeiro das Estrelas', bairro: 'Catolé', nota: '5.0', aval: '618', tel: '83991252517', situacao: 'Só Instagram/AppBarber' },
-  { niche: 'barbearia', nome: "Caio's Barbearia Catolé", bairro: 'Catolé', nota: '4.9', aval: '186', tel: '83998074276', situacao: 'Só Instagram' },
+const ALL_LEADS: LeadPreset[] = [
+  // ================= JOÃO PESSOA (20 NOVOS — 100% CELULAR WHATSAPP) =================
+  { id: 'jp-b1', niche: 'buffet', nome: 'O Porto | Casa de eventos', bairro: 'Jardim Oceania', cidade: 'João Pessoa - PB', nota: '4.6', aval: '577', tel: '83996700051', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'jp-b2', niche: 'buffet', nome: 'Buffet Doce Mel', bairro: 'Bancários', cidade: 'João Pessoa - PB', nota: '4.5', aval: '678', tel: '83988695122', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'jp-b3', niche: 'buffet', nome: 'Vinttage Casa de Eventos', bairro: 'Cristo Redentor', cidade: 'João Pessoa - PB', nota: '4.6', aval: '74', tel: '83988339469', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'jp-b4', niche: 'buffet', nome: 'Villa Vanna', bairro: 'Portal do Sol', cidade: 'João Pessoa - PB', nota: '4.7', aval: '127', tel: '83981806000', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'jp-b5', niche: 'buffet', nome: 'Terraço Bougainville', bairro: 'Ernesto Geisel', cidade: 'João Pessoa - PB', nota: '4.9', aval: '78', tel: '83999874345', situacao: 'Sem site', defaultStatus: 'novo' },
+
+  { id: 'jp-o1', niche: 'odonto', nome: 'Sorria João Pessoa', bairro: 'Centro', cidade: 'João Pessoa - PB', nota: '4.7', aval: '446', tel: '83996258919', situacao: 'Só WhatsApp', defaultStatus: 'novo' },
+  { id: 'jp-o2', niche: 'odonto', nome: 'Marinho Odontologia', bairro: 'Ernesto Geisel', cidade: 'João Pessoa - PB', nota: '4.9', aval: '223', tel: '83998270110', situacao: 'Só WhatsApp', defaultStatus: 'novo' },
+  { id: 'jp-o3', niche: 'odonto', nome: 'Dental Friend', bairro: 'Estados', cidade: 'João Pessoa - PB', nota: '4.5', aval: '176', tel: '83981883045', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'jp-o4', niche: 'odonto', nome: 'Alliance Clínica Odontológica', bairro: 'Jardim Cidade Universitária', cidade: 'João Pessoa - PB', nota: '5.0', aval: '49', tel: '83999676848', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'jp-o5', niche: 'odonto', nome: 'OdontoCompany Geisel', bairro: 'Ernesto Geisel', cidade: 'João Pessoa - PB', nota: '4.7', aval: '322', tel: '83981774328', situacao: 'Só Instagram', defaultStatus: 'novo' },
+
+  { id: 'jp-v1', niche: 'vet', nome: 'Hospital Vida', bairro: 'Jardim Oceania', cidade: 'João Pessoa - PB', nota: '4.4', aval: '206', tel: '83998523493', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'jp-v2', niche: 'vet', nome: 'PET HOME Clínica Veterinária 24 horas', bairro: 'Manaíra', cidade: 'João Pessoa - PB', nota: '4.5', aval: '193', tel: '83981167558', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'jp-v3', niche: 'vet', nome: 'Pets Clínica Veterinária e Pet Shop', bairro: 'Ernesto Geisel', cidade: 'João Pessoa - PB', nota: '4.9', aval: '539', tel: '83986828382', situacao: 'Linktree', defaultStatus: 'novo' },
+  { id: 'jp-v4', niche: 'vet', nome: 'Clínica Veterinária São Francisco', bairro: 'Mangabeira', cidade: 'João Pessoa - PB', nota: '4.6', aval: '130', tel: '83996166322', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'jp-v5', niche: 'vet', nome: 'Doc Vet', bairro: 'Torre', cidade: 'João Pessoa - PB', nota: '4.7', aval: '190', tel: '83998371555', situacao: 'Só Instagram', defaultStatus: 'novo' },
+
+  { id: 'jp-bb1', niche: 'barbearia', nome: 'Alpha Barber Shop', bairro: 'Cabo Branco', cidade: 'João Pessoa - PB', nota: '5.0', aval: '1.707', tel: '83996533486', situacao: 'Só AppBarber', defaultStatus: 'novo' },
+  { id: 'jp-bb2', niche: 'barbearia', nome: 'Barbearia Mr. Jésus', bairro: 'Cabo Branco', cidade: 'João Pessoa - PB', nota: '4.9', aval: '415', tel: '83988042996', situacao: 'Só WhatsApp', defaultStatus: 'novo' },
+  { id: 'jp-bb3', niche: 'barbearia', nome: 'Concept Barbearia', bairro: 'Jardim Oceania', cidade: 'João Pessoa - PB', nota: '4.9', aval: '154', tel: '83998671687', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'jp-bb4', niche: 'barbearia', nome: "Charle's Barbearia", bairro: 'Mangabeira', cidade: 'João Pessoa - PB', nota: '5.0', aval: '672', tel: '83981699388', situacao: 'Só WhatsApp', defaultStatus: 'novo' },
+  { id: 'jp-bb5', niche: 'barbearia', nome: 'Barba Arretada', bairro: 'Miramar', cidade: 'João Pessoa - PB', nota: '4.9', aval: '666', tel: '83991381251', situacao: 'Só AppBarber', defaultStatus: 'novo' },
+
+  // ================= CAMPINA GRANDE (15 — PRÉ-MARCADOS COMO JÁ CONTATADOS) =================
+  { id: 'cg-b1', niche: 'buffet', nome: 'Encanto Verde Buffet e Recepções', bairro: 'Alto Branco', cidade: 'Campina Grande - PB', nota: '4.5', aval: '691', tel: '83987108207', situacao: 'Sem site', defaultStatus: 'contatado' },
+  { id: 'cg-b2', niche: 'buffet', nome: 'Regallier Buffet', bairro: 'Universitário', cidade: 'Campina Grande - PB', nota: '4.8', aval: '407', tel: '83991458987', situacao: 'Só link WhatsApp', defaultStatus: 'contatado' },
+  { id: 'cg-b3', niche: 'buffet', nome: 'JS Recepções Buffet e Eventos', bairro: 'Cinza', cidade: 'Campina Grande - PB', nota: '4.6', aval: '184', tel: '83986612686', situacao: 'Sem site', defaultStatus: 'contatado' },
+  { id: 'cg-b4', niche: 'buffet', nome: 'DJu Festas & Eventos', bairro: 'Três Irmãs', cidade: 'Campina Grande - PB', nota: '4.8', aval: '91', tel: '83988896810', situacao: 'Sem site', defaultStatus: 'contatado' },
+  { id: 'cg-o1', niche: 'odonto', nome: 'OdontoDuarte', bairro: 'Estação Velha', cidade: 'Campina Grande - PB', nota: '4.9', aval: '1.459', tel: '83987572028', situacao: 'Sem site próprio', defaultStatus: 'contatado' },
+  { id: 'cg-o2', niche: 'odonto', nome: 'Clínica Dr. Angelim Dentista 24h', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '4.8', aval: '128', tel: '8333416266', situacao: 'Sem site (fixo)', defaultStatus: 'contatado' },
+  { id: 'cg-o3', niche: 'odonto', nome: 'Odontoclínica Centro Odontológico', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '5.0', aval: '114', tel: '83991980988', situacao: 'Só Instagram', defaultStatus: 'contatado' },
+  { id: 'cg-o4', niche: 'odonto', nome: 'Dr. Pedro Freitas Dentista 24h', bairro: 'Prata', cidade: 'Campina Grande - PB', nota: '4.9', aval: '30', tel: '83988069696', situacao: 'Sem site', defaultStatus: 'contatado' },
+  { id: 'cg-v1', niche: 'vet', nome: 'Climev Veterinários', bairro: 'São José', cidade: 'Campina Grande - PB', nota: '4.4', aval: '918', tel: '8333223556', situacao: 'Sem site (e-mail enviado)', defaultStatus: 'contatado' },
+  { id: 'cg-v2', niche: 'vet', nome: 'CIVET Centro Integrado Veterinário', bairro: 'Prata', cidade: 'Campina Grande - PB', nota: '4.5', aval: '844', tel: '8333222607', situacao: 'Sem site (fixo)', defaultStatus: 'contatado' },
+  { id: 'cg-v3', niche: 'vet', nome: 'Cuidar Clínica Veterinária', bairro: 'Liberdade', cidade: 'Campina Grande - PB', nota: '4.4', aval: '798', tel: '8333369925', situacao: 'Sem site (fixo)', defaultStatus: 'contatado' },
+  { id: 'cg-v4', niche: 'vet', nome: 'Prontocão Consultório Veterinário', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '4.6', aval: '392', tel: '8333420971', situacao: 'Sem site (fixo)', defaultStatus: 'contatado' },
+  { id: 'cg-bb1', niche: 'barbearia', nome: 'Honorato Barber Club Partage', bairro: 'Catolé', cidade: 'Campina Grande - PB', nota: '4.7', aval: '1.187', tel: '83991399084', situacao: 'Só Instagram', defaultStatus: 'contatado' },
+  { id: 'cg-bb2', niche: 'barbearia', nome: 'Barbeiro das Estrelas', bairro: 'Catolé', cidade: 'Campina Grande - PB', nota: '5.0', aval: '618', tel: '83991252517', situacao: 'Só Instagram/AppBarber', defaultStatus: 'contatado' },
+  { id: 'cg-bb3', niche: 'barbearia', nome: "Caio's Barbearia Catolé", bairro: 'Catolé', cidade: 'Campina Grande - PB', nota: '4.9', aval: '186', tel: '83998074276', situacao: 'Só Instagram', defaultStatus: 'contatado' },
 ];
 
+const STATUS_STORAGE_KEY = 'prospeccao-lead-status-v1';
+
+const STATUS_META: Record<ContactStatus, { label: string; cls: string }> = {
+  novo: { label: 'Novo', cls: 'border-sky-500/40 bg-sky-500/15 text-sky-300' },
+  contatado: { label: '✓ Já contatado', cls: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' },
+  respondeu: { label: 'Respondeu', cls: 'border-amber-500/40 bg-amber-500/15 text-amber-300' },
+  fechado: { label: 'Fechado', cls: 'border-violet-500/40 bg-violet-500/15 text-violet-300' },
+};
+
+const NEXT_STATUS: Record<ContactStatus, ContactStatus> = {
+  novo: 'contatado',
+  contatado: 'respondeu',
+  respondeu: 'fechado',
+  fechado: 'novo',
+};
+
 export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
+  const [selectedLeadId, setSelectedLeadId] = useState<string>('jp-b1');
   const [niche, setNiche] = useState<NicheKey>('buffet');
-  const [nome, setNome] = useState('Encanto Verde Buffet e Recepções');
-  const [bairro, setBairro] = useState('Alto Branco');
-  const [cidade, setCidade] = useState('Campina Grande - PB');
-  const [nota, setNota] = useState('4.5');
-  const [aval, setAval] = useState('691');
-  const [tel, setTel] = useState('83987108207');
+  const [nome, setNome] = useState('O Porto | Casa de eventos');
+  const [bairro, setBairro] = useState('Jardim Oceania');
+  const [cidade, setCidade] = useState('João Pessoa - PB');
+  const [nota, setNota] = useState('4.6');
+  const [aval, setAval] = useState('577');
+  const [tel, setTel] = useState('83996700051');
+
   const [filterNiche, setFilterNiche] = useState<NicheKey | 'all'>('all');
+  const [filterCity, setFilterCity] = useState<'all' | 'João Pessoa - PB' | 'Campina Grande - PB'>('all');
+  const [filterStatus, setFilterStatus] = useState<'all' | 'novo' | 'contatado'>('all');
   const [copiedField, setCopiedField] = useState<'link' | 'msg' | null>(null);
+
+  const [statusMap, setStatusMap] = useState<Record<string, ContactStatus>>(() => {
+    const initial: Record<string, ContactStatus> = {};
+    for (const l of ALL_LEADS) initial[l.id] = l.defaultStatus;
+    try {
+      const raw = window.localStorage.getItem(STATUS_STORAGE_KEY);
+      if (raw) {
+        return { ...initial, ...(JSON.parse(raw) as Record<string, ContactStatus>) };
+      }
+    } catch {
+      // ignore
+    }
+    return initial;
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STATUS_STORAGE_KEY, JSON.stringify(statusMap));
+    } catch {
+      // ignore
+    }
+  }, [statusMap]);
 
   const meta = NICHE_META[niche];
 
@@ -109,8 +182,9 @@ export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
   }, [meta.route, queryObj]);
 
   const approachMessage = useMemo(() => {
-    return `Olá, pessoal da ${nome || '[Empresa]'}, tudo bem? Sou José Alberto, desenvolvedor aqui de Campina Grande.\n\nVi o perfil de vocês no Google Maps (${nota} estrelas com ${aval} avaliações — parabéns pelo trabalho!) e notei que vocês ainda não têm um site próprio.\n\nMontei uma prévia rápida de como ficaria um site profissional para a ${nome || '[Empresa]'}, ${meta.hook}:\n${generatedUrl}\n\nSe curtirem a ideia, posso adaptar com as fotos reais de vocês e colocar no ar em poucos dias. Posso te explicar como funciona?`;
-  }, [nome, nota, aval, meta.hook, generatedUrl]);
+    const origem = cidade.includes('Campina') ? 'aqui de Campina Grande' : 'aqui da Paraíba';
+    return `Olá, pessoal da ${nome || '[Empresa]'}, tudo bem? Sou José Alberto, desenvolvedor ${origem}.\n\nVi o perfil de vocês no Google Maps (${nota} estrelas com ${aval} avaliações — parabéns pelo trabalho!) e notei que vocês ainda não têm um site próprio.\n\nMontei uma prévia rápida de como ficaria um site profissional para a ${nome || '[Empresa]'}, ${meta.hook}:\n${generatedUrl}\n\nSe curtirem a ideia, posso adaptar com as fotos reais de vocês e colocar no ar em poucos dias. Posso te explicar como funciona?`;
+  }, [nome, cidade, nota, aval, meta.hook, generatedUrl]);
 
   function copyText(text: string, type: 'link' | 'msg') {
     navigator.clipboard?.writeText(text);
@@ -119,20 +193,54 @@ export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
   }
 
   function loadLead(lead: LeadPreset) {
+    setSelectedLeadId(lead.id);
     setNiche(lead.niche);
     setNome(lead.nome);
     setBairro(lead.bairro);
-    setCidade('Campina Grande - PB');
+    setCidade(lead.cidade);
     setNota(lead.nota);
     setAval(lead.aval);
     setTel(lead.tel);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  const visibleLeads =
-    filterNiche === 'all'
-      ? HOT_LEADS_CG
-      : HOT_LEADS_CG.filter((l) => l.niche === filterNiche);
+  function markContacted(id: string) {
+    setStatusMap((prev) => ({
+      ...prev,
+      [id]: prev[id] === 'novo' ? 'contatado' : prev[id],
+    }));
+  }
+
+  function cycleStatus(id: string) {
+    setStatusMap((prev) => ({
+      ...prev,
+      [id]: NEXT_STATUS[prev[id] ?? 'novo'],
+    }));
+  }
+
+  const counters = useMemo(() => {
+    let novos = 0;
+    let contatados = 0;
+    for (const l of ALL_LEADS) {
+      const st = statusMap[l.id] ?? l.defaultStatus;
+      if (st === 'novo') novos++;
+      else contatados++;
+    }
+    return { novos, contatados };
+  }, [statusMap]);
+
+  const visibleLeads = useMemo(() => {
+    return ALL_LEADS.filter((l) => {
+      if (filterNiche !== 'all' && l.niche !== filterNiche) return false;
+      if (filterCity !== 'all' && l.cidade !== filterCity) return false;
+      const st = statusMap[l.id] ?? l.defaultStatus;
+      if (filterStatus === 'novo' && st !== 'novo') return false;
+      if (filterStatus === 'contatado' && st === 'novo') return false;
+      return true;
+    });
+  }, [filterNiche, filterCity, filterStatus, statusMap]);
+
+  const currentStatus = statusMap[selectedLeadId] ?? 'novo';
 
   return (
     <div className="animate-page-enter py-12 sm:py-16">
@@ -140,32 +248,36 @@ export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
         <SectionHeading
           index="LAB"
           title="Gerador de Prévias & Prospecção"
-          subtitle="Ferramenta interna para personalizar as demos por empresa e gerar mensagem pronta de abordagem no WhatsApp."
+          subtitle="Ferramenta interna com controle automático de quem já foi contatado (salvo no navegador)."
         />
 
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Form */}
           <SpotlightCard className="space-y-4 p-5 sm:p-6 lg:col-span-6">
-            <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
                 Template / Nicho
-              </label>
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {(Object.keys(NICHE_META) as NicheKey[]).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setNiche(key)}
-                    className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${
-                      niche === key
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]'
-                        : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)] hover:border-[var(--border-strong)]'
-                    }`}
-                  >
-                    {NICHE_META[key].label}
-                  </button>
-                ))}
-              </div>
+              </span>
+              <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${STATUS_META[currentStatus].cls}`}>
+                {STATUS_META[currentStatus].label}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              {(Object.keys(NICHE_META) as NicheKey[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setNiche(key)}
+                  className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+                    niche === key
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]'
+                      : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  {NICHE_META[key].label}
+                </button>
+              ))}
             </div>
 
             <div>
@@ -318,6 +430,7 @@ export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
                 href={buildWhatsAppUrl(tel, approachMessage)}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => markContacted(selectedLeadId)}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-500"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
@@ -328,66 +441,143 @@ export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
           </SpotlightCard>
         </div>
 
-        {/* Pre-loaded Campina Grande Leads */}
+        {/* Leads List with Contact Tracking */}
         <div className="mt-12 border-t border-[var(--border)] pt-10">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h2 className="text-lg font-semibold text-[var(--text)]">
-                Leads Mapeados em Campina Grande ({HOT_LEADS_CG.length})
+                Leads Paraíba ({ALL_LEADS.length}) ·{' '}
+                <span className="text-sky-400">{counters.novos} novos</span> ·{' '}
+                <span className="text-emerald-400">{counters.contatados} já contatados</span>
               </h2>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
-                Clique em qualquer empresa para carregar os dados no gerador acima em 1 clique.
+                Ao enviar no WhatsApp o lead é marcado automaticamente como <strong>✓ Já contatado</strong>. Clique na tag de status para alternar manualmente.
               </p>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  ['all', 'Todos'],
-                  ['buffet', 'Buffets'],
-                  ['odonto', 'Odonto'],
-                  ['vet', 'Veterinária'],
-                  ['barbearia', 'Barbearias'],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setFilterNiche(id)}
-                  className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                    filterNiche === id
-                      ? 'bg-[var(--accent)] text-white'
-                      : 'border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
             </div>
           </div>
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleLeads.map((lead) => (
+          {/* Filters */}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {(
+              [
+                ['all', 'Todas Cidades'],
+                ['João Pessoa - PB', 'João Pessoa (20)'],
+                ['Campina Grande - PB', 'Campina Grande (15)'],
+              ] as const
+            ).map(([val, label]) => (
               <button
-                key={lead.nome}
+                key={val}
                 type="button"
-                onClick={() => loadLead(lead)}
-                className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left transition hover:border-[var(--accent)]"
+                onClick={() => setFilterCity(val)}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  filterCity === val
+                    ? 'bg-[var(--text)] text-[var(--bg)]'
+                    : 'border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-[var(--accent)]">
-                    {NICHE_META[lead.niche].label}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400">
-                    <Star className="h-3 w-3 fill-amber-400" />
-                    {lead.nota} ({lead.aval})
-                  </span>
-                </div>
-                <div className="mt-2 text-sm font-semibold text-[var(--text)]">{lead.nome}</div>
-                <div className="mt-1 text-xs text-[var(--text-muted)]">
-                  {lead.bairro} · {lead.situacao}
-                </div>
+                {label}
               </button>
             ))}
+
+            <span className="mx-1 text-[var(--border-strong)]">|</span>
+
+            {(
+              [
+                ['all', 'Todos Status'],
+                ['novo', 'Só Não Contatados'],
+                ['contatado', 'Já Contatados'],
+              ] as const
+            ).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setFilterStatus(val)}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  filterStatus === val
+                    ? 'bg-emerald-600 text-white'
+                    : 'border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+
+            <span className="mx-1 text-[var(--border-strong)]">|</span>
+
+            {(
+              [
+                ['all', 'Todos Nichos'],
+                ['buffet', 'Buffets'],
+                ['odonto', 'Odonto'],
+                ['vet', 'Vet'],
+                ['barbearia', 'Barbearias'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setFilterNiche(id)}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                  filterNiche === id
+                    ? 'bg-[var(--accent)] text-white'
+                    : 'border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleLeads.map((lead) => {
+              const st = statusMap[lead.id] ?? lead.defaultStatus;
+              const isSelected = selectedLeadId === lead.id;
+              return (
+                <div
+                  key={lead.id}
+                  onClick={() => loadLead(lead)}
+                  className={`cursor-pointer rounded-xl border p-4 text-left transition ${
+                    isSelected
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                      : st !== 'novo'
+                        ? 'border-emerald-500/25 bg-[var(--surface)] opacity-85 hover:opacity-100'
+                        : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-[var(--accent)]">
+                      {NICHE_META[lead.niche].label}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        cycleStatus(lead.id);
+                      }}
+                      title="Clique para alterar status"
+                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold transition hover:brightness-110 ${STATUS_META[st].cls}`}
+                    >
+                      {st !== 'novo' && <CheckCircle2 className="h-3 w-3" />}
+                      <span>{STATUS_META[st].label}</span>
+                    </button>
+                  </div>
+
+                  <div className="mt-2.5 text-sm font-semibold text-[var(--text)]">{lead.nome}</div>
+                  <div className="mt-1 flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+                    <span className="truncate">
+                      {lead.bairro} · {lead.cidade.replace(' - PB', '')}
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-amber-400">
+                      <Star className="h-3 w-3 fill-amber-400" />
+                      {lead.nota} ({lead.aval})
+                    </span>
+                  </div>
+                  <div className="mt-1 font-mono-tech text-[10px] text-[var(--text-subtle)]">
+                    {lead.tel} · {lead.situacao}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
