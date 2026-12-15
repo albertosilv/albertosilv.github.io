@@ -1,21 +1,50 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { CommandPalette } from './components/CommandPalette';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
-import { AppDeliveryDemoPage } from './demos/AppDeliveryDemoPage';
-import { AppFidelidadeDemoPage } from './demos/AppFidelidadeDemoPage';
-import { BarbeariaDemoPage } from './demos/BarbeariaDemoPage';
-import { BuffetDemoPage } from './demos/BuffetDemoPage';
-import { DemoViewportShell } from './demos/DemoViewportShell';
-import { OdontoDemoPage } from './demos/OdontoDemoPage';
-import { VetDemoPage } from './demos/VetDemoPage';
 import { isDemoRoute, useHashRoute } from './hooks/useHashRoute';
 import { ContactPage } from './pages/ContactPage';
 import { ExperiencePage } from './pages/ExperiencePage';
 import { HomePage } from './pages/HomePage';
 import { ProjectsPage } from './pages/ProjectsPage';
-import { ProspeccaoPage } from './pages/ProspeccaoPage';
 import { ServicesPage } from './pages/ServicesPage';
+
+// Code-split heavy interactive demos & internal prospecting workbench so initial load stays ultra-fast
+const DemoViewportShell = lazy(() =>
+  import('./demos/DemoViewportShell').then((m) => ({ default: m.DemoViewportShell })),
+);
+const BuffetDemoPage = lazy(() =>
+  import('./demos/BuffetDemoPage').then((m) => ({ default: m.BuffetDemoPage })),
+);
+const OdontoDemoPage = lazy(() =>
+  import('./demos/OdontoDemoPage').then((m) => ({ default: m.OdontoDemoPage })),
+);
+const VetDemoPage = lazy(() =>
+  import('./demos/VetDemoPage').then((m) => ({ default: m.VetDemoPage })),
+);
+const BarbeariaDemoPage = lazy(() =>
+  import('./demos/BarbeariaDemoPage').then((m) => ({ default: m.BarbeariaDemoPage })),
+);
+const AppDeliveryDemoPage = lazy(() =>
+  import('./demos/AppDeliveryDemoPage').then((m) => ({ default: m.AppDeliveryDemoPage })),
+);
+const AppFidelidadeDemoPage = lazy(() =>
+  import('./demos/AppFidelidadeDemoPage').then((m) => ({ default: m.AppFidelidadeDemoPage })),
+);
+const ProspeccaoPage = lazy(() =>
+  import('./pages/ProspeccaoPage').then((m) => ({ default: m.ProspeccaoPage })),
+);
+
+function RouteLoader() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#09090b] text-xs font-medium text-zinc-400">
+      <div className="flex items-center gap-2.5">
+        <span className="h-2 w-2 animate-ping rounded-full bg-violet-500" />
+        <span>Carregando demonstração...</span>
+      </div>
+    </div>
+  );
+}
 
 function getInitialTheme(): 'dark' | 'light' {
   if (typeof window === 'undefined') return 'dark';
@@ -54,62 +83,58 @@ export function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }
 
-  // Standalone full-screen experience for interactive client demos
+  // Standalone full-screen experience for interactive client demos (loaded lazily)
   if (isDemoRoute(route)) {
-    if (route === '/demo/buffet') {
-      return (
-        <DemoViewportShell
-          route={route}
-          params={params}
-          title="Buffet & Casa de Festas"
-          onNavigate={navigate}
-        >
-          <BuffetDemoPage params={params} onNavigate={navigate} />
-        </DemoViewportShell>
-      );
-    }
-    if (route === '/demo/odonto') {
-      return (
-        <DemoViewportShell
-          route={route}
-          params={params}
-          title="Clínica Odontológica"
-          onNavigate={navigate}
-        >
-          <OdontoDemoPage params={params} onNavigate={navigate} />
-        </DemoViewportShell>
-      );
-    }
-    if (route === '/demo/vet') {
-      return (
-        <DemoViewportShell
-          route={route}
-          params={params}
-          title="Clínica Veterinária & Pet"
-          onNavigate={navigate}
-        >
-          <VetDemoPage params={params} onNavigate={navigate} />
-        </DemoViewportShell>
-      );
-    }
-    if (route === '/demo/barbearia') {
-      return (
-        <DemoViewportShell
-          route={route}
-          params={params}
-          title="Barbearia Premium"
-          onNavigate={navigate}
-        >
-          <BarbeariaDemoPage params={params} onNavigate={navigate} />
-        </DemoViewportShell>
-      );
-    }
-    if (route === '/demo/app-delivery') {
-      return <AppDeliveryDemoPage params={params} onNavigate={navigate} />;
-    }
-    if (route === '/demo/app-fidelidade') {
-      return <AppFidelidadeDemoPage params={params} onNavigate={navigate} />;
-    }
+    return (
+      <Suspense fallback={<RouteLoader />}>
+        {route === '/demo/buffet' && (
+          <DemoViewportShell
+            route={route}
+            params={params}
+            title="Buffet & Casa de Festas"
+            onNavigate={navigate}
+          >
+            <BuffetDemoPage params={params} onNavigate={navigate} />
+          </DemoViewportShell>
+        )}
+        {route === '/demo/odonto' && (
+          <DemoViewportShell
+            route={route}
+            params={params}
+            title="Clínica Odontológica"
+            onNavigate={navigate}
+          >
+            <OdontoDemoPage params={params} onNavigate={navigate} />
+          </DemoViewportShell>
+        )}
+        {route === '/demo/vet' && (
+          <DemoViewportShell
+            route={route}
+            params={params}
+            title="Clínica Veterinária & Pet"
+            onNavigate={navigate}
+          >
+            <VetDemoPage params={params} onNavigate={navigate} />
+          </DemoViewportShell>
+        )}
+        {route === '/demo/barbearia' && (
+          <DemoViewportShell
+            route={route}
+            params={params}
+            title="Barbearia Premium"
+            onNavigate={navigate}
+          >
+            <BarbeariaDemoPage params={params} onNavigate={navigate} />
+          </DemoViewportShell>
+        )}
+        {route === '/demo/app-delivery' && (
+          <AppDeliveryDemoPage params={params} onNavigate={navigate} />
+        )}
+        {route === '/demo/app-fidelidade' && (
+          <AppFidelidadeDemoPage params={params} onNavigate={navigate} />
+        )}
+      </Suspense>
+    );
   }
 
   return (
@@ -141,7 +166,11 @@ export function App() {
         {route === '/projetos' && <ProjectsPage />}
         {route === '/servicos' && <ServicesPage onNavigate={navigate} />}
         {route === '/contato' && <ContactPage />}
-        {route === '/prospeccao' && <ProspeccaoPage onNavigate={navigate} />}
+        {route === '/prospeccao' && (
+          <Suspense fallback={<RouteLoader />}>
+            <ProspeccaoPage onNavigate={navigate} />
+          </Suspense>
+        )}
       </main>
 
       <Footer />

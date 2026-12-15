@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import {
   ArrowRight,
+  Check,
   Compass,
   Crown,
   Database,
   ExternalLink,
   Globe,
   Layout,
+  MessageCircle,
   Monitor,
   PawPrint,
   Plug,
@@ -21,6 +23,7 @@ import {
 import { SectionHeading } from '../components/SectionHeading';
 import { SpotlightCard } from '../components/SpotlightCard';
 import { SERVICES, type ServiceItem } from '../data/portfolio';
+import { buildWhatsAppUrl, DEVELOPER_WHATSAPP } from '../demos/demoUtils';
 import type { RoutePath } from '../hooks/useHashRoute';
 
 interface ServicesPageProps {
@@ -122,11 +125,42 @@ const WORKFLOW_STEPS = [
   },
 ];
 
+const PROJECT_TYPES = [
+  { id: 'site', label: 'Site Profissional / Landing Page', baseWeeks: '1 a 2 semanas' },
+  { id: 'sistema', label: 'Sistema Web com Login & Painel', baseWeeks: '3 a 5 semanas' },
+  { id: 'app', label: 'Aplicativo Mobile (Android/iOS)', baseWeeks: '4 a 6 semanas' },
+  { id: 'api', label: 'API / Integração / Automação', baseWeeks: '1 a 3 semanas' },
+] as const;
+
+const PROJECT_EXTRAS = [
+  'Agendamento online',
+  'Painel Admin',
+  'Pagamento Pix / Cartão',
+  'Chat interno',
+  'Integração WhatsApp',
+  'Domínio & Publicação',
+];
+
 export function ServicesPage({ onNavigate }: ServicesPageProps) {
   const [demoFilter, setDemoFilter] = useState<DemoCategory>('all');
+  const [selectedType, setSelectedType] = useState<(typeof PROJECT_TYPES)[number]['id']>('site');
+  const [selectedExtras, setSelectedExtras] = useState<string[]>(['Integração WhatsApp']);
+
   const filteredDemos = DEMO_SHOWCASE.filter(
     (d) => demoFilter === 'all' || d.kind === demoFilter,
   );
+
+  const activeProjectType = PROJECT_TYPES.find((t) => t.id === selectedType) ?? PROJECT_TYPES[0];
+  const scopeWhatsAppUrl = buildWhatsAppUrl(
+    DEVELOPER_WHATSAPP,
+    `Olá José Alberto! Montei um resumo pelo seu site:\n- Tipo de projeto: ${activeProjectType.label}\n- Recursos desejados: ${selectedExtras.length > 0 ? selectedExtras.join(', ') : 'A definir'}\nPodemos conversar sobre prazo e orçamento?`,
+  );
+
+  function toggleExtra(extra: string) {
+    setSelectedExtras((prev) =>
+      prev.includes(extra) ? prev.filter((e) => e !== extra) : [...prev, extra],
+    );
+  }
 
   return (
     <div className="animate-page-enter py-12 sm:py-16">
@@ -301,23 +335,89 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
             ))}
           </div>
 
-          <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:flex-row sm:items-center">
-            <div>
-              <h3 className="text-base font-semibold text-[var(--text)]">
-                Tem um projeto ou demanda técnica em mente?
-              </h3>
-              <p className="mt-1 text-sm text-[var(--text-muted)]">
-                Podemos conversar sobre escopo, prazos ou arquitetura sem compromisso.
-              </p>
+          {/* Lightweight 3-click Scope Estimator */}
+          <div className="mt-8 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                  Estimativa rápida
+                </div>
+                <h3 className="mt-1 text-base font-semibold text-[var(--text)]">
+                  Monte o escopo do seu projeto em 3 cliques
+                </h3>
+              </div>
+              <span className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1 font-mono-tech text-[11px] text-[var(--text-muted)]">
+                Prazo médio: <strong className="text-[var(--text)]">{activeProjectType.baseWeeks}</strong>
+              </span>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('/contato')}
-              className="inline-flex shrink-0 items-center gap-2 rounded-md bg-[var(--text)] px-4 py-2.5 text-sm font-medium text-[var(--bg)] transition-opacity hover:opacity-90"
-            >
-              <span>Falar sobre projeto</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
+
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              {PROJECT_TYPES.map((type) => (
+                <button
+                  key={type.id}
+                  type="button"
+                  onClick={() => setSelectedType(type.id)}
+                  className={`rounded-lg border px-3.5 py-2.5 text-left text-xs font-medium transition ${
+                    selectedType === type.id
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]'
+                      : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {type.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-4">
+              <div className="text-[11px] font-medium text-[var(--text-subtle)]">
+                Recursos desejados (opcional):
+              </div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {PROJECT_EXTRAS.map((extra) => {
+                  const active = selectedExtras.includes(extra);
+                  return (
+                    <button
+                      key={extra}
+                      type="button"
+                      onClick={() => toggleExtra(extra)}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition ${
+                        active
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                          : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                      }`}
+                    >
+                      {active && <Check className="h-3 w-3" />}
+                      <span>{extra}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
+              <p className="text-xs text-[var(--text-muted)]">
+                Envie esse resumo direto no WhatsApp para receber uma proposta objetiva sem compromisso.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={scopeWhatsAppUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-white transition hover:opacity-90"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>Enviar resumo no WhatsApp</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/contato')}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-xs font-medium text-[var(--text)] transition hover:border-[var(--border-strong)]"
+                >
+                  <span>Prefiro e-mail</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
