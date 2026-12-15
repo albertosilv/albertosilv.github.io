@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  BarChart3,
   Bath,
   BedDouble,
   Building,
@@ -11,6 +12,7 @@ import {
   Compass,
   FileSignature,
   Heart,
+  Kanban,
   LogIn,
   LogOut,
   MapPin,
@@ -19,12 +21,14 @@ import {
   Plus,
   Search,
   Sparkles,
+  Trash2,
   X,
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
 import { type ChatThread, DemoChatPanel } from './DemoChatPanel';
 import { DemoMiniChart } from './DemoMiniChart';
+import { DemoPortalLayout } from './DemoPortalLayout';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
 import {
   type DemoNotification,
@@ -209,6 +213,8 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
 
   const [session, setSession] = useState<DemoSession | null>(null);
   const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
+  const [adminTab, setAdminTab] = useState<'kanban' | 'imoveis' | 'obra' | 'chat'>('kanban');
+  const [clientTab, setClientTab] = useState<'negociacoes' | 'chat'>('negociacoes');
   const [authOpen, setAuthOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [threads, setThreads] = useState<ChatThread[]>(
@@ -490,6 +496,12 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
     notify('Novo empreendimento publicado na vitrine ao vivo!');
   }
 
+  function deleteProperty(id: string) {
+    if (!window.confirm('Remover este imóvel da vitrine pública?')) return;
+    setProperties((prev) => prev.filter((p) => p.id !== id));
+    notify('Imóvel removido da vitrine.');
+  }
+
   function handleLeadSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!leadName.trim() || !leadPhone.trim()) return;
@@ -625,30 +637,48 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
         </div>
       </header>
 
-      {/* Dedicated CRM / Portal Screen vs Public Showcase Screen */}
+      {/* Dedicated CRM / Portal Screen with Sidebar Menu */}
       {session && activeView === 'portal' ? (
-        <main className="min-h-[calc(100vh-140px)] bg-zinc-50 py-10">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span className="inline-block rounded-full bg-[#C2593F] px-2.5 py-0.5 text-[10px] font-bold text-white uppercase">
-                  {session.role === 'admin' ? 'CRM Imobiliário · Kanban & Construtora' : 'Portal do Comprador'}
-                </span>
-                <h2 className="mt-1 text-xl font-bold text-zinc-950">Olá, {session.name}</h2>
-              </div>
-            </div>
-
-            {session.role === 'admin' ? (
-              <div className="mt-6 space-y-6">
-                {/* CRM Kanban */}
-                <div className="grid gap-3 md:grid-cols-4">
+        session.role === 'admin' ? (
+          <DemoPortalLayout
+            badge="CRM Imobiliário"
+            title={session.name}
+            subtitle="Gestão de leads, vitrine, obras e atendimento"
+            variant="light"
+            activeId={adminTab}
+            onSelect={(id) => setAdminTab(id as typeof adminTab)}
+            onBackToSite={() => setActiveView('public')}
+            backLabel="← Ver Vitrine Pública"
+            items={[
+              { id: 'kanban', label: 'Funil Kanban', icon: Kanban, badge: deals.length },
+              { id: 'imoveis', label: 'Imóveis da Vitrine', icon: Building, badge: properties.length },
+              { id: 'obra', label: 'Obra & VGV', icon: BarChart3 },
+              {
+                id: 'chat',
+                label: 'Chat Corretor',
+                icon: MessageCircle,
+                badge: threads.reduce((s, t) => s + t.unreadByAdmin, 0) || undefined,
+              },
+            ]}
+          >
+            {adminTab === 'kanban' && (
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-lg font-bold text-zinc-950">Funil de Vendas (CRM Kanban)</h3>
+                  <p className="text-xs text-zinc-500">
+                    Leads do site, visitas agendadas e propostas chegam automaticamente aqui.
+                  </p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                   {CRM_STAGES.map((stage) => {
                     const stageDeals = deals.filter((d) => d.stage === stage);
                     return (
                       <div key={stage} className="rounded-xl border border-zinc-200 bg-white p-3">
                         <div className="flex items-center justify-between text-xs font-bold text-zinc-900">
                           <span>{stage}</span>
-                          <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px]">{stageDeals.length}</span>
+                          <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px]">
+                            {stageDeals.length}
+                          </span>
                         </div>
                         <div className="mt-3 space-y-2">
                           {stageDeals.map((d) => (
@@ -696,141 +726,221 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
                     );
                   })}
                 </div>
+              </div>
+            )}
 
-                {/* Quick Add Property + Work Progress Editor */}
-                <div className="grid gap-4 md:grid-cols-2">
-                  <form onSubmit={handleAddProperty} className="rounded-xl border border-zinc-200 bg-white p-4">
-                    <div className="text-xs font-bold text-zinc-900 uppercase">Cadastrar novo imóvel na vitrine</div>
-                    <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                      <input
-                        type="text"
-                        required
-                        value={newPropTitle}
-                        onChange={(e) => setNewPropTitle(e.target.value)}
-                        placeholder="Nome do empreendimento"
-                        className="rounded-lg border border-zinc-200 px-3 py-2 text-xs sm:col-span-2"
-                      />
-                      <input
-                        type="number"
-                        value={newPropPrice}
-                        onChange={(e) => setNewPropPrice(e.target.value)}
-                        placeholder="Valor R$"
-                        className="rounded-lg border border-zinc-200 px-3 py-2 text-xs"
-                      />
-                    </div>
-                    <div className="mt-2 flex gap-2">
-                      <input
-                        type="text"
-                        value={newPropNeighborhood}
-                        onChange={(e) => setNewPropNeighborhood(e.target.value)}
-                        placeholder="Bairro"
-                        className="flex-1 rounded-lg border border-zinc-200 px-3 py-2 text-xs"
-                      />
-                      <button
-                        type="submit"
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#C2593F] px-4 py-2 text-xs font-bold text-white"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        <span>Publicar</span>
-                      </button>
-                    </div>
-                  </form>
+            {adminTab === 'imoveis' && (
+              <div className="space-y-5">
+                <form onSubmit={handleAddProperty} className="rounded-2xl border border-zinc-200 bg-white p-5">
+                  <h3 className="text-sm font-bold text-zinc-950">Cadastrar novo imóvel na vitrine</h3>
+                  <p className="mt-0.5 text-xs text-zinc-500">
+                    Ao publicar, o empreendimento já aparece imediatamente na Vitrine Pública.
+                  </p>
+                  <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+                    <input
+                      type="text"
+                      required
+                      value={newPropTitle}
+                      onChange={(e) => setNewPropTitle(e.target.value)}
+                      placeholder="Nome do empreendimento"
+                      className="rounded-xl border border-zinc-200 px-3.5 py-2.5 text-xs sm:col-span-2"
+                    />
+                    <input
+                      type="number"
+                      value={newPropPrice}
+                      onChange={(e) => setNewPropPrice(e.target.value)}
+                      placeholder="Valor R$"
+                      className="rounded-xl border border-zinc-200 px-3.5 py-2.5 text-xs"
+                    />
+                  </div>
+                  <div className="mt-2.5 flex gap-2">
+                    <input
+                      type="text"
+                      value={newPropNeighborhood}
+                      onChange={(e) => setNewPropNeighborhood(e.target.value)}
+                      placeholder="Bairro"
+                      className="flex-1 rounded-xl border border-zinc-200 px-3.5 py-2.5 text-xs"
+                    />
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#C2593F] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#A94A33]"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Publicar</span>
+                    </button>
+                  </div>
+                </form>
 
-                  <div className="rounded-xl border border-zinc-200 bg-white p-4">
-                    <div className="text-xs font-bold text-zinc-900 uppercase">Atualizar % da Obra (Construtora)</div>
-                    <div className="mt-3 space-y-2.5">
-                      {workStages.map((st, idx) => (
-                        <div key={st.label}>
-                          <div className="flex justify-between text-[11px] font-semibold">
-                            <span>{st.label}</span>
-                            <span>{st.pct}%</span>
+                <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+                  <div className="text-xs font-bold text-zinc-900 uppercase">
+                    Imóveis Ativos na Vitrine ({properties.length})
+                  </div>
+                  <div className="mt-3 divide-y divide-zinc-100">
+                    {properties.map((p) => (
+                      <div key={p.id} className="flex items-center justify-between gap-3 py-3 text-xs">
+                        <div>
+                          <div className="font-bold text-zinc-950">{p.title}</div>
+                          <div className="text-[11px] text-zinc-500">
+                            {p.purpose} · {p.neighborhood} · {p.area}m² ·{' '}
+                            <strong className="text-[#C2593F]">{p.priceLabel}</strong>
                           </div>
-                          <input
-                            type="range"
-                            min={0}
-                            max={100}
-                            step={5}
-                            value={st.pct}
-                            onChange={(e) =>
-                              setWorkStages((prev) =>
-                                prev.map((item, i) => (i === idx ? { ...item, pct: Number(e.target.value) } : item)),
-                              )
-                            }
-                            className="w-full accent-[#C2593F]"
-                          />
                         </div>
-                      ))}
-                    </div>
+                        <button
+                          type="button"
+                          onClick={() => deleteProperty(p.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-[11px] font-semibold text-zinc-500 hover:border-rose-300 hover:text-rose-600"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Remover</span>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {adminTab === 'obra' && (
+              <div className="space-y-5">
+                <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+                  <h3 className="text-sm font-bold text-zinc-950">Atualizar % da Obra (Reserva do Mirante)</h3>
+                  <p className="mt-0.5 text-xs text-zinc-500">
+                    As alterações refletem em tempo real no site público e no Portal do Comprador.
+                  </p>
+                  <div className="mt-4 space-y-4">
+                    {workStages.map((st, idx) => (
+                      <div key={st.label}>
+                        <div className="flex justify-between text-xs font-semibold">
+                          <span>{st.label}</span>
+                          <span className="text-[#C2593F]">{st.pct}%</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          step={5}
+                          value={st.pct}
+                          onChange={(e) =>
+                            setWorkStages((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, pct: Number(e.target.value) } : item)),
+                            )
+                          }
+                          className="mt-1 w-full accent-[#C2593F]"
+                        />
+                      </div>
+                    ))}
                   </div>
                 </div>
 
-                {/* VGV Mini Chart + Broker Chat */}
-                <div className="grid gap-4 md:grid-cols-2">
-                  <DemoMiniChart
-                    title="VGV Negociado por Mês (R$ milhões)"
-                    subtitle="Volume geral de vendas & propostas no CRM"
-                    accentBarClass="bg-[#C2593F]"
-                    data={[
-                      { label: 'Jul', value: 18, display: '1.8M' },
-                      { label: 'Ago', value: 24, display: '2.4M' },
-                      { label: 'Set', value: 21, display: '2.1M' },
-                      { label: 'Out', value: 29, display: '2.9M' },
-                      { label: 'Nov', value: 34, display: '3.4M' },
-                      { label: 'Dez', value: 41, display: '4.1M' },
-                    ]}
-                  />
-                  <DemoChatPanel
-                    role="admin"
-                    threads={threads}
-                    activeThreadId={activeThreadId}
-                    onSelectThread={selectThread}
-                    onSendToThread={sendChatMessage}
-                    onCreateThread={createChatThread}
-                    availableContacts={[{ name: 'Financeiro / FGTS', role: 'Simulação & Crédito' }]}
-                    title="Chat Direto · Comprador"
-                    subtitle="Atendimento integrado ao CRM"
-                    quickReplies={['Tabela atualizada enviada!', 'Visita confirmada no decorado.', 'Aceitamos FGTS na entrada.']}
-                    accentBg="bg-[#C2593F]"
-                    surfaceBg="bg-white"
-                  />
-                </div>
+                <DemoMiniChart
+                  title="VGV Negociado por Mês (R$ milhões)"
+                  subtitle="Volume geral de vendas & propostas no CRM"
+                  accentBarClass="bg-[#C2593F]"
+                  data={[
+                    { label: 'Jul', value: 18, display: '1.8M' },
+                    { label: 'Ago', value: 24, display: '2.4M' },
+                    { label: 'Set', value: 21, display: '2.1M' },
+                    { label: 'Out', value: 29, display: '2.9M' },
+                    { label: 'Nov', value: 34, display: '3.4M' },
+                    { label: 'Dez', value: 41, display: '4.1M' },
+                  ]}
+                />
               </div>
-            ) : (
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
-                <div className="rounded-xl border border-zinc-200 bg-white p-4">
-                  <div className="text-xs font-bold text-zinc-900 uppercase">Minhas Visitas &amp; Propostas</div>
-                  <div className="mt-3 space-y-2">
+            )}
+
+            {adminTab === 'chat' && (
+              <DemoChatPanel
+                role="admin"
+                threads={threads}
+                activeThreadId={activeThreadId}
+                onSelectThread={selectThread}
+                onSendToThread={sendChatMessage}
+                onCreateThread={createChatThread}
+                availableContacts={[{ name: 'Financeiro / FGTS', role: 'Simulação & Crédito' }]}
+                title="Chat Direto · Comprador"
+                subtitle="Atendimento integrado ao CRM"
+                quickReplies={['Tabela atualizada enviada!', 'Visita confirmada no decorado.', 'Aceitamos FGTS na entrada.']}
+                accentBg="bg-[#C2593F]"
+                surfaceBg="bg-white"
+              />
+            )}
+          </DemoPortalLayout>
+        ) : (
+          <DemoPortalLayout
+            badge="Portal do Comprador"
+            title={session.name}
+            subtitle="Acompanhe visitas, propostas e fale com o corretor"
+            variant="light"
+            activeId={clientTab}
+            onSelect={(id) => setClientTab(id as typeof clientTab)}
+            onBackToSite={() => setActiveView('public')}
+            backLabel="← Ver Vitrine Pública"
+            items={[
+              { id: 'negociacoes', label: 'Visitas & Propostas', icon: FileSignature, badge: deals.length },
+              {
+                id: 'chat',
+                label: 'Chat com Corretor',
+                icon: MessageCircle,
+                badge: threads.reduce((s, t) => s + t.unreadByClient, 0) || undefined,
+              },
+            ]}
+          >
+            {clientTab === 'negociacoes' && (
+              <div className="space-y-5">
+                <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+                  <h3 className="text-sm font-bold text-zinc-950">Minhas Visitas &amp; Propostas</h3>
+                  <div className="mt-3 space-y-2.5">
                     {deals.map((d) => (
-                      <div key={d.id} className="flex items-center justify-between rounded-lg bg-zinc-50 p-3 text-xs">
+                      <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-zinc-50 p-3.5 text-xs">
                         <div>
-                          <div className="font-bold text-zinc-900">{d.propertyTitle}</div>
+                          <div className="font-bold text-zinc-950">{d.propertyTitle}</div>
                           <div className="text-[11px] text-zinc-500">{d.detail}</div>
                         </div>
-                        <span className="rounded-full bg-[#C2593F]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#C2593F]">
+                        <span className="rounded-full bg-[#C2593F]/10 px-3 py-1 text-[10px] font-bold text-[#C2593F]">
                           {d.stage}
                         </span>
                       </div>
                     ))}
                   </div>
                 </div>
-                <DemoChatPanel
-                  role="client"
-                  threads={threads}
-                  activeThreadId={activeThreadId}
-                  onSelectThread={selectThread}
-                  onSendToThread={sendChatMessage}
-                  onCreateThread={createChatThread}
-                  availableContacts={[{ name: 'Financeiro / FGTS', role: 'Simulação & Crédito' }]}
-                  title={`Falar com Corretor · ${client.nome}`}
-                  subtitle="Tire dúvidas sobre plantas, FGTS e visitas"
-                  quickReplies={['Qual o valor do condomínio?', 'Aceita FGTS na entrada?', 'Posso visitar amanhã?']}
-                  accentBg="bg-[#C2593F]"
-                  surfaceBg="bg-white"
-                />
+
+                <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+                  <h3 className="text-sm font-bold text-zinc-950">Evolução da Obra — Reserva do Mirante</h3>
+                  <div className="mt-3 space-y-2.5">
+                    {workStages.map((st) => (
+                      <div key={st.label}>
+                        <div className="flex justify-between text-xs font-semibold">
+                          <span>{st.label}</span>
+                          <span>{st.pct}%</span>
+                        </div>
+                        <div className="mt-1 h-2 overflow-hidden rounded-full bg-zinc-200">
+                          <div className="h-full rounded-full bg-[#C2593F]" style={{ width: `${st.pct}%` }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
-          </div>
-        </main>
+
+            {clientTab === 'chat' && (
+              <DemoChatPanel
+                role="client"
+                threads={threads}
+                activeThreadId={activeThreadId}
+                onSelectThread={selectThread}
+                onSendToThread={sendChatMessage}
+                onCreateThread={createChatThread}
+                availableContacts={[{ name: 'Financeiro / FGTS', role: 'Simulação & Crédito' }]}
+                title={`Falar com Corretor · ${client.nome}`}
+                subtitle="Tire dúvidas sobre plantas, FGTS e visitas"
+                quickReplies={['Qual o valor do condomínio?', 'Aceita FGTS na entrada?', 'Posso visitar amanhã?']}
+                accentBg="bg-[#C2593F]"
+                surfaceBg="bg-white"
+              />
+            )}
+          </DemoPortalLayout>
+        )
       ) : (
         <>
           {/* Hero + Instant Search Bar */}

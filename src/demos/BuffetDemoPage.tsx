@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
+import { DemoPortalLayout } from './DemoPortalLayout';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
 import {
   type DemoNotification,
@@ -198,6 +199,9 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
 
   const [session, setSession] = useState<DemoSession | null>(null);
   const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
+  const [adminTab, setAdminTab] = useState<'orcamentos' | 'agenda'>('orcamentos');
+  const [clientTab, setClientTab] = useState<'rsvp' | 'contrato'>('rsvp');
+  const [newManualDate, setNewManualDate] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
   const [bookedDates, setBookedDates] = useState<string[]>(
     () => (savedBuffet?.bookedDates as string[] | undefined) ?? INITIAL_BOOKED_DATES,
@@ -463,138 +467,268 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
         </div>
       </header>
 
-      {/* Dedicated MeEventos Portal Screen vs Public Site Screen */}
+      {/* Dedicated MeEventos Portal Screens with Sidebar Menu */}
       {session && activeView === 'portal' ? (
-        <main className="min-h-[calc(100vh-140px)] bg-[#F2ECE0] py-10">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span className="inline-block bg-amber-900 px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-amber-100 uppercase">
-                  {session.role === 'admin' ? 'Painel Gestão do Buffet (MeEventos)' : 'Portal do Anfitrião · RSVP & Contrato'}
-                </span>
-                <h2 style={serifStyle} className="mt-1 text-2xl font-semibold text-stone-900">
-                  {session.name}
-                </h2>
-              </div>
-              <div className="flex flex-wrap gap-1.5 text-[11px]">
-                <span className="rounded-full bg-white px-3 py-1 font-medium text-stone-700 ring-1 ring-[#E5DEC9]">
-                  Datas reservadas: <strong>{bookedDates.join(' · ')}</strong>
-                </span>
-              </div>
-            </div>
-
-            {session.role === 'admin' ? (
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
-                {pendingQuotes.map((q) => (
-                  <div key={q.id} className="rounded-lg border border-[#E5DEC9] bg-white p-5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono font-bold text-amber-800">{q.id} · {q.date}</span>
-                      <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${q.status === 'Aprovado' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
-                        {q.status}
-                      </span>
-                    </div>
-                    <div className="mt-1.5 text-sm font-bold text-stone-900">{q.host} — {q.event} ({q.guests} conv.)</div>
-                    <div className="mt-1 text-xs font-semibold text-stone-600">Valor estimado: {q.total}</div>
-                    {q.status === 'Pendente' && (
-                      <button
-                        type="button"
-                        onClick={() => approveQuote(q.id, q.date)}
-                        className="mt-3 rounded-sm bg-amber-900 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-800"
-                      >
-                        Aprovar Orçamento &amp; Travar Data no Calendário
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="mt-5 grid gap-5 md:grid-cols-2">
-                {/* RSVP Guest List */}
-                <div className="rounded-lg border border-[#E5DEC9] bg-white p-5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-xs font-bold text-stone-900 uppercase">
-                      <Users className="h-4 w-4 text-amber-800" />
-                      <span>Lista de Convidados (RSVP)</span>
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800">
-                      <QrCode className="h-3.5 w-3.5" /> Check-in ativo
-                    </span>
-                  </div>
-                  <form onSubmit={addGuest} className="mt-3 flex gap-2">
-                    <input
-                      type="text"
-                      value={newGuestName}
-                      onChange={(e) => setNewGuestName(e.target.value)}
-                      placeholder="Adicionar convidado ou família..."
-                      className="flex-1 rounded-sm border border-[#E5DEC9] px-3 py-2 text-xs outline-none focus:border-amber-800"
-                    />
-                    <button type="submit" className="inline-flex items-center gap-1 rounded-sm bg-amber-900 px-3 py-2 text-xs font-semibold text-white">
-                      <Plus className="h-3.5 w-3.5" /> Add
-                    </button>
-                  </form>
-                  <div className="mt-3 space-y-2">
-                    {guestList.map((g) => (
-                      <div key={g.id} className="flex items-center justify-between gap-2 rounded-sm bg-[#F9F6F0] px-3 py-2 text-xs">
-                        <span className="truncate font-medium text-stone-800">{g.name}</span>
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setGuestList((prev) => prev.map((x) => (x.id === g.id ? { ...x, confirmed: !x.confirmed } : x)))
-                            }
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${g.confirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-600'}`}
-                          >
-                            {g.confirmed ? 'Confirmado ✓' : 'Aguardando'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => removeGuest(g.id)}
-                            className="text-[10px] text-stone-400 hover:text-rose-600"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+        session.role === 'admin' ? (
+          <DemoPortalLayout
+            badge="Gestão do Buffet (MeEventos)"
+            title={session.name}
+            subtitle="Funil de orçamentos e agenda de datas do salão"
+            variant="warm"
+            activeId={adminTab}
+            onSelect={(id) => setAdminTab(id as typeof adminTab)}
+            onBackToSite={() => setActiveView('public')}
+            backLabel="← Ver Site Público"
+            items={[
+              { id: 'orcamentos', label: 'Orçamentos', icon: FileSignature, badge: pendingQuotes.length },
+              { id: 'agenda', label: 'Agenda de Datas', icon: Calendar, badge: bookedDates.length },
+            ]}
+          >
+            {adminTab === 'orcamentos' && (
+              <div className="space-y-4">
+                <div>
+                  <h3 style={serifStyle} className="text-xl font-semibold text-stone-900">
+                    Orçamentos Recebidos ({pendingQuotes.length})
+                  </h3>
+                  <p className="text-xs text-stone-500">
+                    Ao aprovar um orçamento, a data é travada automaticamente na agenda do salão.
+                  </p>
                 </div>
-
-                {/* Digital Contract Signature */}
-                <div className="flex flex-col justify-between rounded-lg border border-[#E5DEC9] bg-white p-5">
-                  <div>
-                    <div className="flex items-center gap-2 text-xs font-bold text-stone-900 uppercase">
-                      <FileSignature className="h-4 w-4 text-amber-800" />
-                      <span>Contrato Digital &amp; Parcelas</span>
-                    </div>
-                    <p className="mt-2 text-xs leading-relaxed text-stone-600">
-                      Contrato #2026-088 · Pacote Atelier Premium (150 convidados) · Sinal 20% pago.
-                    </p>
-                  </div>
-                  <div className="mt-4">
-                    {contractSigned ? (
-                      <div className="flex items-center gap-2 rounded-sm bg-emerald-50 p-3 text-xs font-bold text-emerald-800">
-                        <CheckCircle2 className="h-4 w-4" />
-                        <span>Contrato assinado digitalmente com validade jurídica ✓</span>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {pendingQuotes.map((q) => (
+                    <div key={q.id} className="rounded-xl border border-[#E5DEC9] bg-white p-5 shadow-xs">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-mono font-bold text-amber-800">{q.id} · {q.date}</span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                            q.status === 'Aprovado'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {q.status}
+                        </span>
                       </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setContractSigned(true);
-                          pushNotification('admin', 'Contrato assinado!', 'O anfitrião assinou eletronicamente o Contrato #2026-088.');
-                          notify('Contrato assinado digitalmente com sucesso!');
-                        }}
-                        className="w-full rounded-sm bg-amber-900 py-2.5 text-xs font-semibold text-white hover:bg-amber-800"
-                      >
-                        Assinar Contrato Eletronicamente
-                      </button>
-                    )}
-                  </div>
+                      <div className="mt-2 text-sm font-bold text-stone-900">
+                        {q.host} — {q.event} ({q.guests} conv.)
+                      </div>
+                      <div className="mt-1 text-xs font-semibold text-stone-600">Valor estimado: {q.total}</div>
+                      {q.status === 'Pendente' && (
+                        <button
+                          type="button"
+                          onClick={() => approveQuote(q.id, q.date)}
+                          className="mt-4 w-full rounded-sm bg-amber-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-amber-800"
+                        >
+                          Aprovar Orçamento &amp; Travar Data no Calendário
+                        </button>
+                      )}
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
-          </div>
-        </main>
+
+            {adminTab === 'agenda' && (
+              <div className="space-y-4 rounded-xl border border-[#E5DEC9] bg-white p-5">
+                <div>
+                  <h3 style={serifStyle} className="text-xl font-semibold text-stone-900">
+                    Agenda de Datas Reservadas ({bookedDates.length})
+                  </h3>
+                  <p className="text-xs text-stone-500">
+                    Datas listadas aqui ficam bloqueadas contra novos orçamentos duplicados no simulador.
+                  </p>
+                </div>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const d = newManualDate.trim();
+                    if (!d || bookedDates.includes(d)) return;
+                    setBookedDates((prev) => [...prev, d]);
+                    setNewManualDate('');
+                    notify(`Data ${d} bloqueada na agenda!`);
+                  }}
+                  className="flex gap-2"
+                >
+                  <input
+                    type="text"
+                    value={newManualDate}
+                    onChange={(e) => setNewManualDate(e.target.value)}
+                    placeholder="Bloquear nova data (ex: 31/01/2027)"
+                    className="flex-1 rounded-sm border border-[#E5DEC9] px-3 py-2 text-xs outline-none focus:border-amber-800"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-sm bg-amber-900 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-800"
+                  >
+                    Bloquear Data
+                  </button>
+                </form>
+
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  {bookedDates.map((d) => (
+                    <div
+                      key={d}
+                      className="flex items-center justify-between rounded-sm border border-[#E5DEC9] bg-[#F9F6F0] px-4 py-3 text-xs"
+                    >
+                      <span className="font-mono font-bold text-stone-900">{d}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBookedDates((prev) => prev.filter((x) => x !== d));
+                          notify(`Data ${d} liberada na agenda.`);
+                        }}
+                        className="text-[11px] font-semibold text-rose-700 hover:underline"
+                      >
+                        Liberar data
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </DemoPortalLayout>
+        ) : (
+          <DemoPortalLayout
+            badge="Portal do Anfitrião"
+            title={session.name}
+            subtitle="Gerencie convidados (RSVP), contrato e parcelas"
+            variant="warm"
+            activeId={clientTab}
+            onSelect={(id) => setClientTab(id as typeof clientTab)}
+            onBackToSite={() => setActiveView('public')}
+            backLabel="← Ver Site Público"
+            items={[
+              { id: 'rsvp', label: 'Lista de Convidados', icon: Users, badge: guestList.length },
+              {
+                id: 'contrato',
+                label: 'Contrato & Parcelas',
+                icon: FileSignature,
+                badge: contractSigned ? '✓' : '!',
+              },
+            ]}
+          >
+            {clientTab === 'rsvp' && (
+              <div className="rounded-xl border border-[#E5DEC9] bg-white p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 style={serifStyle} className="text-xl font-semibold text-stone-900">
+                      Lista de Convidados (RSVP)
+                    </h3>
+                    <p className="text-xs text-stone-500">
+                      {guestList.filter((g) => g.confirmed).length} de {guestList.length} confirmados · Limite do pacote: 150
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-800">
+                    <QrCode className="h-3.5 w-3.5" /> Check-in QR ativo
+                  </span>
+                </div>
+
+                <form onSubmit={addGuest} className="mt-4 flex gap-2">
+                  <input
+                    type="text"
+                    value={newGuestName}
+                    onChange={(e) => setNewGuestName(e.target.value)}
+                    placeholder="Adicionar convidado ou família..."
+                    className="flex-1 rounded-sm border border-[#E5DEC9] px-3 py-2.5 text-xs outline-none focus:border-amber-800"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1 rounded-sm bg-amber-900 px-4 py-2.5 text-xs font-semibold text-white"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Adicionar
+                  </button>
+                </form>
+
+                <div className="mt-4 space-y-2">
+                  {guestList.map((g) => (
+                    <div
+                      key={g.id}
+                      className="flex items-center justify-between gap-2 rounded-sm bg-[#F9F6F0] px-3.5 py-2.5 text-xs"
+                    >
+                      <span className="truncate font-medium text-stone-800">{g.name}</span>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setGuestList((prev) =>
+                              prev.map((x) => (x.id === g.id ? { ...x, confirmed: !x.confirmed } : x)),
+                            )
+                          }
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                            g.confirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-600'
+                          }`}
+                        >
+                          {g.confirmed ? 'Confirmado ✓' : 'Aguardando'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeGuest(g.id)}
+                          className="text-xs text-stone-400 hover:text-rose-600"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {clientTab === 'contrato' && (
+              <div className="space-y-4 rounded-xl border border-[#E5DEC9] bg-white p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 style={serifStyle} className="text-xl font-semibold text-stone-900">
+                      Contrato #2026-088 &amp; Parcelas
+                    </h3>
+                    <p className="text-xs text-stone-500">Pacote Atelier Premium · 150 convidados · Salão Principal</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="rounded-sm border border-[#E5DEC9] px-3 py-1.5 text-xs font-semibold text-stone-700 hover:border-stone-900"
+                  >
+                    Imprimir Contrato
+                  </button>
+                </div>
+
+                <div className="divide-y divide-[#EFE8D8] rounded-sm border border-[#E5DEC9] bg-[#F9F6F0] px-4 text-xs">
+                  <div className="flex justify-between py-3">
+                    <span>Sinal de Reserva (20%)</span>
+                    <span className="font-bold text-emerald-700">R$ 6.840 · Pago ✓</span>
+                  </div>
+                  <div className="flex justify-between py-3">
+                    <span>Parcela 1/2 (15/01/2027)</span>
+                    <span className="font-semibold text-stone-800">R$ 13.680 · A vencer</span>
+                  </div>
+                  <div className="flex justify-between py-3">
+                    <span>Parcela 2/2 (15 dias antes do evento)</span>
+                    <span className="font-semibold text-stone-800">R$ 13.680 · Programada</span>
+                  </div>
+                </div>
+
+                {contractSigned ? (
+                  <div className="flex items-center gap-2 rounded-sm bg-emerald-50 p-3.5 text-xs font-bold text-emerald-800">
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>Contrato assinado digitalmente com validade jurídica ✓</span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setContractSigned(true);
+                      pushNotification('admin', 'Contrato assinado!', 'O anfitrião assinou eletronicamente o Contrato #2026-088.');
+                      notify('Contrato assinado digitalmente com sucesso!');
+                    }}
+                    className="w-full rounded-sm bg-amber-900 py-3 text-xs font-semibold text-white hover:bg-amber-800"
+                  >
+                    Assinar Contrato Eletronicamente
+                  </button>
+                )}
+              </div>
+            )}
+          </DemoPortalLayout>
+        )
       ) : (
         <>
           {/* FULL-BLEED CINEMA FRAMED HERO */}

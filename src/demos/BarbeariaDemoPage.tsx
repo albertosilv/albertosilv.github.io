@@ -25,6 +25,7 @@ import {
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
 import { DemoMiniChart } from './DemoMiniChart';
+import { DemoPortalLayout } from './DemoPortalLayout';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
 import { DemoRoleBar, type QuickRoleView } from './DemoRoleBar';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
@@ -213,6 +214,9 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [session, setSession] = useState<DemoSession | null>(null);
   const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
+  const [adminTab, setAdminTab] = useState<'agenda' | 'comissoes' | 'faturamento' | 'precos'>('agenda');
+  const [clientTab, setClientTab] = useState<'clube' | 'agendamentos' | 'produtos'>('clube');
+  const [agendaFilter, setAgendaFilter] = useState<'todos' | BookingStatus>('todos');
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -524,235 +528,322 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
 
       {/* AUTHENTICATED PORTAL VIEW */}
       {session && activeView === 'portal' ? (
-        <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          {session.role === 'admin' ? (
-            <div className="space-y-8">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
-                <div>
-                  <div className="font-mono-tech text-[11px] uppercase tracking-widest text-yellow-400">
-                    PAINEL DO ADMINISTRADOR · {session.email}
-                  </div>
-                  <h1 style={displayFont} className="mt-1 text-3xl font-bold uppercase text-white">
-                    Gestão {client.nome}
-                  </h1>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveView('public')}
-                  className="border border-zinc-700 px-4 py-2 font-mono-tech text-xs uppercase text-zinc-300 hover:border-yellow-400"
-                >
-                  ← Voltar ao Site Público
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {[
-                  { icon: Calendar, label: 'Agendamentos', value: String(adminStats.total), sub: `${adminStats.pending} pendente(s)` },
-                  { icon: DollarSign, label: 'Faturamento Previsto', value: `R$ ${adminStats.revenue}`, sub: 'Agenda ativa' },
-                  { icon: BarChart3, label: 'Confirmados / Concluídos', value: String(adminStats.confirmed), sub: 'Controle interno' },
-                  { icon: Users, label: 'Produtos Reservados', value: String(orders.length), sub: 'Retirada no balcão' },
-                ].map((k) => (
-                  <div key={k.label} className="border border-zinc-800 bg-zinc-950 p-4">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono-tech text-[10px] uppercase tracking-wider text-zinc-400">
-                        {k.label}
-                      </span>
-                      <k.icon className="h-4 w-4 text-yellow-400" />
-                    </div>
-                    <div className="mt-2 font-mono-tech text-2xl font-bold text-white">{k.value}</div>
-                    <div className="mt-0.5 text-[11px] text-zinc-500">{k.sub}</div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Barber Commission Breakdown (AppBarber / BestBarbers) */}
-              <div className="border border-zinc-800 bg-zinc-950 p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
-                  <span className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
-                    Comissões por Barbeiro (50% sobre serviços)
-                  </span>
-                  <span className="text-[11px] text-zinc-500">Cálculo automático em tempo real</span>
-                </div>
-                <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                  {BARBERS.filter((br) => br.id !== 'any').map((br) => {
-                    const barberBookings = bookings.filter(
-                      (b) => b.barber === br.name && b.status !== 'cancelado',
-                    );
-                    const gross = barberBookings.reduce((acc, b) => acc + b.total, 0);
-                    const commission = Math.round(gross * 0.5);
-                    return (
-                      <div key={br.id} className="border border-zinc-800 bg-zinc-900/60 p-4">
-                        <div className="text-sm font-bold text-white">{br.name}</div>
-                        <div className="text-[11px] text-zinc-400">{br.role}</div>
-                        <div className="mt-3 flex items-baseline justify-between border-t border-zinc-800 pt-2.5 font-mono-tech text-xs">
-                          <span className="text-zinc-400">{barberBookings.length} atend.</span>
-                          <span className="font-bold text-emerald-400">Comissão: R$ {commission}</span>
-                        </div>
+        session.role === 'admin' ? (
+          <DemoPortalLayout
+            variant="dark"
+            badge={`PAINEL ADMIN · ${session.email}`}
+            title={`Gestão ${client.nome}`}
+            subtitle="Cada tela do menu foca em uma rotina: agenda ao vivo, comissões, faturamento ou preços e balcão."
+            activeId={adminTab}
+            onSelect={(id) => setAdminTab(id as typeof adminTab)}
+            onBackToSite={() => setActiveView('public')}
+            backLabel="← Voltar ao Site Público"
+            items={[
+              { id: 'agenda', label: 'Agenda & KPIs', icon: Calendar, badge: adminStats.pending },
+              { id: 'comissoes', label: 'Comissões (50%)', icon: Users },
+              { id: 'faturamento', label: 'Faturamento', icon: BarChart3 },
+              {
+                id: 'precos',
+                label: 'Preços & Balcão',
+                icon: ShoppingBag,
+                badge: orders.filter((o) => o.status !== 'retirado').length,
+              },
+            ]}
+          >
+            {adminTab === 'agenda' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  {[
+                    { icon: Calendar, label: 'Agendamentos', value: String(adminStats.total), sub: `${adminStats.pending} pendente(s)` },
+                    { icon: DollarSign, label: 'Faturamento Previsto', value: `R$ ${adminStats.revenue}`, sub: 'Agenda ativa' },
+                    { icon: BarChart3, label: 'Confirmados / Concluídos', value: String(adminStats.confirmed), sub: 'Controle interno' },
+                    { icon: ShoppingBag, label: 'Produtos Reservados', value: String(orders.length), sub: 'Retirada no balcão' },
+                  ].map((k) => (
+                    <div key={k.label} className="border border-zinc-800 bg-zinc-950 p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono-tech text-[10px] uppercase tracking-wider text-zinc-400">
+                          {k.label}
+                        </span>
+                        <k.icon className="h-4 w-4 text-yellow-400" />
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <DemoMiniChart
-                title="Faturamento Semanal da Barbearia"
-                subtitle="Serviços avulsos + assinaturas do Clube Black"
-                accentBarClass="bg-yellow-400"
-                dark
-                data={[
-                  { label: 'Ter', value: 640, display: '640' },
-                  { label: 'Qua', value: 790, display: '790' },
-                  { label: 'Qui', value: 920, display: '920' },
-                  { label: 'Sex', value: 1480, display: '1.5k' },
-                  { label: 'Sáb', value: 1950, display: '1.9k' },
-                  { label: 'Dom', value: 510, display: '510' },
-                ]}
-              />
-
-              <div className="border border-zinc-800 bg-zinc-950 p-5">
-                <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-                  <span className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
-                    Agenda ao Vivo ({bookings.length})
-                  </span>
-                  <span className="text-[11px] text-zinc-500">
-                    Reservas feitas por clientes logados aparecem aqui na hora
-                  </span>
-                </div>
-
-                <div className="mt-4 divide-y divide-zinc-800">
-                  {bookings.map((b) => (
-                    <div
-                      key={b.id}
-                      className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
-                    >
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono-tech text-xs text-yellow-400">{b.code}</span>
-                          <span className="text-sm font-bold text-white">{b.customer}</span>
-                          <span
-                            className={`border px-2 py-0.5 font-mono-tech text-[10px] uppercase ${STATUS_BADGE[b.status]}`}
-                          >
-                            {b.status}
-                          </span>
-                        </div>
-                        <div className="mt-1 text-xs text-zinc-300">{b.services}</div>
-                        <div className="mt-0.5 font-mono-tech text-[11px] text-zinc-500">
-                          {b.day} · {b.time} · {b.barber} · R$ {b.total}
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => updateBookingStatus(b.id, 'confirmado')}
-                          className="border border-sky-500/40 bg-sky-500/10 px-2.5 py-1.5 font-mono-tech text-[10px] font-bold uppercase text-sky-300 hover:bg-sky-500 hover:text-zinc-950"
-                        >
-                          Confirmar
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => updateBookingStatus(b.id, 'concluido')}
-                          className="border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 font-mono-tech text-[10px] font-bold uppercase text-emerald-300 hover:bg-emerald-500 hover:text-zinc-950"
-                        >
-                          Concluir
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => updateBookingStatus(b.id, 'cancelado')}
-                          className="border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 font-mono-tech text-[10px] font-bold uppercase text-rose-300 hover:bg-rose-500 hover:text-white"
-                        >
-                          Cancelar
-                        </button>
-                      </div>
+                      <div className="mt-2 font-mono-tech text-2xl font-bold text-white">{k.value}</div>
+                      <div className="mt-0.5 text-[11px] text-zinc-500">{k.sub}</div>
                     </div>
                   ))}
                 </div>
-              </div>
 
-              {orders.length > 0 && (
                 <div className="border border-zinc-800 bg-zinc-950 p-5">
-                  <div className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
-                    Produtos Reservados pelos Clientes ({orders.length})
-                  </div>
-                  <div className="mt-3 divide-y divide-zinc-800">
-                    {orders.map((o) => (
-                      <div key={o.id} className="flex items-center justify-between py-3 text-xs">
-                        <div>
-                          <span className="font-bold text-white">{o.productName}</span>
-                          <span className="ml-2 text-zinc-400">· {o.customer} · R$ {o.price}</span>
-                        </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
+                    <div>
+                      <span className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
+                        Agenda ao Vivo ({bookings.length})
+                      </span>
+                      <p className="mt-0.5 text-[11px] text-zinc-500">
+                        Reservas feitas por clientes logados aparecem aqui na hora
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(['todos', 'pendente', 'confirmado', 'concluido', 'cancelado'] as const).map((st) => (
                         <button
+                          key={st}
                           type="button"
-                          onClick={() =>
-                            setOrders((prev) =>
-                              prev.map((x) => (x.id === o.id ? { ...x, status: 'retirado' } : x)),
-                            )
-                          }
-                          className={`border px-2.5 py-1 font-mono-tech text-[10px] uppercase ${
-                            o.status === 'retirado'
-                              ? 'border-emerald-500/40 text-emerald-300'
-                              : 'border-yellow-500/50 text-yellow-300 hover:bg-yellow-500 hover:text-zinc-950'
+                          onClick={() => setAgendaFilter(st)}
+                          className={`border px-2.5 py-1 font-mono-tech text-[10px] uppercase transition ${
+                            agendaFilter === st
+                              ? 'border-yellow-500 bg-yellow-500 font-bold text-zinc-950'
+                              : 'border-zinc-800 text-zinc-400 hover:border-zinc-600'
                           }`}
                         >
-                          {o.status === 'retirado' ? 'Retirado ✓' : 'Marcar Retirado'}
+                          {st}
                         </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 divide-y divide-zinc-800">
+                    {bookings
+                      .filter((b) => agendaFilter === 'todos' || b.status === agendaFilter)
+                      .map((b) => (
+                        <div
+                          key={b.id}
+                          className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
+                        >
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono-tech text-xs text-yellow-400">{b.code}</span>
+                              <span className="text-sm font-bold text-white">{b.customer}</span>
+                              <span
+                                className={`border px-2 py-0.5 font-mono-tech text-[10px] uppercase ${STATUS_BADGE[b.status]}`}
+                              >
+                                {b.status}
+                              </span>
+                            </div>
+                            <div className="mt-1 text-xs text-zinc-300">{b.services}</div>
+                            <div className="mt-0.5 font-mono-tech text-[11px] text-zinc-500">
+                              {b.day} · {b.time} · {b.barber} · R$ {b.total}
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => updateBookingStatus(b.id, 'confirmado')}
+                              className="border border-sky-500/40 bg-sky-500/10 px-2.5 py-1.5 font-mono-tech text-[10px] font-bold uppercase text-sky-300 hover:bg-sky-500 hover:text-zinc-950"
+                            >
+                              Confirmar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => updateBookingStatus(b.id, 'concluido')}
+                              className="border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 font-mono-tech text-[10px] font-bold uppercase text-emerald-300 hover:bg-emerald-500 hover:text-zinc-950"
+                            >
+                              Concluir
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => updateBookingStatus(b.id, 'cancelado')}
+                              className="border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 font-mono-tech text-[10px] font-bold uppercase text-rose-300 hover:bg-rose-500 hover:text-white"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    {bookings.filter((b) => agendaFilter === 'todos' || b.status === agendaFilter).length === 0 && (
+                      <div className="py-8 text-center font-mono-tech text-xs text-zinc-500">
+                        Nenhum agendamento com status &ldquo;{agendaFilter}&rdquo;.
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {adminTab === 'comissoes' && (
+              <div className="space-y-5">
+                <div className="border border-zinc-800 bg-zinc-950 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+                    <span className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
+                      Comissões por Barbeiro (50% sobre serviços)
+                    </span>
+                    <span className="text-[11px] text-zinc-500">Cálculo automático em tempo real</span>
+                  </div>
+                  <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                    {BARBERS.filter((br) => br.id !== 'any').map((br) => {
+                      const barberBookings = bookings.filter(
+                        (b) => b.barber === br.name && b.status !== 'cancelado',
+                      );
+                      const gross = barberBookings.reduce((acc, b) => acc + b.total, 0);
+                      const commission = Math.round(gross * 0.5);
+                      return (
+                        <div key={br.id} className="border border-zinc-800 bg-zinc-900/60 p-4">
+                          <div className="text-sm font-bold text-white">{br.name}</div>
+                          <div className="text-[11px] text-zinc-400">{br.role}</div>
+                          <div className="mt-4 space-y-1.5 border-t border-zinc-800 pt-3 font-mono-tech text-xs">
+                            <div className="flex justify-between text-zinc-400">
+                              <span>Atendimentos</span>
+                              <span className="text-white">{barberBookings.length}</span>
+                            </div>
+                            <div className="flex justify-between text-zinc-400">
+                              <span>Produção bruta</span>
+                              <span className="text-white">R$ {gross}</span>
+                            </div>
+                            <div className="flex justify-between border-t border-zinc-800 pt-2 font-bold text-emerald-400">
+                              <span>Comissão (50%)</span>
+                              <span>R$ {commission}</span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {adminTab === 'faturamento' && (
+              <div className="space-y-5">
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="border border-zinc-800 bg-zinc-950 p-4">
+                    <div className="font-mono-tech text-[10px] uppercase tracking-wider text-zinc-400">
+                      Receita da Agenda Ativa
+                    </div>
+                    <div className="mt-2 font-mono-tech text-2xl font-bold text-yellow-400">
+                      R$ {adminStats.revenue}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-zinc-500">Serviços agendados</div>
+                  </div>
+                  <div className="border border-zinc-800 bg-zinc-950 p-4">
+                    <div className="font-mono-tech text-[10px] uppercase tracking-wider text-zinc-400">
+                      Ticket Médio
+                    </div>
+                    <div className="mt-2 font-mono-tech text-2xl font-bold text-white">
+                      R$ {adminStats.total > 0 ? Math.round(adminStats.revenue / Math.max(1, bookings.filter((b) => b.status !== 'cancelado').length)) : 0}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-zinc-500">Por atendimento ativo</div>
+                  </div>
+                  <div className="border border-zinc-800 bg-zinc-950 p-4">
+                    <div className="font-mono-tech text-[10px] uppercase tracking-wider text-zinc-400">
+                      Recorrência Clube
+                    </div>
+                    <div className="mt-2 font-mono-tech text-2xl font-bold text-emerald-400">
+                      R$ {activePlan.price}/mês
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-zinc-500">{activePlan.name}</div>
+                  </div>
+                </div>
+
+                <DemoMiniChart
+                  title="Faturamento Semanal da Barbearia"
+                  subtitle="Serviços avulsos + assinaturas do Clube Black"
+                  accentBarClass="bg-yellow-400"
+                  dark
+                  data={[
+                    { label: 'Ter', value: 640, display: '640' },
+                    { label: 'Qua', value: 790, display: '790' },
+                    { label: 'Qui', value: 920, display: '920' },
+                    { label: 'Sex', value: 1480, display: '1.5k' },
+                    { label: 'Sáb', value: 1950, display: '1.9k' },
+                    { label: 'Dom', value: 510, display: '510' },
+                  ]}
+                />
+              </div>
+            )}
+
+            {adminTab === 'precos' && (
+              <div className="space-y-6">
+                <div className="border border-zinc-800 bg-zinc-950 p-5">
+                  <div className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
+                    Editor Rápido de Preços (atualiza na hora no site)
+                  </div>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {services.map((s) => (
+                      <div
+                        key={s.id}
+                        className="flex items-center justify-between gap-2 border border-zinc-800 bg-black p-3"
+                      >
+                        <div className="min-w-0">
+                          <div className="truncate text-xs font-bold text-white">{s.name}</div>
+                          <div className="font-mono-tech text-[10px] text-zinc-500">{s.duration} min</div>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="font-mono-tech text-xs text-zinc-500">R$</span>
+                          <input
+                            type="number"
+                            value={s.price}
+                            onChange={(e) => updateServicePrice(s.id, Number(e.target.value))}
+                            className="w-16 border border-zinc-700 bg-zinc-900 px-2 py-1 text-right font-mono-tech text-xs font-bold text-yellow-400 outline-none focus:border-yellow-500"
+                          />
+                        </div>
                       </div>
                     ))}
                   </div>
                 </div>
-              )}
 
-              <div className="border border-zinc-800 bg-zinc-950 p-5">
-                <div className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
-                  Editor Rápido de Preços (atualiza na hora no site)
-                </div>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {services.map((s) => (
-                    <div
-                      key={s.id}
-                      className="flex items-center justify-between gap-2 border border-zinc-800 bg-black p-3"
-                    >
-                      <div className="min-w-0">
-                        <div className="truncate text-xs font-bold text-white">{s.name}</div>
-                        <div className="font-mono-tech text-[10px] text-zinc-500">{s.duration} min</div>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <span className="font-mono-tech text-xs text-zinc-500">R$</span>
-                        <input
-                          type="number"
-                          value={s.price}
-                          onChange={(e) => updateServicePrice(s.id, Number(e.target.value))}
-                          className="w-16 border border-zinc-700 bg-zinc-900 px-2 py-1 text-right font-mono-tech text-xs font-bold text-yellow-400 outline-none focus:border-yellow-500"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-8">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
-                <div>
-                  <div className="font-mono-tech text-[11px] uppercase tracking-widest text-yellow-400">
-                    ÁREA DO CLIENTE · {session.email}
+                <div className="border border-zinc-800 bg-zinc-950 p-5">
+                  <div className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
+                    Produtos Reservados pelos Clientes ({orders.length})
                   </div>
-                  <h1 style={displayFont} className="mt-1 text-3xl font-bold uppercase text-white">
-                    Olá, Lucas Andrade
-                  </h1>
+                  {orders.length === 0 ? (
+                    <div className="mt-4 border border-dashed border-zinc-800 p-6 text-center text-xs text-zinc-500">
+                      Nenhum produto reservado no balcão ainda. Quando um cliente reservar pomada, óleo ou balm pelo site, aparecerá aqui.
+                    </div>
+                  ) : (
+                    <div className="mt-3 divide-y divide-zinc-800">
+                      {orders.map((o) => (
+                        <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs">
+                          <div>
+                            <span className="font-bold text-white">{o.productName}</span>
+                            <span className="ml-2 text-zinc-400">· {o.customer} · R$ {o.price}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOrders((prev) =>
+                                prev.map((x) => (x.id === o.id ? { ...x, status: 'retirado' } : x)),
+                              )
+                            }
+                            className={`border px-2.5 py-1 font-mono-tech text-[10px] uppercase ${
+                              o.status === 'retirado'
+                                ? 'border-emerald-500/40 text-emerald-300'
+                                : 'border-yellow-500/50 text-yellow-300 hover:bg-yellow-500 hover:text-zinc-950'
+                            }`}
+                          >
+                            {o.status === 'retirado' ? 'Retirado ✓' : 'Marcar Retirado'}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveView('public');
-                    setDrawerOpen(true);
-                  }}
-                  className="bg-yellow-500 px-5 py-2.5 font-mono-tech text-xs font-bold uppercase text-zinc-950 hover:bg-yellow-400"
-                >
-                  + Novo Agendamento
-                </button>
               </div>
-
+            )}
+          </DemoPortalLayout>
+        ) : (
+          <DemoPortalLayout
+            variant="dark"
+            badge={`ÁREA DO CLIENTE · ${session.email}`}
+            title="Olá, Lucas Andrade"
+            subtitle="Gerencie seu Clube de Assinatura, cartão fidelidade, horários agendados e reservas de produtos."
+            activeId={clientTab}
+            onSelect={(id) => setClientTab(id as typeof clientTab)}
+            onBackToSite={() => {
+              setActiveView('public');
+              setDrawerOpen(true);
+            }}
+            backLabel="+ Novo Agendamento"
+            items={[
+              { id: 'clube', label: 'Clube & Fidelidade', icon: Crown },
+              {
+                id: 'agendamentos',
+                label: 'Meus Agendamentos',
+                icon: Calendar,
+                badge: bookings.filter((b) => b.status === 'pendente' || b.status === 'confirmado').length,
+              },
+              { id: 'produtos', label: 'Produtos Reservados', icon: ShoppingBag, badge: orders.length },
+            ]}
+          >
+            {clientTab === 'clube' && (
               <div className="grid gap-5 md:grid-cols-2">
                 <div className="border border-yellow-500/40 bg-gradient-to-br from-zinc-900 to-black p-6">
                   <div className="flex items-center justify-between">
@@ -809,7 +900,9 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                   </div>
                 </div>
               </div>
+            )}
 
+            {clientTab === 'agendamentos' && (
               <div className="border border-zinc-800 bg-zinc-950 p-5">
                 <div className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
                   Meus Agendamentos ({bookings.length})
@@ -818,7 +911,7 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                   {bookings.map((b) => (
                     <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-xs">
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-mono-tech text-yellow-400">{b.code}</span>
                           <span className="font-bold text-white">{b.services}</span>
                           <span
@@ -844,12 +937,30 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                   ))}
                 </div>
               </div>
+            )}
 
-              {orders.length > 0 && (
-                <div className="border border-zinc-800 bg-zinc-950 p-5">
-                  <div className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
+            {clientTab === 'produtos' && (
+              <div className="border border-zinc-800 bg-zinc-950 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
                     Minhas Reservas de Produtos ({orders.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveView('public');
+                      setTimeout(() => scrollToSection('produtos'), 80);
+                    }}
+                    className="border border-yellow-500/50 px-3 py-1 font-mono-tech text-[10px] font-bold uppercase text-yellow-400 hover:bg-yellow-500 hover:text-zinc-950"
+                  >
+                    + Ver Catálogo
+                  </button>
+                </div>
+                {orders.length === 0 ? (
+                  <div className="mt-4 border border-dashed border-zinc-800 p-6 text-center text-xs text-zinc-500">
+                    Você ainda não reservou produtos para retirada no balcão. Clique em &ldquo;+ Ver Catálogo&rdquo; para reservar pomadas, óleos ou balms.
                   </div>
+                ) : (
                   <div className="mt-3 divide-y divide-zinc-800">
                     {orders.map((o) => (
                       <div key={o.id} className="flex items-center justify-between py-2.5 text-xs">
@@ -858,11 +969,11 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                       </div>
                     ))}
                   </div>
-                </div>
-              )}
-            </div>
-          )}
-        </main>
+                )}
+              </div>
+            )}
+          </DemoPortalLayout>
+        )
       ) : (
         <>
           {/* HERO */}

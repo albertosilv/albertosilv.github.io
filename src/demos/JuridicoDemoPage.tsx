@@ -29,6 +29,7 @@ import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
 import { type ChatThread, DemoChatPanel } from './DemoChatPanel';
 import { DemoMiniChart } from './DemoMiniChart';
+import { DemoPortalLayout } from './DemoPortalLayout';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
 import {
   type DemoNotification,
@@ -668,45 +669,36 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
         </div>
       </header>
 
-      {/* Dedicated Authenticated Screen vs Public Landing Screen */}
+      {/* Dedicated Authenticated Screen with Sidebar Menu */}
       {session && activeView === 'portal' ? (
-        <main className="min-h-[calc(100vh-140px)] bg-[#EFECE4] py-10">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span className="inline-block rounded-sm bg-[#0F1E36] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#E2C285] uppercase">
-                  {session.role === 'admin' ? 'Painel do Sócio / Contador' : 'Área do Cliente · Sigilo Protegido'}
-                </span>
-                <h2 className="mt-1.5 font-serif text-xl font-semibold text-[#0F1E36] sm:text-2xl">
-                  Olá, {session.name}
-                </h2>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {(
-                  [
-                    ['processos', `Processos (${cases.length})`],
-                    ['documentos', `Cofre & Guias (${docs.length})`],
-                    ['financeiro', 'Honorários'],
-                    ['chat', `Chat (${threads.reduce((s, t) => s + (session.role === 'admin' ? t.unreadByAdmin : t.unreadByClient), 0)} novas)`],
-                    ...(session.role === 'admin' ? [['triagens', `Triagens (${triages.length})`] as const] : []),
-                  ] as const
-                ).map(([k, label]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => setPortalTab(k)}
-                    className={`rounded-sm px-3 py-1.5 text-xs font-semibold transition ${
-                      portalTab === k
-                        ? 'bg-[#0F1E36] text-white'
-                        : 'border border-[#D8D0C1] bg-white text-[#0F1E36] hover:border-[#0F1E36]'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
+        <DemoPortalLayout
+          badge={session.role === 'admin' ? 'Painel Sócio / Contador' : 'Área do Cliente · Sigilo'}
+          title={session.name}
+          subtitle="Processos, cofre de guias, honorários e chat sigiloso"
+          variant="warm"
+          activeId={portalTab}
+          onSelect={(id) => setPortalTab(id as typeof portalTab)}
+          onBackToSite={() => setActiveView('public')}
+          backLabel="← Ver Site Público"
+          items={[
+            { id: 'processos', label: 'Processos', icon: Scale, badge: cases.length },
+            { id: 'documentos', label: 'Cofre & Guias', icon: FolderOpen, badge: docs.length },
+            { id: 'financeiro', label: 'Honorários', icon: Receipt },
+            {
+              id: 'chat',
+              label: 'Chat Sigiloso',
+              icon: MessageCircle,
+              badge:
+                threads.reduce(
+                  (s, t) => s + (session.role === 'admin' ? t.unreadByAdmin : t.unreadByClient),
+                  0,
+                ) || undefined,
+            },
+            ...(session.role === 'admin'
+              ? [{ id: 'triagens', label: 'Fila de Triagens', icon: FileText, badge: triages.length }]
+              : []),
+          ]}
+        >
 
             {portalTab === 'processos' && (
               <div className="mt-6 grid gap-5 lg:grid-cols-12">
@@ -997,8 +989,7 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
                 )}
               </div>
             )}
-          </div>
-        </main>
+        </DemoPortalLayout>
       ) : (
         <>
           {/* Hero Section */}

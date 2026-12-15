@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  BarChart3,
   Calendar,
   CheckCircle2,
   ChefHat,
   Clock,
   Flame,
+  LayoutGrid,
   MapPin,
   MessageCircle,
   Minus,
@@ -21,6 +23,7 @@ import {
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoMiniChart } from './DemoMiniChart';
+import { DemoPortalLayout } from './DemoPortalLayout';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
 import { DemoRoleBar, DemoToast } from './DemoRoleBar';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
@@ -206,6 +209,8 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
   const [bag, setBag] = useState<BagEntry[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
   const [kdsOpen, setKdsOpen] = useState(false);
+  const [kdsTab, setKdsTab] = useState<'kds' | 'mesas' | 'faturamento'>('kds');
+  const [kdsFilter, setKdsFilter] = useState<'all' | OrderStage>('all');
 
   // Pizza Half-and-Half Builder
   const [pizzaModalOpen, setPizzaModalOpen] = useState(false);
@@ -467,88 +472,211 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
         </div>
       </header>
 
-      {/* Dedicated Kitchen KDS & Order Tracker Screen vs Public Menu Screen */}
+      {/* Dedicated Kitchen KDS, Table Management & Revenue Screens with Sidebar */}
       {kdsOpen ? (
-        <main className="min-h-[calc(100vh-140px)] bg-[#241214] py-10 text-[#FAF6F0]">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span className="rounded-full bg-[#3D5A45] px-2.5 py-0.5 text-[10px] font-bold uppercase">
-                  Gestor de Pedidos (KDS) &amp; Rastreio Ao Vivo
-                </span>
-                <h2 className="mt-1 font-serif text-xl font-bold">Pedidos em andamento</h2>
+        <DemoPortalLayout
+          badge="Gestor Saipos / TagMe"
+          title={client.nome}
+          subtitle="Operação da cozinha, salão e faturamento"
+          variant="wine"
+          activeId={kdsTab}
+          onSelect={(id) => setKdsTab(id as typeof kdsTab)}
+          onBackToSite={() => setKdsOpen(false)}
+          backLabel="← Voltar ao Cardápio"
+          items={[
+            { id: 'kds', label: 'Pedidos Cozinha (KDS)', icon: ChefHat, badge: orders.length },
+            {
+              id: 'mesas',
+              label: 'Salão & Fila',
+              icon: LayoutGrid,
+              badge: tables.filter((t) => t.status !== 'livre').length,
+            },
+            { id: 'faturamento', label: 'Faturamento', icon: BarChart3 },
+          ]}
+        >
+          {kdsTab === 'kds' && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-serif text-xl font-bold text-white">Pedidos na Cozinha (KDS)</h3>
+                  <p className="text-xs text-[#DFD2BC]">
+                    Avance a etapa para atualizar automaticamente o rastreio do cliente.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {(['all', 0, 1, 2, 3] as const).map((st) => (
+                    <button
+                      key={String(st)}
+                      type="button"
+                      onClick={() => setKdsFilter(st)}
+                      className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                        kdsFilter === st
+                          ? 'bg-amber-400 text-[#241214]'
+                          : 'border border-white/15 text-[#DFD2BC] hover:bg-white/10'
+                      }`}
+                    >
+                      {st === 'all' ? `Todos (${orders.length})` : ORDER_STAGES[st]}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <button type="button" onClick={() => setKdsOpen(false)} className="text-xs text-[#D6C3B5] underline">
-                Fechar painel
-              </button>
-            </div>
 
-            <div className="mt-4 grid gap-3 md:grid-cols-2">
-              {orders.map((order) => (
-                <div key={order.id} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-amber-300">
-                      {order.id} · {order.time} · {order.mode}
-                    </span>
-                    <span className="rounded-full bg-[#3D5A45] px-2.5 py-0.5 text-[10px] font-bold">
-                      {ORDER_STAGES[order.stage]}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 text-sm font-bold">{order.customer}</div>
-                  <p className="mt-0.5 text-xs text-[#DFD2BC]">{order.itemsSummary}</p>
+              <div className="grid gap-3 md:grid-cols-2">
+                {orders
+                  .filter((o) => kdsFilter === 'all' || o.stage === kdsFilter)
+                  .map((order) => (
+                    <div key={order.id} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-xs font-bold text-amber-300">
+                          {order.id} · {order.time} · {order.mode}
+                        </span>
+                        <span className="rounded-full bg-[#3D5A45] px-2.5 py-0.5 text-[10px] font-bold">
+                          {ORDER_STAGES[order.stage]}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 text-sm font-bold">{order.customer}</div>
+                      <p className="mt-0.5 text-xs text-[#DFD2BC]">{order.itemsSummary}</p>
 
-                  {/* 4-step progress bar */}
-                  <div className="mt-3 grid grid-cols-4 gap-1">
-                    {ORDER_STAGES.map((st, idx) => (
-                      <div key={st} className="text-center">
-                        <div className={`h-1.5 rounded-full ${idx <= order.stage ? 'bg-amber-400' : 'bg-white/15'}`} />
-                        <div className={`mt-1 text-[9px] ${idx <= order.stage ? 'text-white font-semibold' : 'text-white/40'}`}>
-                          {st}
+                      <div className="mt-3 grid grid-cols-4 gap-1">
+                        {ORDER_STAGES.map((st, idx) => (
+                          <div key={st} className="text-center">
+                            <div className={`h-1.5 rounded-full ${idx <= order.stage ? 'bg-amber-400' : 'bg-white/15'}`} />
+                            <div className={`mt-1 text-[9px] ${idx <= order.stage ? 'font-semibold text-white' : 'text-white/40'}`}>
+                              {st}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-xs">
+                        <span className="font-bold text-amber-300">
+                          {formatMoney(order.total)} · {order.payment}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              notify(`Comanda ${order.id} enviada para impressão.`);
+                              window.print();
+                            }}
+                            className="rounded-full border border-white/25 px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-white/10"
+                          >
+                            Imprimir
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => cancelKitchenOrder(order.id)}
+                            className="rounded-full border border-rose-400/40 px-2.5 py-1 text-[10px] font-semibold text-rose-300 hover:bg-rose-500/20"
+                          >
+                            Cancelar
+                          </button>
+                          {order.stage < 3 && (
+                            <button
+                              type="button"
+                              onClick={() => advanceOrderStage(order.id)}
+                              className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-bold text-[#241214]"
+                            >
+                              <span>Avançar</span>
+                              <ArrowRight className="h-3 w-3" />
+                            </button>
+                          )}
                         </div>
                       </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-xs">
-                    <span className="font-bold text-amber-300">{formatMoney(order.total)} · {order.payment}</span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          notify(`Comanda ${order.id} enviada para impressão.`);
-                          window.print();
-                        }}
-                        className="rounded-full border border-white/25 px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-white/10"
-                      >
-                        Imprimir Comanda
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => cancelKitchenOrder(order.id)}
-                        className="rounded-full border border-rose-400/40 px-2.5 py-1 text-[10px] font-semibold text-rose-300 hover:bg-rose-500/20"
-                      >
-                        Cancelar
-                      </button>
-                      {order.stage < 3 && (
-                        <button
-                          type="button"
-                          onClick={() => advanceOrderStage(order.id)}
-                          className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-bold text-[#241214]"
-                        >
-                          <span>Avançar</span>
-                          <ArrowRight className="h-3 w-3" />
-                        </button>
-                      )}
                     </div>
+                  ))}
+              </div>
+            </div>
+          )}
+
+          {kdsTab === 'mesas' && (
+            <div className="space-y-5">
+              <div>
+                <h3 className="font-serif text-xl font-bold text-white">Gestão de Salão &amp; Mesas</h3>
+                <p className="text-xs text-[#DFD2BC]">
+                  Clique em qualquer mesa para alternar entre Livre e Ocupada — sincronizado em tempo real com o site.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {tables.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      if (t.status === 'livre') {
+                        setTables((prev) =>
+                          prev.map((x) => (x.id === t.id ? { ...x, status: 'ocupada', guest: 'Walk-in' } : x)),
+                        );
+                        notify(`Mesa ${t.id} marcada como ocupada.`);
+                      } else {
+                        freeTable(t.id);
+                      }
+                    }}
+                    className={`rounded-2xl border p-4 text-left transition ${
+                      t.status === 'livre'
+                        ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/25'
+                        : 'border-amber-400/40 bg-amber-500/15 text-amber-100 hover:bg-amber-500/25'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-sm font-extrabold">{t.id}</span>
+                      <span className="text-[10px] font-bold uppercase">{t.zone}</span>
+                    </div>
+                    <div className="mt-2 text-xs">{t.seats} lugares</div>
+                    <div className="mt-1 text-[11px] font-bold">
+                      {t.status === 'livre' ? 'Livre (clicar p/ ocupar)' : `Liberar ${t.id} (${t.guest || t.status})`}
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+                <div>
+                  <div className="text-xs font-bold text-amber-300 uppercase">Fila de Espera Digital</div>
+                  <div className="mt-0.5 text-sm font-semibold text-white">
+                    {waitlistCount} grupo(s) aguardando (~{waitlistCount * 10} min)
                   </div>
                 </div>
-              ))}
+                <button
+                  type="button"
+                  disabled={waitlistCount === 0}
+                  onClick={() => {
+                    setWaitlistCount((c) => Math.max(0, c - 1));
+                    notify('Próximo grupo da fila chamado para o salão!');
+                  }}
+                  className="rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-[#241214] disabled:opacity-40"
+                >
+                  Chamar próximo da fila
+                </button>
+              </div>
             </div>
+          )}
 
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {kdsTab === 'faturamento' && (
+            <div className="space-y-5">
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <div className="text-[11px] font-bold text-amber-300 uppercase">Faturamento do Turno</div>
+                  <div className="mt-1 font-serif text-2xl font-bold text-white">
+                    {formatMoney(orders.reduce((s, o) => s + o.total, 0))}
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <div className="text-[11px] font-bold text-amber-300 uppercase">Ticket Médio</div>
+                  <div className="mt-1 font-serif text-2xl font-bold text-white">
+                    {formatMoney(orders.length ? orders.reduce((s, o) => s + o.total, 0) / orders.length : 0)}
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <div className="text-[11px] font-bold text-emerald-300 uppercase">Economia vs iFood (~25%)</div>
+                  <div className="mt-1 font-serif text-2xl font-bold text-emerald-300">
+                    {formatMoney(orders.reduce((s, o) => s + o.total, 0) * 0.25)}
+                  </div>
+                </div>
+              </div>
+
               <DemoMiniChart
                 title="Faturamento Delivery Próprio (Semana)"
-                subtitle={`Turno atual: ${formatMoney(orders.reduce((s, o) => s + o.total, 0))} · 0% taxa de marketplace`}
+                subtitle="0% comissão de marketplace · canal próprio"
                 accentBarClass="bg-amber-400"
                 dark
                 data={[
@@ -560,43 +688,9 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
                   { label: 'Dom', value: 5140, display: '5.1k' },
                 ]}
               />
-              <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-5">
-                <div>
-                  <div className="text-xs font-bold tracking-wider text-amber-300 uppercase">Resumo do Turno</div>
-                  <div className="mt-2 font-serif text-3xl font-bold text-white">
-                    {formatMoney(orders.reduce((s, o) => s + o.total, 0))}
-                  </div>
-                  <p className="mt-1 text-xs text-[#DFD2BC]">
-                    {orders.length} pedidos ativos no KDS · Economia estimada de ~25% em taxas frente a apps terceiros.
-                  </p>
-                </div>
-                <div className="mt-4 border-t border-white/10 pt-3">
-                  <div className="text-[10px] font-bold tracking-wider text-amber-300 uppercase">
-                    Mesas Ocupadas / Reservadas (Clique para liberar)
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {tables.filter((t) => t.status !== 'livre').length === 0 ? (
-                      <span className="text-[11px] text-[#D6C3B5]">Todas as mesas estão livres.</span>
-                    ) : (
-                      tables
-                        .filter((t) => t.status !== 'livre')
-                        .map((t) => (
-                          <button
-                            key={t.id}
-                            type="button"
-                            onClick={() => freeTable(t.id)}
-                            className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 text-[10px] font-bold text-amber-200 hover:bg-amber-400 hover:text-[#241214]"
-                          >
-                            Liberar {t.id} ({t.guest || t.status})
-                          </button>
-                        ))
-                    )}
-                  </div>
-                </div>
-              </div>
             </div>
-          </div>
-        </main>
+          )}
+        </DemoPortalLayout>
       ) : (
         <>
           {/* Hero */}
