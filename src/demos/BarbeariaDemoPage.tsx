@@ -24,7 +24,9 @@ import {
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
+import { DemoMiniChart } from './DemoMiniChart';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
+import { DemoRoleBar, type QuickRoleView } from './DemoRoleBar';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
 interface BarbeariaDemoPageProps {
@@ -372,6 +374,27 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
         bottomOffsetClass="bottom-20 md:bottom-4"
       />
 
+      <DemoRoleBar
+        currentView={activeView === 'portal' && session ? (session.role === 'admin' ? 'admin' : 'client') : 'public'}
+        onSelectView={(v: QuickRoleView) => {
+          if (v === 'public') {
+            setActiveView('public');
+            return;
+          }
+          setSession({
+            role: v,
+            name: v === 'admin' ? `Gestor · ${client.nome}` : 'Lucas Andrade (Cliente)',
+            email: v === 'admin' ? 'admin@demo.com' : 'cliente@demo.com',
+          });
+          setActiveView('portal');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        publicLabel="Site & Cardápio"
+        clientLabel="Área Cliente"
+        adminLabel="Painel & Comissões"
+        dark
+      />
+
       {toast && (
         <div className="fixed top-16 right-4 z-[90] flex max-w-sm items-center gap-2.5 border border-emerald-500/50 bg-zinc-950/95 px-4 py-3 text-xs font-semibold text-emerald-300 shadow-2xl backdrop-blur-md">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
@@ -534,6 +557,21 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                   })}
                 </div>
               </div>
+
+              <DemoMiniChart
+                title="Faturamento Semanal da Barbearia"
+                subtitle="Serviços avulsos + assinaturas do Clube Black"
+                accentBarClass="bg-yellow-400"
+                dark
+                data={[
+                  { label: 'Ter', value: 640, display: '640' },
+                  { label: 'Qua', value: 790, display: '790' },
+                  { label: 'Qui', value: 920, display: '920' },
+                  { label: 'Sex', value: 1480, display: '1.5k' },
+                  { label: 'Sáb', value: 1950, display: '1.9k' },
+                  { label: 'Dom', value: 510, display: '510' },
+                ]}
+              />
 
               <div className="border border-zinc-800 bg-zinc-950 p-5">
                 <div className="flex items-center justify-between border-b border-zinc-800 pb-3">

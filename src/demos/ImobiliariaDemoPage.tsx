@@ -23,7 +23,10 @@ import {
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
+import { type ChatMessage, DemoChatPanel } from './DemoChatPanel';
+import { DemoMiniChart } from './DemoMiniChart';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
+import { DemoRoleBar, DemoToast, type QuickRoleView } from './DemoRoleBar';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
 interface ImobiliariaDemoPageProps {
@@ -137,8 +140,11 @@ const INITIAL_PROPERTIES: PropertyItem[] = [
 ];
 
 const INITIAL_DEALS: CrmDeal[] = [
+  { id: 'd0', clientName: 'Fernanda Lins', propertyTitle: 'Horizonte Prime Business', stage: 'Novo Lead', detail: 'Solicitou tabela de salas comerciais' },
   { id: 'd1', clientName: 'Mariana Costa', propertyTitle: 'Residencial Reserva do Mirante', stage: 'Visita Agendada', detail: 'Visita Amanhã às 10:00', dateTime: 'Amanhã 10:00' },
   { id: 'd2', clientName: 'Carlos Henrique', propertyTitle: 'Casa Contemporânea em Condomínio', stage: 'Proposta', detail: 'Proposta R$ 1.090.000 (Financiamento + FGTS)' },
+  { id: 'd3', clientName: 'Rafael & Camila', propertyTitle: 'Loft Moderno Mobiliado', stage: 'Proposta', detail: 'Locação anual · Análise cadastral' },
+  { id: 'd4', clientName: 'Dr. Bruno Medeiros', propertyTitle: 'Residencial Reserva do Mirante', stage: 'Fechado', detail: 'Unidade 1402 · Contrato assinado' },
 ];
 
 const CRM_STAGES: CrmStage[] = ['Novo Lead', 'Visita Agendada', 'Proposta', 'Fechado'];
@@ -163,6 +169,46 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
   const [session, setSession] = useState<DemoSession | null>(null);
   const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
   const [authOpen, setAuthOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [chatMsgs, setChatMsgs] = useState<ChatMessage[]>([
+    { id: 'im-1', sender: 'admin', author: 'Corretor · Horizonte', text: 'Olá! Posso enviar a simulação de financiamento ou agendar sua visita no decorado?', time: '10:05' },
+  ]);
+
+  function notify(msg: string) {
+    setToast(msg);
+    window.setTimeout(() => setToast(null), 3000);
+  }
+
+  function handleQuickRole(view: QuickRoleView) {
+    if (view === 'public') {
+      setActiveView('public');
+      return;
+    }
+    setSession({
+      role: view,
+      name: view === 'admin' ? `Gestor CRM · ${client.nome}` : 'Lucas Andrade (Comprador)',
+      email: view === 'admin' ? 'crm@demo.com' : 'cliente@demo.com',
+    });
+    setActiveView('portal');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetDemo() {
+    window.localStorage.removeItem(STORAGE_KEY);
+    setProperties(INITIAL_PROPERTIES);
+    setDeals(INITIAL_DEALS);
+    notify('CRM e vitrine restaurados para o estado inicial.');
+  }
+
+  function sendChatMessage(text: string) {
+    const role = session?.role === 'admin' ? 'admin' : 'client';
+    const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    setChatMsgs((prev) => [
+      ...prev,
+      { id: `im-${Date.now()}`, sender: role, author: role === 'admin' ? 'Corretor · Horizonte' : 'Lucas Andrade', text, time },
+    ]);
+    notify('Mensagem enviada no chat.');
+  }
 
   const [properties, setProperties] = useState<PropertyItem[]>(INITIAL_PROPERTIES);
   const [deals, setDeals] = useState<CrmDeal[]>(() => {
@@ -300,6 +346,7 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
         return { ...d, stage: next };
       }),
     );
+    notify('Lead movido para a próxima coluna do funil!');
   }
 
   function handleAddProperty(e: React.FormEvent) {
@@ -327,6 +374,7 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
       ...prev,
     ]);
     setNewPropTitle('');
+    notify('Novo empreendimento publicado na vitrine ao vivo!');
   }
 
   function handleLeadSubmit(e: React.FormEvent) {
@@ -352,6 +400,17 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
         isProspectMode={client.isProspectMode}
         onNavigate={onNavigate}
       />
+
+      <DemoRoleBar
+        currentView={activeView === 'portal' && session ? (session.role === 'admin' ? 'admin' : 'client') : 'public'}
+        onSelectView={handleQuickRole}
+        publicLabel="Vitrine Pública"
+        clientLabel="Portal Comprador"
+        adminLabel="CRM Corretor"
+        onReset={resetDemo}
+      />
+
+      <DemoToast message={toast} />
 
       <DemoAuthModal
         open={authOpen}
@@ -565,6 +624,33 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
                     </div>
                   </div>
                 </div>
+
+                {/* VGV Mini Chart + Broker Chat */}
+                <div className="grid gap-4 md:grid-cols-2">
+                  <DemoMiniChart
+                    title="VGV Negociado por Mês (R$ milhões)"
+                    subtitle="Volume geral de vendas & propostas no CRM"
+                    accentBarClass="bg-[#C2593F]"
+                    data={[
+                      { label: 'Jul', value: 18, display: '1.8M' },
+                      { label: 'Ago', value: 24, display: '2.4M' },
+                      { label: 'Set', value: 21, display: '2.1M' },
+                      { label: 'Out', value: 29, display: '2.9M' },
+                      { label: 'Nov', value: 34, display: '3.4M' },
+                      { label: 'Dez', value: 41, display: '4.1M' },
+                    ]}
+                  />
+                  <DemoChatPanel
+                    role="admin"
+                    messages={chatMsgs}
+                    onSend={sendChatMessage}
+                    title="Chat Direto · Comprador"
+                    subtitle="Atendimento integrado ao CRM"
+                    quickReplies={['Tabela atualizada enviada!', 'Visita confirmada no decorado.', 'Aceitamos FGTS na entrada.']}
+                    accentBg="bg-[#C2593F]"
+                    surfaceBg="bg-white"
+                  />
+                </div>
               </div>
             ) : (
               <div className="mt-5 grid gap-4 md:grid-cols-2">
@@ -584,12 +670,16 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
                     ))}
                   </div>
                 </div>
-                <div className="rounded-xl border border-zinc-200 bg-white p-4">
-                  <div className="text-xs font-bold text-zinc-900 uppercase">Dica do Portal</div>
-                  <p className="mt-2 text-xs leading-relaxed text-zinc-600">
-                    Clique em qualquer imóvel na vitrine abaixo para <strong>agendar visita na agenda real do corretor</strong> ou enviar uma <strong>proposta formal</strong> — tudo sincroniza com o CRM Kanban do Corretor!
-                  </p>
-                </div>
+                <DemoChatPanel
+                  role="client"
+                  messages={chatMsgs}
+                  onSend={sendChatMessage}
+                  title={`Falar com Corretor · ${client.nome}`}
+                  subtitle="Tire dúvidas sobre plantas, FGTS e visitas"
+                  quickReplies={['Qual o valor do condomínio?', 'Aceita FGTS na entrada?', 'Posso visitar amanhã?']}
+                  accentBg="bg-[#C2593F]"
+                  surfaceBg="bg-white"
+                />
               </div>
             )}
           </div>

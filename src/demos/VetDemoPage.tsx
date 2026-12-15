@@ -23,6 +23,7 @@ import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
 import { DemoChatPanel, type ChatMessage } from './DemoChatPanel';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
+import { DemoRoleBar, type QuickRoleView } from './DemoRoleBar';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
 interface VetDemoPageProps {
@@ -399,6 +400,26 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
         clientName={client.nome}
         isProspectMode={client.isProspectMode}
         onNavigate={onNavigate}
+      />
+
+      <DemoRoleBar
+        currentView={activeView === 'portal' && session ? (session.role === 'admin' ? 'admin' : 'client') : 'public'}
+        onSelectView={(v: QuickRoleView) => {
+          if (v === 'public') {
+            setActiveView('public');
+            return;
+          }
+          setSession({
+            role: v,
+            name: v === 'admin' ? `Dra. Larissa Souza (${client.nome})` : 'Lucas Andrade (Tutor)',
+            email: v === 'admin' ? 'vet@demo.com' : 'tutor@demo.com',
+          });
+          setActiveView('portal');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        publicLabel="Site Público"
+        clientLabel="Portal Tutor"
+        adminLabel="Painel Clínica & Kanban"
       />
 
       {toast && (

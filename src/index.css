@@ -152,3 +152,18 @@
     animation: none;
   }
 }
+
+/* Clean print styling for prescriptions, vaccine cards, kitchen tickets & contracts */
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print,
+  button[aria-label="Fechar faixa de prévia"] {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

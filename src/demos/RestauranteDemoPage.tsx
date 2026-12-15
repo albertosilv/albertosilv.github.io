@@ -20,7 +20,9 @@ import {
   X,
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
+import { DemoMiniChart } from './DemoMiniChart';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
+import { DemoRoleBar, DemoToast } from './DemoRoleBar';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
 interface RestauranteDemoPageProps {
@@ -150,7 +152,40 @@ const INITIAL_TABLES: TableSpot[] = [
   { id: 'M8', seats: 8, zone: 'Salão', status: 'livre' },
 ];
 
-const STORAGE_KEY = 'demo-restaurante-kds-v1';
+const INITIAL_KDS_ORDERS: KitchenOrder[] = [
+  {
+    id: '#4084',
+    time: '20:02',
+    customer: 'Juliana Medeiros',
+    mode: 'Delivery',
+    itemsSummary: '1x Bife Ancho na Parrilla (400g), 1x Tiramisù Clássico',
+    total: 130,
+    payment: 'Pix',
+    stage: 0,
+  },
+  {
+    id: '#4082',
+    time: '19:45',
+    customer: 'Pedro Henrique',
+    mode: 'Delivery',
+    itemsSummary: '1x Pizza Meio-a-Meio (Margherita / Parma) + Borda Catupiry',
+    total: 92,
+    payment: 'Pix',
+    stage: 1,
+  },
+  {
+    id: '#4079',
+    time: '19:22',
+    customer: 'Marcos Lima',
+    mode: 'Retirada',
+    itemsSummary: '2x Pizza Calabresa Artesanal',
+    total: 124,
+    payment: 'Cartão',
+    stage: 2,
+  },
+];
+
+const STORAGE_KEY = 'demo-restaurante-kds-v2';
 
 function formatMoney(v: number): string {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -191,19 +226,21 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
     } catch {
       // ignore
     }
-    return [
-      {
-        id: '#4082',
-        time: '19:45',
-        customer: 'Pedro Henrique',
-        mode: 'Delivery',
-        itemsSummary: '1x Pizza Meio-a-Meio (Margherita / Parma) + Borda Catupiry',
-        total: 92,
-        payment: 'Pix',
-        stage: 1,
-      },
-    ];
+    return INITIAL_KDS_ORDERS;
   });
+  const [toast, setToast] = useState<string | null>(null);
+
+  function notify(msg: string) {
+    setToast(msg);
+    window.setTimeout(() => setToast(null), 3000);
+  }
+
+  function resetDemo() {
+    window.localStorage.removeItem(STORAGE_KEY);
+    setOrders(INITIAL_KDS_ORDERS);
+    setTables(INITIAL_TABLES);
+    notify('KDS e mapa de mesas restaurados.');
+  }
 
   useEffect(() => {
     try {
@@ -295,6 +332,7 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
     setOrders((prev) =>
       prev.map((o) => (o.id === id && o.stage < 3 ? { ...o, stage: (o.stage + 1) as OrderStage } : o)),
     );
+    notify(`Status do pedido ${id} atualizado na cozinha e no cliente!`);
   }
 
   function handleTableReservation(e: React.FormEvent) {
@@ -326,6 +364,20 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
         isProspectMode={client.isProspectMode}
         onNavigate={onNavigate}
       />
+
+      <DemoRoleBar
+        currentView={kdsOpen ? 'admin' : 'public'}
+        onSelectView={(v) => {
+          setKdsOpen(v === 'admin');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        publicLabel="Cardápio & Mesas"
+        adminLabel={`Painel Cozinha KDS (${orders.length})`}
+        hideClient
+        onReset={resetDemo}
+      />
+
+      <DemoToast message={toast} />
 
       {/* Warm Gastronomic Header */}
       <header className="sticky top-0 z-40 border-b border-[#E8DEC8] bg-[#FAF6F0]/95 backdrop-blur-md">
@@ -432,19 +484,59 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
 
                   <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-xs">
                     <span className="font-bold text-amber-300">{formatMoney(order.total)} · {order.payment}</span>
-                    {order.stage < 3 && (
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => advanceOrderStage(order.id)}
-                        className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-bold text-[#241214]"
+                        onClick={() => {
+                          notify(`Comanda ${order.id} enviada para impressão.`);
+                          window.print();
+                        }}
+                        className="rounded-full border border-white/25 px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-white/10"
                       >
-                        <span>Avançar etapa</span>
-                        <ArrowRight className="h-3 w-3" />
+                        Imprimir Comanda
                       </button>
-                    )}
+                      {order.stage < 3 && (
+                        <button
+                          type="button"
+                          onClick={() => advanceOrderStage(order.id)}
+                          className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-bold text-[#241214]"
+                        >
+                          <span>Avançar</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}
+            </div>
+
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
+              <DemoMiniChart
+                title="Faturamento Delivery Próprio (Semana)"
+                subtitle={`Turno atual: ${formatMoney(orders.reduce((s, o) => s + o.total, 0))} · 0% taxa de marketplace`}
+                accentBarClass="bg-amber-400"
+                dark
+                data={[
+                  { label: 'Ter', value: 1850, display: '1.8k' },
+                  { label: 'Qua', value: 2240, display: '2.2k' },
+                  { label: 'Qui', value: 2910, display: '2.9k' },
+                  { label: 'Sex', value: 4680, display: '4.7k' },
+                  { label: 'Sáb', value: 5820, display: '5.8k' },
+                  { label: 'Dom', value: 5140, display: '5.1k' },
+                ]}
+              />
+              <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-5">
+                <div>
+                  <div className="text-xs font-bold tracking-wider text-amber-300 uppercase">Resumo do Turno</div>
+                  <div className="mt-2 font-serif text-3xl font-bold text-white">
+                    {formatMoney(orders.reduce((s, o) => s + o.total, 0))}
+                  </div>
+                  <p className="mt-1 text-xs text-[#DFD2BC]">
+                    {orders.length} pedidos ativos no KDS · Economia estimada de ~25% em taxas frente a apps terceiros.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </main>

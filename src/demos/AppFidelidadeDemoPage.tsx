@@ -111,6 +111,12 @@ export function AppFidelidadeDemoPage({ params, onNavigate }: AppFidelidadeDemoP
     },
   ]);
   const [chatInput, setChatInput] = useState('');
+  const [ratingScore, setRatingScore] = useState<number>(0);
+
+  function cancelAppointment(id: string) {
+    setAppointments((prev) => prev.filter((a) => a.id !== id));
+    triggerPush('Horário cancelado', 'A vaga foi liberada na agenda da equipe.');
+  }
 
   useEffect(() => {
     try {
@@ -663,11 +669,49 @@ export function AppFidelidadeDemoPage({ params, onNavigate }: AppFidelidadeDemoP
                             {a.date} · {a.time} · {a.pro}
                           </div>
                         </div>
-                        <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => cancelAppointment(a.id)}
+                            className="rounded-lg border border-rose-500/40 px-2 py-1 text-[10px] font-semibold text-rose-400 hover:bg-rose-500/10"
+                          >
+                            Cancelar
+                          </button>
+                          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                        </div>
                       </div>
                     ))}
                   </div>
                 )}
+              </div>
+
+              {/* Post-service 5-star quick rating */}
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
+                <div className="text-xs font-bold text-white">Avalie seu último atendimento</div>
+                <div className="mt-2.5 flex items-center gap-2">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => {
+                        setRatingScore(n);
+                        triggerPush('Obrigado pela avaliação! ⭐', `Você avaliou a ${client.nome} com ${n}/5 estrelas.`);
+                      }}
+                      className="p-1 transition hover:scale-110"
+                    >
+                      <Star
+                        className={`h-5 w-5 ${
+                          n <= ratingScore ? 'fill-amber-400 text-amber-400' : 'text-zinc-600'
+                        }`}
+                      />
+                    </button>
+                  ))}
+                  {ratingScore > 0 && (
+                    <span className="ml-1 text-[11px] font-semibold text-emerald-400">
+                      {ratingScore}/5 enviado ✓
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           )}

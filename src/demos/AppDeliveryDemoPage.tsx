@@ -276,6 +276,7 @@ export function AppDeliveryDemoPage({ params, onNavigate }: AppDeliveryDemoPageP
     if (cart.length === 0) return;
     const orderNumber = `#${Math.floor(1000 + Math.random() * 9000)}`;
     const summary = cart.map((c) => `${c.qty}x ${c.item.name}`).join(', ');
+    const earnedCashback = Math.max(1, Math.round(cartTotal * 0.05 * 100) / 100);
     const newOrder: DeliveryOrder = {
       id: orderNumber,
       createdAt: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
@@ -293,7 +294,7 @@ export function AppDeliveryDemoPage({ params, onNavigate }: AppDeliveryDemoPageP
     setTab('orders');
     triggerPush(
       `${client.nome} · Pedido ${orderNumber}`,
-      'Pedido confirmado! A cozinha já recebeu e iniciou o preparo.',
+      `Pedido confirmado! Você ganhou ${formatMoney(earnedCashback)} de cashback na carteira.`,
     );
   }
 
@@ -636,13 +637,21 @@ export function AppDeliveryDemoPage({ params, onNavigate }: AppDeliveryDemoPageP
 
           {tab === 'profile' && (
             <div className="p-4">
-              <div className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 text-sm font-extrabold text-orange-700">
-                  CL
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 text-sm font-extrabold text-orange-700">
+                    CL
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-zinc-900">Cliente Demo</div>
+                    <div className="text-xs text-zinc-500">{client.cidade}</div>
+                  </div>
                 </div>
-                <div>
-                  <div className="text-sm font-bold text-zinc-900">Cliente Demo</div>
-                  <div className="text-xs text-zinc-500">{client.cidade}</div>
+                <div className="rounded-xl bg-emerald-50 px-3 py-1.5 text-right">
+                  <div className="text-[10px] font-bold text-emerald-700 uppercase">Cashback</div>
+                  <div className="text-sm font-extrabold text-emerald-700">
+                    {formatMoney(12.5 + orders.reduce((s, o) => s + o.total * 0.05, 0))}
+                  </div>
                 </div>
               </div>
 

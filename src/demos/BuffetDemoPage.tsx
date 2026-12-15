@@ -20,6 +20,7 @@ import {
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
+import { DemoRoleBar, DemoToast, type QuickRoleView } from './DemoRoleBar';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
 interface BuffetDemoPageProps {
@@ -182,13 +183,35 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
   const [newGuestName, setNewGuestName] = useState('');
   const [pendingQuotes, setPendingQuotes] = useState([
     { id: 'ORC-201', host: 'Juliana & Mateus', event: 'Casamento', date: '17/01/2027', guests: 180, total: 'R$ 34.200', status: 'Pendente' as 'Pendente' | 'Aprovado' },
+    { id: 'ORC-202', host: 'Família Cavalcante', event: 'Debutante / 15 Anos', date: '24/01/2027', guests: 140, total: 'R$ 26.800', status: 'Pendente' as 'Pendente' | 'Aprovado' },
   ]);
+  const [toast, setToast] = useState<string | null>(null);
+
+  function notify(msg: string) {
+    setToast(msg);
+    window.setTimeout(() => setToast(null), 3000);
+  }
+
+  function handleQuickRole(view: QuickRoleView) {
+    if (view === 'public') {
+      setActiveView('public');
+      return;
+    }
+    setSession({
+      role: view,
+      name: view === 'admin' ? `Gestão · ${client.nome}` : 'Anfitrião · Casamento 2027',
+      email: view === 'admin' ? 'gestao@demo.com' : 'anfitriao@demo.com',
+    });
+    setActiveView('portal');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   function addGuest(e: React.FormEvent) {
     e.preventDefault();
     if (!newGuestName.trim()) return;
     setGuestList((prev) => [{ id: `g-${Date.now()}`, name: newGuestName.trim(), confirmed: true }, ...prev]);
     setNewGuestName('');
+    notify('Convidado adicionado à lista RSVP!');
   }
 
   function approveQuote(id: string, date: string) {
@@ -196,6 +219,24 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
     if (!bookedDates.includes(date)) {
       setBookedDates((prev) => [...prev, date]);
     }
+    notify(`Orçamento ${id} aprovado e data ${date} travada no calendário!`);
+  }
+
+  function submitSimulatedQuoteToSystem() {
+    const id = `ORC-${Math.floor(210 + Math.random() * 780)}`;
+    setPendingQuotes((prev) => [
+      {
+        id,
+        host: hostName.trim() || 'Novo Anfitrião (Site)',
+        event: selectedEventObj.label,
+        date: formattedDate,
+        guests,
+        total: formatBRL(estimate.min),
+        status: 'Pendente',
+      },
+      ...prev,
+    ]);
+    notify(`Orçamento ${id} enviado para a fila do Painel Gestão do Buffet!`);
   }
 
   const selectedEventObj = EVENT_TYPES.find((e) => e.id === eventType) ?? EVENT_TYPES[0];
@@ -252,6 +293,16 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
         isProspectMode={client.isProspectMode}
         onNavigate={onNavigate}
       />
+
+      <DemoRoleBar
+        currentView={activeView === 'portal' && session ? (session.role === 'admin' ? 'admin' : 'client') : 'public'}
+        onSelectView={handleQuickRole}
+        publicLabel="Site Público"
+        clientLabel="Portal Anfitrião"
+        adminLabel="Gestão Buffet"
+      />
+
+      <DemoToast message={toast} />
 
       <DemoAuthModal
         open={authOpen}
@@ -708,14 +759,22 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={submitSimulatedQuoteToSystem}
+                  className="inline-flex flex-1 items-center justify-center gap-2 bg-amber-900 px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-amber-800"
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Protocolar no Sistema</span>
+                </button>
                 <a
                   href={buildWhatsAppUrl(client.telDigits, whatsappProposalMessage)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-2 bg-emerald-700 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-emerald-800"
+                  className="inline-flex flex-1 items-center justify-center gap-2 bg-emerald-700 px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-emerald-800"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <span>Confirmar Data no WhatsApp</span>
+                  <span>Enviar no WhatsApp</span>
                 </a>
                 <button
                   type="button"
@@ -724,9 +783,9 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
                     setCopiedSummary(true);
                     setTimeout(() => setCopiedSummary(false), 2000);
                   }}
-                  className="border border-stone-300 px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-stone-700 hover:border-stone-900"
+                  className="border border-stone-300 px-4 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-stone-700 hover:border-stone-900"
                 >
-                  {copiedSummary ? 'Copiado!' : 'Copiar Resumo'}
+                  {copiedSummary ? 'Copiado!' : 'Copiar'}
                 </button>
               </div>
 

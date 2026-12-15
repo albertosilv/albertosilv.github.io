@@ -24,6 +24,7 @@ import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
 import { DemoChatPanel, type ChatMessage } from './DemoChatPanel';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
+import { DemoRoleBar, type QuickRoleView } from './DemoRoleBar';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
 interface OdontoDemoPageProps {
@@ -306,6 +307,26 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
         clientName={client.nome}
         isProspectMode={client.isProspectMode}
         onNavigate={onNavigate}
+      />
+
+      <DemoRoleBar
+        currentView={activeView === 'portal' && session ? (session.role === 'admin' ? 'admin' : 'client') : 'public'}
+        onSelectView={(v: QuickRoleView) => {
+          if (v === 'public') {
+            setActiveView('public');
+            return;
+          }
+          setSession({
+            role: v,
+            name: v === 'admin' ? `Dr. Rafael Nóbrega (${client.nome})` : 'Lucas Andrade (Paciente)',
+            email: v === 'admin' ? 'dentista@demo.com' : 'paciente@demo.com',
+          });
+          setActiveView('portal');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        publicLabel="Site Público"
+        clientLabel="Portal Paciente"
+        adminLabel="Painel Dentista"
       />
 
       {toast && (

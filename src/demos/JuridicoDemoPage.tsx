@@ -27,7 +27,10 @@ import {
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
+import { type ChatMessage, DemoChatPanel } from './DemoChatPanel';
+import { DemoMiniChart } from './DemoMiniChart';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
+import { DemoRoleBar, DemoToast, type QuickRoleView } from './DemoRoleBar';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
 interface JuridicoDemoPageProps {
@@ -225,7 +228,56 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
   const [session, setSession] = useState<DemoSession | null>(null);
   const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
   const [authOpen, setAuthOpen] = useState(false);
-  const [portalTab, setPortalTab] = useState<'processos' | 'documentos' | 'financeiro' | 'triagens'>('processos');
+  const [portalTab, setPortalTab] = useState<'processos' | 'documentos' | 'financeiro' | 'chat' | 'triagens'>('processos');
+  const [toast, setToast] = useState<string | null>(null);
+  const [chatMsgs, setChatMsgs] = useState<ChatMessage[]>([
+    { id: 'j-m1', sender: 'admin', author: 'Dr. Henrique Mendes', text: 'Olá! A minuta revisada do contrato já está disponível no Cofre de Documentos.', time: '09:15' },
+  ]);
+
+  function notify(msg: string) {
+    setToast(msg);
+    window.setTimeout(() => setToast(null), 3000);
+  }
+
+  function handleQuickRole(view: QuickRoleView) {
+    if (view === 'public') {
+      setActiveView('public');
+      return;
+    }
+    setSession({
+      role: view,
+      name: view === 'admin' ? `Dr. Henrique Mendes (${client.nome})` : 'Lucas Andrade (Cliente)',
+      email: view === 'admin' ? 'socio@demo.com' : 'cliente@demo.com',
+    });
+    setActiveView('portal');
+    setPortalTab(view === 'admin' && triages.length > 0 ? 'triagens' : 'processos');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetDemo() {
+    window.localStorage.removeItem(STORAGE_KEY);
+    setCases(INITIAL_CASES);
+    setDocs(INITIAL_DOCS);
+    setFees(INITIAL_FEES);
+    setTriages([]);
+    notify('Dados da demonstração restaurados.');
+  }
+
+  function sendChatMessage(text: string) {
+    const role = session?.role === 'admin' ? 'admin' : 'client';
+    const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    setChatMsgs((prev) => [
+      ...prev,
+      {
+        id: `jm-${Date.now()}`,
+        sender: role,
+        author: role === 'admin' ? 'Dr. Henrique Mendes' : 'Lucas Andrade',
+        text,
+        time,
+      },
+    ]);
+    notify('Mensagem enviada no chat sigiloso.');
+  }
 
   const [cases, setCases] = useState<LegalCase[]>(() => {
     try {
@@ -325,6 +377,7 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
       ),
     );
     setUpdateText('');
+    notify('Andamento publicado na linha do tempo do cliente!');
   }
 
   function convertTriageToCase(t: TriageEntry) {
@@ -341,6 +394,7 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
     setCases((prev) => [newCase, ...prev]);
     setTriages((prev) => prev.map((item) => (item.protocol === t.protocol ? { ...item, converted: true } : item)));
     setPortalTab('processos');
+    notify(`Triagem ${t.protocol} convertida em caso ativo!`);
   }
 
   function publishDoc(e: React.FormEvent) {
@@ -357,14 +411,17 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
       ...prev,
     ]);
     setNewDocName('');
+    notify('Documento/guia disponibilizado no Cofre do Cliente!');
   }
 
   function markDocSent(id: string) {
     setDocs((prev) => prev.map((d) => (d.id === id ? { ...d, status: 'Enviado' } : d)));
+    notify('Documento enviado ao escritório com sucesso!');
   }
 
   function markFeePaid(id: string) {
     setFees((prev) => prev.map((f) => (f.id === id ? { ...f, status: 'Pago' } : f)));
+    notify('Baixa de pagamento registrada.');
   }
 
   const triageWhatsAppUrl = buildWhatsAppUrl(
@@ -379,6 +436,17 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
         isProspectMode={client.isProspectMode}
         onNavigate={onNavigate}
       />
+
+      <DemoRoleBar
+        currentView={activeView === 'portal' && session ? (session.role === 'admin' ? 'admin' : 'client') : 'public'}
+        onSelectView={handleQuickRole}
+        publicLabel="Site Público"
+        clientLabel="Área do Cliente"
+        adminLabel="Painel Sócio"
+        onReset={resetDemo}
+      />
+
+      <DemoToast message={toast} />
 
       <DemoAuthModal
         open={authOpen}
@@ -495,10 +563,11 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
               <div className="flex flex-wrap gap-1.5">
                 {(
                   [
-                    ['processos', `Processos & Obrigações (${cases.length})`],
+                    ['processos', `Processos (${cases.length})`],
                     ['documentos', `Cofre & Guias (${docs.length})`],
                     ['financeiro', 'Honorários'],
-                    ...(session.role === 'admin' ? [['triagens', `Fila de Triagens (${triages.length})`] as const] : []),
+                    ['chat', `Chat (${chatMsgs.length})`],
+                    ...(session.role === 'admin' ? [['triagens', `Triagens (${triages.length})`] as const] : []),
                   ] as const
                 ).map(([k, label]) => (
                   <button
@@ -662,7 +731,23 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
             )}
 
             {portalTab === 'financeiro' && (
-              <div className="mt-6 space-y-2.5">
+              <div className="mt-6 space-y-4">
+                {session.role === 'admin' && (
+                  <DemoMiniChart
+                    title="Receita de Honorários & Contratos (6 meses)"
+                    subtitle="Acompanhamento mensal do escritório (em R$ mil)"
+                    accentBarClass="bg-[#0F1E36]"
+                    data={[
+                      { label: 'Jul', value: 28, display: '28k' },
+                      { label: 'Ago', value: 31, display: '31k' },
+                      { label: 'Set', value: 34, display: '34k' },
+                      { label: 'Out', value: 39, display: '39k' },
+                      { label: 'Nov', value: 42, display: '42k' },
+                      { label: 'Dez', value: 48, display: '48k' },
+                    ]}
+                  />
+                )}
+                <div className="space-y-2.5">
                 {fees.map((fee) => (
                   <div
                     key={fee.id}
@@ -710,6 +795,26 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
                     </div>
                   </div>
                 ))}
+                </div>
+              </div>
+            )}
+
+            {portalTab === 'chat' && (
+              <div className="mt-6">
+                <DemoChatPanel
+                  role={session.role === 'admin' ? 'admin' : 'client'}
+                  messages={chatMsgs}
+                  onSend={sendChatMessage}
+                  title={session.role === 'admin' ? 'Chat Sigiloso · Lucas Andrade' : `Atendimento Direto · ${client.nome}`}
+                  subtitle="Mensagens criptografadas vinculadas aos processos e guias"
+                  quickReplies={
+                    session.role === 'admin'
+                      ? ['Guia DAS enviada no Cofre.', 'Podemos alinhar amanhã às 10h.', 'Minuta atualizada para revisão.']
+                      : ['Já enviei as notas fiscais.', 'Qual o prazo da próxima etapa?', 'Pode confirmar o recebimento?']
+                  }
+                  accentBg="bg-[#0F1E36]"
+                  surfaceBg="bg-white"
+                />
               </div>
             )}
 
