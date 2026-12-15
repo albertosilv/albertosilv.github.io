@@ -76,6 +76,73 @@ const NICHE_META: Record<
 };
 
 const ALL_LEADS: LeadPreset[] = [
+  // ================= LOTE EXPANSÃO (+52 NOVOS — CG, JP & CABEDELO — 100% CELULAR WHATSAPP) =================
+  // Restaurantes & Deliveries (10)
+  { id: 'exp-r1', niche: 'restaurante', nome: 'Maria Pimenta Pizzaria', bairro: 'Aeroclube', cidade: 'João Pessoa - PB', nota: '4.4', aval: '2.027', tel: '83991190909', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'exp-r2', niche: 'restaurante', nome: "Brothers' Burger & Parrilla", bairro: 'Liberdade', cidade: 'Campina Grande - PB', nota: '4.8', aval: '1.326', tel: '83996972283', situacao: 'Só Saipos', defaultStatus: 'novo' },
+  { id: 'exp-r3', niche: 'restaurante', nome: 'Açaí Tropical Geisel', bairro: 'Ernesto Geisel', cidade: 'João Pessoa - PB', nota: '4.6', aval: '437', tel: '83988299535', situacao: 'Só Anota.ai', defaultStatus: 'novo' },
+  { id: 'exp-r4', niche: 'restaurante', nome: 'Full Açaí - José Américo', bairro: 'José Américo', cidade: 'João Pessoa - PB', nota: '4.7', aval: '318', tel: '83996456663', situacao: 'Só Neemo', defaultStatus: 'novo' },
+  { id: 'exp-r5', niche: 'restaurante', nome: "D'Gulla Pizzaria", bairro: 'Bairro das Indústrias', cidade: 'João Pessoa - PB', nota: '5.0', aval: '200', tel: '83993931094', situacao: 'Só CardapioWeb', defaultStatus: 'novo' },
+  { id: 'exp-r6', niche: 'restaurante', nome: 'Açaí Delivery', bairro: 'Torre', cidade: 'João Pessoa - PB', nota: '4.8', aval: '121', tel: '83999222536', situacao: 'Só InstaDelivery', defaultStatus: 'novo' },
+  { id: 'exp-r7', niche: 'restaurante', nome: 'Burguer Brutus', bairro: 'Presidente Médici', cidade: 'Campina Grande - PB', nota: '5.0', aval: '59', tel: '83993402116', situacao: 'Só InstaDelivery', defaultStatus: 'novo' },
+  { id: 'exp-r8', niche: 'restaurante', nome: 'Açai Land - Açaiteria + Luderia', bairro: 'Jaguaribe', cidade: 'João Pessoa - PB', nota: '4.8', aval: '59', tel: '83986825893', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-r9', niche: 'restaurante', nome: "Hamburguito's Delivery", bairro: 'Centenário', cidade: 'Campina Grande - PB', nota: '4.9', aval: '32', tel: '83999524612', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-r10', niche: 'restaurante', nome: 'Pizza Família Cipriano', bairro: 'Intermares', cidade: 'Cabedelo - PB', nota: '4.8', aval: '30', tel: '83981535458', situacao: 'Só Instagram', defaultStatus: 'novo' },
+
+  // Buffets & Eventos (7)
+  { id: 'exp-b1', niche: 'buffet', nome: 'Popotamus', bairro: 'Manaíra', cidade: 'João Pessoa - PB', nota: '4.6', aval: '812', tel: '83988587409', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'exp-b2', niche: 'buffet', nome: 'Pirlimpimpim Kids', bairro: 'Jardim Oceania', cidade: 'João Pessoa - PB', nota: '4.6', aval: '322', tel: '83991842001', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-b3', niche: 'buffet', nome: 'Pequeninos Fest', bairro: 'Manaíra', cidade: 'João Pessoa - PB', nota: '4.5', aval: '277', tel: '83998294555', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-b4', niche: 'buffet', nome: 'Espaço Ágape', bairro: 'Liberdade', cidade: 'Campina Grande - PB', nota: '4.8', aval: '85', tel: '83986722925', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'exp-b5', niche: 'buffet', nome: 'Boucheree Recepções', bairro: 'São José', cidade: 'Campina Grande - PB', nota: '4.4', aval: '80', tel: '83988019487', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-b6', niche: 'buffet', nome: 'Buffet Santana', bairro: 'Santa Rosa', cidade: 'Campina Grande - PB', nota: '4.9', aval: '77', tel: '83998370099', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-b7', niche: 'buffet', nome: 'Espaço Lumë e Buffet', bairro: 'Liberdade', cidade: 'Campina Grande - PB', nota: '4.8', aval: '30', tel: '83991183388', situacao: 'Sem site', defaultStatus: 'novo' },
+
+  // Advocacia & Contabilidade (9)
+  { id: 'exp-j1', niche: 'juridico', nome: 'Jhansen Dornelas Advocacia', bairro: 'Pedro Gondim', cidade: 'João Pessoa - PB', nota: '5.0', aval: '473', tel: '83998002074', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-j2', niche: 'juridico', nome: 'Ataíde Machado & Nunes Advocacia', bairro: 'Jaguaribe', cidade: 'João Pessoa - PB', nota: '4.9', aval: '309', tel: '83999715931', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-j3', niche: 'juridico', nome: 'Arthur Fernandes Advogado', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '4.9', aval: '157', tel: '83987481635', situacao: 'Só WhatsApp', defaultStatus: 'novo' },
+  { id: 'exp-j4', niche: 'juridico', nome: 'Catarina Porto Advocacia', bairro: 'Prata', cidade: 'Campina Grande - PB', nota: '5.0', aval: '60', tel: '83994052809', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-j5', niche: 'juridico', nome: 'Oliveira & Lima - Advocacia e Consultoria', bairro: 'Centro', cidade: 'João Pessoa - PB', nota: '4.9', aval: '44', tel: '83986802596', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-j6', niche: 'juridico', nome: 'Advogada Pamella Rosendo - Marcas', bairro: 'Prata', cidade: 'Campina Grande - PB', nota: '5.0', aval: '42', tel: '83996611949', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-j7', niche: 'juridico', nome: 'Contadora Ana Laura', bairro: 'São José', cidade: 'Campina Grande - PB', nota: '5.0', aval: '28', tel: '83988673961', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-j8', niche: 'juridico', nome: 'SECONT - Assessoria Contábil', bairro: 'Centro', cidade: 'João Pessoa - PB', nota: '5.0', aval: '23', tel: '83986282554', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-j9', niche: 'juridico', nome: 'Luis de Alencar Contabilidade', bairro: 'Jardim Oceania', cidade: 'João Pessoa - PB', nota: '4.8', aval: '19', tel: '83988408264', situacao: 'Sem site', defaultStatus: 'novo' },
+
+  // Imobiliárias & Corretores (8)
+  { id: 'exp-i1', niche: 'imobiliaria', nome: 'Helladio Holanda - Corretor de Imóveis', bairro: 'Bessa', cidade: 'João Pessoa - PB', nota: '5.0', aval: '53', tel: '83996033182', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-i2', niche: 'imobiliaria', nome: 'Frank Jones Negócios Imobiliários', bairro: 'Vila São João', cidade: 'Cabedelo - PB', nota: '5.0', aval: '35', tel: '83999914690', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-i3', niche: 'imobiliaria', nome: 'Leon Clerot - Corretor de Imóveis', bairro: 'Estados', cidade: 'João Pessoa - PB', nota: '5.0', aval: '31', tel: '83998409069', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-i4', niche: 'imobiliaria', nome: 'Lucas Menezes Corretor Imobiliário', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '5.0', aval: '30', tel: '83999425167', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-i5', niche: 'imobiliaria', nome: 'Corretor de Imóveis CRECI 14920', bairro: 'Cristo Redentor', cidade: 'João Pessoa - PB', nota: '5.0', aval: '24', tel: '83986397919', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-i6', niche: 'imobiliaria', nome: 'João Sérgio Corretor de Imóveis', bairro: 'Brisamar', cidade: 'João Pessoa - PB', nota: '4.9', aval: '19', tel: '83987905030', situacao: 'Só WhatsApp', defaultStatus: 'novo' },
+  { id: 'exp-i7', niche: 'imobiliaria', nome: 'SS Corretores de Imóveis', bairro: 'Bessa', cidade: 'João Pessoa - PB', nota: '5.0', aval: '15', tel: '83991301000', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'exp-i8', niche: 'imobiliaria', nome: 'Imobiliária Vieira & Silva', bairro: 'Bela Vista', cidade: 'Campina Grande - PB', nota: '5.0', aval: '11', tel: '83982257743', situacao: 'Só Instagram', defaultStatus: 'novo' },
+
+  // Odontologia (6)
+  { id: 'exp-o1', niche: 'odonto', nome: 'Clínica Odontológica Dentebras Centro', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '4.7', aval: '211', tel: '83999422929', situacao: 'Só WhatsApp', defaultStatus: 'novo' },
+  { id: 'exp-o2', niche: 'odonto', nome: 'Cabedelo Odonto', bairro: 'Ponta de Matos', cidade: 'Cabedelo - PB', nota: '4.9', aval: '146', tel: '83998445006', situacao: 'Só LinkZap', defaultStatus: 'novo' },
+  { id: 'exp-o3', niche: 'odonto', nome: 'OdontoSorriso', bairro: 'Centenário', cidade: 'Campina Grande - PB', nota: '4.9', aval: '74', tel: '83991718576', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'exp-o4', niche: 'odonto', nome: 'OralClin Clínica Odontológica', bairro: 'Valentina', cidade: 'João Pessoa - PB', nota: '4.6', aval: '39', tel: '83999469312', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'exp-o5', niche: 'odonto', nome: 'Clínica ClariDental', bairro: 'Centenário', cidade: 'Campina Grande - PB', nota: '5.0', aval: '35', tel: '83991688894', situacao: 'Só WhatsApp', defaultStatus: 'novo' },
+  { id: 'exp-o6', niche: 'odonto', nome: 'Sandentes Clínica Odontológica', bairro: 'Vila São João', cidade: 'Cabedelo - PB', nota: '4.9', aval: '33', tel: '83988881397', situacao: 'Sem site', defaultStatus: 'novo' },
+
+  // Veterinária & Pet (6)
+  { id: 'exp-v1', niche: 'vet', nome: 'Hobby Bichos - Epitácio', bairro: 'Miramar', cidade: 'João Pessoa - PB', nota: '4.7', aval: '943', tel: '83999842360', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'exp-v2', niche: 'vet', nome: 'Ed Pet', bairro: 'Catolé', cidade: 'Campina Grande - PB', nota: '4.8', aval: '155', tel: '83982010112', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'exp-v3', niche: 'vet', nome: 'Coelho Vet Clínica Veterinária', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '4.7', aval: '154', tel: '83988042575', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-v4', niche: 'vet', nome: 'Meu Espaço Animal', bairro: 'Brisamar', cidade: 'João Pessoa - PB', nota: '4.9', aval: '149', tel: '83986591411', situacao: 'Só WhatsApp', defaultStatus: 'novo' },
+  { id: 'exp-v5', niche: 'vet', nome: 'Jampa Pet Shop', bairro: 'Bancários', cidade: 'João Pessoa - PB', nota: '4.7', aval: '143', tel: '83987801000', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-v6', niche: 'vet', nome: 'Campina Vet - Consultório Veterinário', bairro: 'Três Irmãs', cidade: 'Campina Grande - PB', nota: '5.0', aval: '21', tel: '83991293219', situacao: 'Sem site', defaultStatus: 'novo' },
+
+  // Barbearias (6)
+  { id: 'exp-bb1', niche: 'barbearia', nome: 'Barbearia Filipe Santos', bairro: 'Torre', cidade: 'João Pessoa - PB', nota: '5.0', aval: '382', tel: '83998896913', situacao: 'Só AppBarber', defaultStatus: 'novo' },
+  { id: 'exp-bb2', niche: 'barbearia', nome: 'Estação Barbearia', bairro: 'Portal do Poço', cidade: 'Cabedelo - PB', nota: '5.0', aval: '210', tel: '83987481491', situacao: 'Só AppBarber', defaultStatus: 'novo' },
+  { id: 'exp-bb3', niche: 'barbearia', nome: 'ED Barbearia João Pessoa', bairro: 'Jardim São Paulo', cidade: 'João Pessoa - PB', nota: '5.0', aval: '185', tel: '83988204428', situacao: 'Só AppBarber', defaultStatus: 'novo' },
+  { id: 'exp-bb4', niche: 'barbearia', nome: "San'S Barbearia", bairro: 'Santa Rosa', cidade: 'Campina Grande - PB', nota: '5.0', aval: '125', tel: '83988746244', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-bb5', niche: 'barbearia', nome: 'Barbearia Ygor Barber Club', bairro: 'Santa Rosa', cidade: 'Campina Grande - PB', nota: '4.9', aval: '83', tel: '83986625768', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'exp-bb6', niche: 'barbearia', nome: 'Dom Cavalcante Barbearia', bairro: 'Intermares', cidade: 'Cabedelo - PB', nota: '5.0', aval: '51', tel: '83998660605', situacao: 'Só Instagram', defaultStatus: 'novo' },
+
   // ================= NOVOS NICHOS — ADVOCACIA/CONTAB., IMOBILIÁRIAS & RESTAURANTES (18 NOVOS) =================
   { id: 'new-j1', niche: 'juridico', nome: 'Souza Advocacia - Advogado Caio Souza', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '5.0', aval: '718', tel: '83991638160', situacao: 'Só Linktree', defaultStatus: 'novo' },
   { id: 'new-j2', niche: 'juridico', nome: 'Escritório de Advocacia Smyrna Aragão', bairro: 'Catolé', cidade: 'Campina Grande - PB', nota: '4.9', aval: '37', tel: '83996147681', situacao: 'Sem site', defaultStatus: 'novo' },
@@ -168,7 +235,7 @@ export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
   const [tel, setTel] = useState('83996700051');
 
   const [filterNiche, setFilterNiche] = useState<NicheKey | 'all'>('all');
-  const [filterCity, setFilterCity] = useState<'all' | 'João Pessoa - PB' | 'Campina Grande - PB'>('all');
+  const [filterCity, setFilterCity] = useState<'all' | 'João Pessoa - PB' | 'Campina Grande - PB' | 'Cabedelo - PB'>('all');
   const [filterStatus, setFilterStatus] = useState<'all' | 'novo' | 'contatado'>('all');
   const [messageMode, setMessageMode] = useState<MessageMode>('inicial');
   const [copiedField, setCopiedField] = useState<'link' | 'msg' | null>(null);
@@ -536,9 +603,10 @@ export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {(
               [
-                ['all', 'Todas Cidades'],
-                ['João Pessoa - PB', 'João Pessoa (29)'],
-                ['Campina Grande - PB', 'Campina Grande (24)'],
+                ['all', `Todas Cidades (${ALL_LEADS.length})`],
+                ['João Pessoa - PB', `João Pessoa (${ALL_LEADS.filter((l) => l.cidade === 'João Pessoa - PB').length})`],
+                ['Campina Grande - PB', `Campina Grande (${ALL_LEADS.filter((l) => l.cidade === 'Campina Grande - PB').length})`],
+                ['Cabedelo - PB', `Cabedelo (${ALL_LEADS.filter((l) => l.cidade === 'Cabedelo - PB').length})`],
               ] as const
             ).map(([val, label]) => (
               <button
