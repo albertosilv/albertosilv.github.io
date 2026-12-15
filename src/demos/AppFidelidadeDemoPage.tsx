@@ -102,16 +102,35 @@ export function AppFidelidadeDemoPage({ params, onNavigate }: AppFidelidadeDemoP
     }
   });
 
-  const [messages, setMessages] = useState<ChatMsg[]>([
+  const EXTRA_FID_KEY = 'demo-app-fidelidade-extra-v1';
+  const INITIAL_FID_CHAT: ChatMsg[] = [
     {
       id: 1,
       sender: 'shop',
       text: `Olá! Bem-vindo ao app da ${client.nome}. Precisa reagendar ou tirar alguma dúvida?`,
       time: '09:30',
     },
-  ]);
+  ];
+  const savedFidExtra = (() => {
+    try {
+      const raw = window.localStorage.getItem(EXTRA_FID_KEY);
+      return raw ? (JSON.parse(raw) as { messages?: ChatMsg[]; ratingScore?: number }) : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const [messages, setMessages] = useState<ChatMsg[]>(() => savedFidExtra?.messages ?? INITIAL_FID_CHAT);
   const [chatInput, setChatInput] = useState('');
-  const [ratingScore, setRatingScore] = useState<number>(0);
+  const [ratingScore, setRatingScore] = useState<number>(() => savedFidExtra?.ratingScore ?? 0);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(EXTRA_FID_KEY, JSON.stringify({ messages, ratingScore }));
+    } catch {
+      // ignore
+    }
+  }, [messages, ratingScore]);
 
   function cancelAppointment(id: string) {
     setAppointments((prev) => prev.filter((a) => a.id !== id));
@@ -713,6 +732,23 @@ export function AppFidelidadeDemoPage({ params, onNavigate }: AppFidelidadeDemoP
                   )}
                 </div>
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  window.localStorage.removeItem(BOOKINGS_KEY);
+                  window.localStorage.removeItem(STAMPS_KEY);
+                  window.localStorage.removeItem(EXTRA_FID_KEY);
+                  setAppointments([]);
+                  setStamps(7);
+                  setMessages(INITIAL_FID_CHAT);
+                  setRatingScore(0);
+                  triggerPush('App restaurado', 'Agendamentos, selos e chat voltaram ao padrão inicial.');
+                }}
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 py-2.5 text-xs font-semibold text-zinc-400 hover:border-zinc-600 hover:text-white"
+              >
+                Resetar dados da demonstração
+              </button>
             </div>
           )}
         </div>

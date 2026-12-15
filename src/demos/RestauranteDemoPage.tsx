@@ -185,7 +185,7 @@ const INITIAL_KDS_ORDERS: KitchenOrder[] = [
   },
 ];
 
-const STORAGE_KEY = 'demo-restaurante-kds-v2';
+const STORAGE_KEY = 'demo-restaurante-kds-v3';
 
 function formatMoney(v: number): string {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -219,16 +219,34 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
   const [customerAddress, setCustomerAddress] = useState('');
   const [payment, setPayment] = useState<'Pix' | 'Cartão'>('Pix');
 
-  const [orders, setOrders] = useState<KitchenOrder[]>(() => {
+  const savedRest = (() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw) as KitchenOrder[];
+      return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
     } catch {
-      // ignore
+      return null;
     }
-    return INITIAL_KDS_ORDERS;
-  });
+  })();
+
+  const [orders, setOrders] = useState<KitchenOrder[]>(
+    () => (savedRest?.orders as KitchenOrder[] | undefined) ?? INITIAL_KDS_ORDERS,
+  );
   const [toast, setToast] = useState<string | null>(null);
+
+  // TagMe-style Visual Table Map + Waitlist (persisted!)
+  const [tables, setTables] = useState<TableSpot[]>(
+    () => (savedRest?.tables as TableSpot[] | undefined) ?? INITIAL_TABLES,
+  );
+  const [selectedTableId, setSelectedTableId] = useState<string>('M3');
+  const [resName, setResName] = useState('');
+  const [resTime, setResTime] = useState('20:00');
+  const [resCode, setResCode] = useState<string | null>(null);
+  const [waitlistCount, setWaitlistCount] = useState<number>(
+    () => (savedRest?.waitlistCount as number | undefined) ?? 2,
+  );
+  const [joinedWaitlist, setJoinedWaitlist] = useState<boolean>(
+    () => (savedRest?.joinedWaitlist as boolean | undefined) ?? false,
+  );
 
   function notify(msg: string) {
     setToast(msg);
@@ -239,25 +257,34 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
     window.localStorage.removeItem(STORAGE_KEY);
     setOrders(INITIAL_KDS_ORDERS);
     setTables(INITIAL_TABLES);
-    notify('KDS e mapa de mesas restaurados.');
+    setWaitlistCount(2);
+    setJoinedWaitlist(false);
+    notify('KDS, fila e mapa de mesas restaurados.');
+  }
+
+  function cancelKitchenOrder(id: string) {
+    if (!window.confirm(`Cancelar o pedido ${id} na cozinha?`)) return;
+    setOrders((prev) => prev.filter((o) => o.id !== id));
+    notify(`Pedido ${id} cancelado.`);
+  }
+
+  function freeTable(id: string) {
+    setTables((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, status: 'livre', guest: undefined } : t)),
+    );
+    notify(`Mesa ${id} liberada no salão!`);
   }
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ orders, tables, waitlistCount, joinedWaitlist }),
+      );
     } catch {
       // ignore
     }
-  }, [orders]);
-
-  // TagMe-style Visual Table Map + Waitlist
-  const [tables, setTables] = useState<TableSpot[]>(INITIAL_TABLES);
-  const [selectedTableId, setSelectedTableId] = useState<string>('M3');
-  const [resName, setResName] = useState('');
-  const [resTime, setResTime] = useState('20:00');
-  const [resCode, setResCode] = useState<string | null>(null);
-  const [waitlistCount, setWaitlistCount] = useState(2);
-  const [joinedWaitlist, setJoinedWaitlist] = useState(false);
+  }, [orders, tables, waitlistCount, joinedWaitlist]);
 
   const visibleDishes = useMemo(
     () => DISHES.filter((d) => category === 'Todos' || d.category === category),
@@ -495,6 +522,13 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
                       >
                         Imprimir Comanda
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => cancelKitchenOrder(order.id)}
+                        className="rounded-full border border-rose-400/40 px-2.5 py-1 text-[10px] font-semibold text-rose-300 hover:bg-rose-500/20"
+                      >
+                        Cancelar
+                      </button>
                       {order.stage < 3 && (
                         <button
                           type="button"
@@ -535,6 +569,29 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
                   <p className="mt-1 text-xs text-[#DFD2BC]">
                     {orders.length} pedidos ativos no KDS · Economia estimada de ~25% em taxas frente a apps terceiros.
                   </p>
+                </div>
+                <div className="mt-4 border-t border-white/10 pt-3">
+                  <div className="text-[10px] font-bold tracking-wider text-amber-300 uppercase">
+                    Mesas Ocupadas / Reservadas (Clique para liberar)
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {tables.filter((t) => t.status !== 'livre').length === 0 ? (
+                      <span className="text-[11px] text-[#D6C3B5]">Todas as mesas estão livres.</span>
+                    ) : (
+                      tables
+                        .filter((t) => t.status !== 'livre')
+                        .map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => freeTable(t.id)}
+                            className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 text-[10px] font-bold text-amber-200 hover:bg-amber-400 hover:text-[#241214]"
+                          >
+                            Liberar {t.id} ({t.guest || t.status})
+                          </button>
+                        ))
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

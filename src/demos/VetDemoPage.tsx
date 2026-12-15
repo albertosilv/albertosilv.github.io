@@ -203,7 +203,26 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
   const [toast, setToast] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const [pets, setPets] = useState<PetProfile[]>(INITIAL_PETS);
+  const EXTRA_KEY = 'demo-vet-extra-v1';
+  const INITIAL_PVE = [
+    { date: '10/12/2026', vet: 'Dra. Patrícia Moura', text: 'Thor avaliado em ótimo estado geral. Temperatura 38,5°C, peso 28,4 kg.' },
+  ];
+  const INITIAL_INTERNADOS = [
+    { id: 'in1', pet: 'Max (Labrador)', reason: 'Pós-operatório ortopédico', temp: '38.4°C', med: 'Meloxicam', medDone: true },
+    { id: 'in2', pet: 'Nina (Gata SRD)', reason: 'Fluidoterapia renal', temp: '38.7°C', med: 'Ondansetrona IV', medDone: false },
+  ];
+  const savedVetExtra = (() => {
+    try {
+      const raw = window.localStorage.getItem(EXTRA_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const [pets, setPets] = useState<PetProfile[]>(
+    () => (savedVetExtra?.pets as PetProfile[] | undefined) ?? INITIAL_PETS,
+  );
   const [activePetId, setActivePetId] = useState<string>('p1');
   const [newPetName, setNewPetName] = useState('');
   const [newPetSpecies, setNewPetSpecies] = useState<Species>('Cão');
@@ -211,15 +230,40 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
   const [selServiceId, setSelServiceId] = useState('consulta');
   const [selTime, setSelTime] = useState('11:30');
 
-  const [grooming, setGrooming] = useState<GroomingCard[]>(SEED_GROOMING);
-  const [pveNotes, setPveNotes] = useState([
-    { date: '10/12/2026', vet: 'Dra. Patrícia Moura', text: 'Thor avaliado em ótimo estado geral. Temperatura 38,5°C, peso 28,4 kg.' },
-  ]);
+  const [grooming, setGrooming] = useState<GroomingCard[]>(
+    () => (savedVetExtra?.grooming as GroomingCard[] | undefined) ?? SEED_GROOMING,
+  );
+  const [pveNotes, setPveNotes] = useState(
+    () => (savedVetExtra?.pveNotes as typeof INITIAL_PVE | undefined) ?? INITIAL_PVE,
+  );
   const [newPveNote, setNewPveNote] = useState('');
-  const [internados, setInternados] = useState([
-    { id: 'in1', pet: 'Max (Labrador)', reason: 'Pós-operatório ortopédico', temp: '38.4°C', med: 'Meloxicam', medDone: true },
-    { id: 'in2', pet: 'Nina (Gata SRD)', reason: 'Fluidoterapia renal', temp: '38.7°C', med: 'Ondansetrona IV', medDone: false },
-  ]);
+  const [internados, setInternados] = useState(
+    () => (savedVetExtra?.internados as typeof INITIAL_INTERNADOS | undefined) ?? INITIAL_INTERNADOS,
+  );
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        EXTRA_KEY,
+        JSON.stringify({ pets, grooming, pveNotes, internados }),
+      );
+    } catch {
+      // ignore
+    }
+  }, [pets, grooming, pveNotes, internados]);
+
+  function resetDemo() {
+    window.localStorage.removeItem(STORAGE_KEY);
+    window.localStorage.removeItem(CHAT_KEY);
+    window.localStorage.removeItem(EXTRA_KEY);
+    setAppts(SEED_APPTS);
+    setChatMessages(SEED_CHAT);
+    setPets(INITIAL_PETS);
+    setGrooming(SEED_GROOMING);
+    setPveNotes(INITIAL_PVE);
+    setInternados(INITIAL_INTERNADOS);
+    notify('Demonstração veterinária restaurada para o estado inicial.');
+  }
 
   const [unreadAdmin, setUnreadAdmin] = useState(1);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => {
@@ -420,6 +464,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
         publicLabel="Site Público"
         clientLabel="Portal Tutor"
         adminLabel="Painel Clínica & Kanban"
+        onReset={resetDemo}
       />
 
       {toast && (

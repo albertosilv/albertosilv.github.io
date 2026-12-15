@@ -183,9 +183,24 @@ export function AppDeliveryDemoPage({ params, onNavigate }: AppDeliveryDemoPageP
   const [cartOpen, setCartOpen] = useState(false);
   const [couponInput, setCouponInput] = useState('');
   const [couponApplied, setCouponApplied] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<'Pix' | 'Cartão na entrega'>('Pix');
   const [pixCopied, setPixCopied] = useState(false);
-  const [address, setAddress] = useState(`Rua Principal, 245 — ${client.bairro}`);
+  const [address, setAddress] = useState(() => {
+    try {
+      return window.localStorage.getItem('demo-app-delivery-addr-v1') || `Rua Principal, 245 — ${client.bairro}`;
+    } catch {
+      return `Rua Principal, 245 — ${client.bairro}`;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('demo-app-delivery-addr-v1', address);
+    } catch {
+      // ignore
+    }
+  }, [address]);
 
   const [orders, setOrders] = useState<DeliveryOrder[]>(() => {
     try {
@@ -268,7 +283,11 @@ export function AppDeliveryDemoPage({ params, onNavigate }: AppDeliveryDemoPageP
   function applyCoupon() {
     if (couponInput.trim().toUpperCase() === 'PRIMEIRA10') {
       setCouponApplied(true);
+      setCouponError(null);
       triggerPush('Cupom aplicado! 🎉', 'Você ganhou 10% OFF com o cupom PRIMEIRA10.');
+    } else {
+      setCouponApplied(false);
+      setCouponError('Cupom inválido. Use PRIMEIRA10 para ganhar 10% OFF.');
     }
   }
 
@@ -671,6 +690,21 @@ export function AppDeliveryDemoPage({ params, onNavigate }: AppDeliveryDemoPageP
                 <strong>Vantagem do App Próprio:</strong> zero comissão por pedido, base de clientes
                 própria e notificações push direto no celular de quem já comprou.
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  window.localStorage.removeItem(ORDERS_STORAGE_KEY);
+                  window.localStorage.removeItem('demo-app-delivery-addr-v1');
+                  setOrders([]);
+                  setCart([]);
+                  setAddress(`Rua Principal, 245 — ${client.bairro}`);
+                  triggerPush('App restaurado', 'Histórico e endereço voltaram ao padrão inicial.');
+                }}
+                className="mt-4 w-full rounded-xl border border-zinc-200 bg-white py-2.5 text-xs font-semibold text-zinc-600 hover:border-zinc-400"
+              >
+                Resetar dados da demonstração
+              </button>
             </div>
           )}
         </div>
@@ -876,6 +910,9 @@ export function AppDeliveryDemoPage({ params, onNavigate }: AppDeliveryDemoPageP
                   Aplicar
                 </button>
               </div>
+              {couponError && (
+                <p className="text-[11px] font-medium text-rose-600">{couponError}</p>
+              )}
 
               {/* Payment method */}
               <div className="space-y-2 pt-1">

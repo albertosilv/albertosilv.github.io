@@ -23,10 +23,15 @@ import {
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
-import { type ChatMessage, DemoChatPanel } from './DemoChatPanel';
+import { type ChatThread, DemoChatPanel } from './DemoChatPanel';
 import { DemoMiniChart } from './DemoMiniChart';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
-import { DemoRoleBar, DemoToast, type QuickRoleView } from './DemoRoleBar';
+import {
+  type DemoNotification,
+  DemoRoleBar,
+  DemoToast,
+  type QuickRoleView,
+} from './DemoRoleBar';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
 interface ImobiliariaDemoPageProps {
@@ -149,7 +154,34 @@ const INITIAL_DEALS: CrmDeal[] = [
 
 const CRM_STAGES: CrmStage[] = ['Novo Lead', 'Visita Agendada', 'Proposta', 'Fechado'];
 const VISIT_SLOTS = ['Amanhã 09:00', 'Amanhã 10:00', 'Amanhã 14:30', 'Qui 10:00', 'Qui 16:00', 'Sex 11:00'];
-const STORAGE_KEY = 'demo-imobiliaria-crm-v1';
+const INITIAL_WORK_STAGES = [
+  { label: 'Fundações & Terraplanagem', pct: 100 },
+  { label: 'Estrutura & Alvenaria', pct: 85 },
+  { label: 'Acabamentos & Fachada', pct: 45 },
+];
+const INITIAL_IMOB_THREADS: ChatThread[] = [
+  {
+    id: 'it-1',
+    contactName: 'André Vasconcelos',
+    contactRole: 'Corretor · Vendas & Visitas',
+    unreadByClient: 1,
+    unreadByAdmin: 0,
+    messages: [
+      { id: 'im-1', sender: 'admin', author: 'André Vasconcelos', text: 'Olá! Posso enviar a simulação de financiamento ou agendar sua visita no decorado?', time: '10:05' },
+    ],
+  },
+  {
+    id: 'it-2',
+    contactName: 'Engenharia · Obra Mirante',
+    contactRole: 'Acompanhamento de Obra',
+    unreadByClient: 0,
+    unreadByAdmin: 0,
+    messages: [
+      { id: 'im-2', sender: 'admin', author: 'Engenharia', text: 'Relatório fotográfico de dezembro atualizado com 85% de estrutura concluída.', time: 'Ontem' },
+    ],
+  },
+];
+const STORAGE_KEY = 'demo-imobiliaria-crm-v2';
 
 function formatBRL(v: number): string {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
@@ -166,17 +198,38 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
     endereco: 'Mirante, Campina Grande - PB',
   });
 
+  const saved = (() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  })();
+
   const [session, setSession] = useState<DemoSession | null>(null);
   const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
   const [authOpen, setAuthOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [chatMsgs, setChatMsgs] = useState<ChatMessage[]>([
-    { id: 'im-1', sender: 'admin', author: 'Corretor · Horizonte', text: 'Olá! Posso enviar a simulação de financiamento ou agendar sua visita no decorado?', time: '10:05' },
-  ]);
+  const [threads, setThreads] = useState<ChatThread[]>(
+    () => (saved?.threads as ChatThread[] | undefined) ?? INITIAL_IMOB_THREADS,
+  );
+  const [activeThreadId, setActiveThreadId] = useState(INITIAL_IMOB_THREADS[0].id);
+  const [notifications, setNotifications] = useState<DemoNotification[]>(
+    () => (saved?.notifications as DemoNotification[] | undefined) ?? [],
+  );
 
   function notify(msg: string) {
     setToast(msg);
     window.setTimeout(() => setToast(null), 3000);
+  }
+
+  function pushNotification(targetRole: 'client' | 'admin', title: string, body: string) {
+    const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    setNotifications((prev) => [
+      { id: `in-${Date.now()}-${Math.random()}`, targetRole, title, body, time, read: false },
+      ...prev,
+    ]);
   }
 
   function handleQuickRole(view: QuickRoleView) {
@@ -197,52 +250,105 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
     window.localStorage.removeItem(STORAGE_KEY);
     setProperties(INITIAL_PROPERTIES);
     setDeals(INITIAL_DEALS);
-    notify('CRM e vitrine restaurados para o estado inicial.');
+    setWorkStages(INITIAL_WORK_STAGES);
+    setFavorites(['reserva-mirante', 'casa-alto-branco']);
+    setThreads(INITIAL_IMOB_THREADS);
+    setNotifications([]);
+    notify('CRM, obras e vitrine restaurados para o estado inicial.');
   }
 
-  function sendChatMessage(text: string) {
+  function selectThread(threadId: string) {
+    setActiveThreadId(threadId);
+    const role = session?.role === 'admin' ? 'admin' : 'client';
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === threadId
+          ? {
+              ...t,
+              unreadByClient: role === 'client' ? 0 : t.unreadByClient,
+              unreadByAdmin: role === 'admin' ? 0 : t.unreadByAdmin,
+            }
+          : t,
+      ),
+    );
+  }
+
+  function sendChatMessage(threadId: string, text: string) {
     const role = session?.role === 'admin' ? 'admin' : 'client';
     const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    setChatMsgs((prev) => [
-      ...prev,
-      { id: `im-${Date.now()}`, sender: role, author: role === 'admin' ? 'Corretor · Horizonte' : 'Lucas Andrade', text, time },
-    ]);
+    const target = threads.find((t) => t.id === threadId);
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === threadId
+          ? {
+              ...t,
+              unreadByClient: role === 'admin' ? t.unreadByClient + 1 : 0,
+              unreadByAdmin: role === 'client' ? t.unreadByAdmin + 1 : 0,
+              messages: [
+                ...t.messages,
+                {
+                  id: `im-${Date.now()}`,
+                  sender: role,
+                  author: role === 'admin' ? t.contactName : 'Lucas Andrade',
+                  text,
+                  time,
+                },
+              ],
+            }
+          : t,
+      ),
+    );
+    pushNotification(
+      role === 'admin' ? 'client' : 'admin',
+      `Nova mensagem · ${target?.contactName ?? 'Chat'}`,
+      text,
+    );
     notify('Mensagem enviada no chat.');
   }
 
-  const [properties, setProperties] = useState<PropertyItem[]>(INITIAL_PROPERTIES);
-  const [deals, setDeals] = useState<CrmDeal[]>(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as { deals?: CrmDeal[] };
-        if (parsed.deals?.length) return parsed.deals;
-      }
-    } catch {
-      // ignore
+  function createChatThread(contactName: string, contactRole: string) {
+    const existing = threads.find((t) => t.contactName === contactName);
+    if (existing) {
+      selectThread(existing.id);
+      return;
     }
-    return INITIAL_DEALS;
-  });
+    const id = `it-${Date.now()}`;
+    setThreads((prev) => [
+      { id, contactName, contactRole, unreadByClient: 0, unreadByAdmin: 0, messages: [] },
+      ...prev,
+    ]);
+    setActiveThreadId(id);
+    notify(`Conversa iniciada com ${contactName}.`);
+  }
 
-  const [workStages, setWorkStages] = useState([
-    { label: 'Fundações & Terraplanagem', pct: 100 },
-    { label: 'Estrutura & Alvenaria', pct: 85 },
-    { label: 'Acabamentos & Fachada', pct: 45 },
-  ]);
+  const [properties, setProperties] = useState<PropertyItem[]>(
+    () => (saved?.properties as PropertyItem[] | undefined) ?? INITIAL_PROPERTIES,
+  );
+  const [deals, setDeals] = useState<CrmDeal[]>(
+    () => (saved?.deals as CrmDeal[] | undefined) ?? INITIAL_DEALS,
+  );
+  const [workStages, setWorkStages] = useState(
+    () => (saved?.workStages as typeof INITIAL_WORK_STAGES | undefined) ?? INITIAL_WORK_STAGES,
+  );
+  const [favorites, setFavorites] = useState<string[]>(
+    () => (saved?.favorites as string[] | undefined) ?? ['reserva-mirante', 'casa-alto-branco'],
+  );
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ deals }));
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ properties, deals, workStages, favorites, threads, notifications }),
+      );
     } catch {
       // ignore
     }
-  }, [deals]);
+  }, [properties, deals, workStages, favorites, threads, notifications]);
 
-  // Showcase filters + Favorites comparator
+  // Showcase filters
   const [purpose, setPurpose] = useState<Purpose>('Todos');
   const [minBeds, setMinBeds] = useState<number>(0);
   const [query, setQuery] = useState('');
-  const [favorites, setFavorites] = useState<string[]>(['reserva-mirante', 'casa-alto-branco']);
   const [compareOpen, setCompareOpen] = useState(false);
 
   // Property modal + financing + visit/proposal
@@ -337,16 +443,23 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
     setProposalValue('');
   }
 
-  function advanceDealStage(id: string) {
+  function moveDealStage(id: string, delta: -1 | 1) {
     setDeals((prev) =>
       prev.map((d) => {
         if (d.id !== id) return d;
         const idx = CRM_STAGES.indexOf(d.stage);
-        const next = CRM_STAGES[Math.min(CRM_STAGES.length - 1, idx + 1)];
+        const next = CRM_STAGES[Math.max(0, Math.min(CRM_STAGES.length - 1, idx + delta))];
+        pushNotification('client', `Status atualizado · ${d.propertyTitle}`, `Sua negociação avançou para: ${next}`);
         return { ...d, stage: next };
       }),
     );
-    notify('Lead movido para a próxima coluna do funil!');
+    notify(delta === 1 ? 'Lead avançado no funil!' : 'Lead retornado para etapa anterior.');
+  }
+
+  function deleteDeal(id: string) {
+    if (!window.confirm('Remover este lead do funil CRM?')) return;
+    setDeals((prev) => prev.filter((d) => d.id !== id));
+    notify('Lead removido do CRM.');
   }
 
   function handleAddProperty(e: React.FormEvent) {
@@ -408,6 +521,12 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
         clientLabel="Portal Comprador"
         adminLabel="CRM Corretor"
         onReset={resetDemo}
+        notifications={notifications}
+        onNotificationClick={(n) => {
+          setNotifications((prev) => prev.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
+          handleQuickRole(n.targetRole);
+        }}
+        onMarkAllRead={() => setNotifications((prev) => prev.map((x) => ({ ...x, read: true })))}
       />
 
       <DemoToast message={toast} />
@@ -537,16 +656,36 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
                               <div className="font-bold text-zinc-900">{d.clientName}</div>
                               <div className="text-[11px] font-medium text-[#C2593F]">{d.propertyTitle}</div>
                               <div className="mt-1 text-[11px] text-zinc-500">{d.detail}</div>
-                              {stage !== 'Fechado' && (
+                              <div className="mt-2 flex flex-wrap items-center justify-between gap-1 border-t border-zinc-200/70 pt-1.5">
+                                <div className="flex items-center gap-2">
+                                  {stage !== 'Novo Lead' && (
+                                    <button
+                                      type="button"
+                                      onClick={() => moveDealStage(d.id, -1)}
+                                      className="text-[10px] font-semibold text-zinc-500 hover:text-zinc-900"
+                                    >
+                                      ← Voltar
+                                    </button>
+                                  )}
+                                  {stage !== 'Fechado' && (
+                                    <button
+                                      type="button"
+                                      onClick={() => moveDealStage(d.id, 1)}
+                                      className="inline-flex items-center gap-0.5 text-[10px] font-bold text-zinc-900 hover:text-[#C2593F]"
+                                    >
+                                      <span>Avançar</span>
+                                      <ArrowRight className="h-3 w-3" />
+                                    </button>
+                                  )}
+                                </div>
                                 <button
                                   type="button"
-                                  onClick={() => advanceDealStage(d.id)}
-                                  className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-zinc-900 hover:text-[#C2593F]"
+                                  onClick={() => deleteDeal(d.id)}
+                                  className="text-[10px] text-zinc-400 hover:text-rose-600"
                                 >
-                                  <span>Avançar etapa</span>
-                                  <ArrowRight className="h-3 w-3" />
+                                  Excluir
                                 </button>
-                              )}
+                              </div>
                             </div>
                           ))}
                           {stageDeals.length === 0 && (
@@ -642,8 +781,12 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
                   />
                   <DemoChatPanel
                     role="admin"
-                    messages={chatMsgs}
-                    onSend={sendChatMessage}
+                    threads={threads}
+                    activeThreadId={activeThreadId}
+                    onSelectThread={selectThread}
+                    onSendToThread={sendChatMessage}
+                    onCreateThread={createChatThread}
+                    availableContacts={[{ name: 'Financeiro / FGTS', role: 'Simulação & Crédito' }]}
                     title="Chat Direto · Comprador"
                     subtitle="Atendimento integrado ao CRM"
                     quickReplies={['Tabela atualizada enviada!', 'Visita confirmada no decorado.', 'Aceitamos FGTS na entrada.']}
@@ -672,8 +815,12 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
                 </div>
                 <DemoChatPanel
                   role="client"
-                  messages={chatMsgs}
-                  onSend={sendChatMessage}
+                  threads={threads}
+                  activeThreadId={activeThreadId}
+                  onSelectThread={selectThread}
+                  onSendToThread={sendChatMessage}
+                  onCreateThread={createChatThread}
+                  availableContacts={[{ name: 'Financeiro / FGTS', role: 'Simulação & Crédito' }]}
                   title={`Falar com Corretor · ${client.nome}`}
                   subtitle="Tire dúvidas sobre plantas, FGTS e visitas"
                   quickReplies={['Qual o valor do condomínio?', 'Aceita FGTS na entrada?', 'Posso visitar amanhã?']}

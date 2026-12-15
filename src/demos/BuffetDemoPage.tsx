@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Calendar,
@@ -20,7 +20,12 @@ import {
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
-import { DemoRoleBar, DemoToast, type QuickRoleView } from './DemoRoleBar';
+import {
+  type DemoNotification,
+  DemoRoleBar,
+  DemoToast,
+  type QuickRoleView,
+} from './DemoRoleBar';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
 interface BuffetDemoPageProps {
@@ -169,27 +174,81 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [copiedSummary, setCopiedSummary] = useState(false);
 
-  // MeEventos-style Portal (RSVP, Digital Contract, Date Availability, Admin Approval)
-  const [session, setSession] = useState<DemoSession | null>(null);
-  const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
-  const [authOpen, setAuthOpen] = useState(false);
-  const [bookedDates, setBookedDates] = useState<string[]>(['20/12/2026', '27/12/2026', '10/01/2027']);
-  const [contractSigned, setContractSigned] = useState(false);
-  const [guestList, setGuestList] = useState([
+  // MeEventos-style Portal (RSVP, Digital Contract, Date Availability, Admin Approval) — Persisted
+  const BUFFET_STORAGE_KEY = 'demo-buffet-meeventos-v1';
+  const INITIAL_BOOKED_DATES = ['20/12/2026', '27/12/2026', '10/01/2027'];
+  const INITIAL_GUESTS = [
     { id: 'g1', name: 'Fernanda & Marcelo Alves', confirmed: true },
     { id: 'g2', name: 'Patrícia Medeiros (Família - 3)', confirmed: true },
     { id: 'g3', name: 'Dr. Roberto Nóbrega', confirmed: false },
-  ]);
-  const [newGuestName, setNewGuestName] = useState('');
-  const [pendingQuotes, setPendingQuotes] = useState([
+  ];
+  const INITIAL_QUOTES = [
     { id: 'ORC-201', host: 'Juliana & Mateus', event: 'Casamento', date: '17/01/2027', guests: 180, total: 'R$ 34.200', status: 'Pendente' as 'Pendente' | 'Aprovado' },
     { id: 'ORC-202', host: 'Família Cavalcante', event: 'Debutante / 15 Anos', date: '24/01/2027', guests: 140, total: 'R$ 26.800', status: 'Pendente' as 'Pendente' | 'Aprovado' },
-  ]);
+  ];
+
+  const savedBuffet = (() => {
+    try {
+      const raw = window.localStorage.getItem(BUFFET_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const [session, setSession] = useState<DemoSession | null>(null);
+  const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
+  const [authOpen, setAuthOpen] = useState(false);
+  const [bookedDates, setBookedDates] = useState<string[]>(
+    () => (savedBuffet?.bookedDates as string[] | undefined) ?? INITIAL_BOOKED_DATES,
+  );
+  const [contractSigned, setContractSigned] = useState<boolean>(
+    () => (savedBuffet?.contractSigned as boolean | undefined) ?? false,
+  );
+  const [guestList, setGuestList] = useState(
+    () => (savedBuffet?.guestList as typeof INITIAL_GUESTS | undefined) ?? INITIAL_GUESTS,
+  );
+  const [newGuestName, setNewGuestName] = useState('');
+  const [pendingQuotes, setPendingQuotes] = useState(
+    () => (savedBuffet?.pendingQuotes as typeof INITIAL_QUOTES | undefined) ?? INITIAL_QUOTES,
+  );
+  const [notifications, setNotifications] = useState<DemoNotification[]>(
+    () => (savedBuffet?.notifications as DemoNotification[] | undefined) ?? [],
+  );
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        BUFFET_STORAGE_KEY,
+        JSON.stringify({ bookedDates, contractSigned, guestList, pendingQuotes, notifications }),
+      );
+    } catch {
+      // ignore
+    }
+  }, [bookedDates, contractSigned, guestList, pendingQuotes, notifications]);
 
   function notify(msg: string) {
     setToast(msg);
     window.setTimeout(() => setToast(null), 3000);
+  }
+
+  function pushNotification(targetRole: 'client' | 'admin', title: string, body: string) {
+    const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    setNotifications((prev) => [
+      { id: `bn-${Date.now()}-${Math.random()}`, targetRole, title, body, time, read: false },
+      ...prev,
+    ]);
+  }
+
+  function resetDemo() {
+    window.localStorage.removeItem(BUFFET_STORAGE_KEY);
+    setBookedDates(INITIAL_BOOKED_DATES);
+    setContractSigned(false);
+    setGuestList(INITIAL_GUESTS);
+    setPendingQuotes(INITIAL_QUOTES);
+    setNotifications([]);
+    notify('Dados do Buffet restaurados para o estado inicial.');
   }
 
   function handleQuickRole(view: QuickRoleView) {
@@ -214,15 +273,26 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
     notify('Convidado adicionado à lista RSVP!');
   }
 
+  function removeGuest(id: string) {
+    if (!window.confirm('Remover este convidado da lista RSVP?')) return;
+    setGuestList((prev) => prev.filter((g) => g.id !== id));
+    notify('Convidado removido da lista.');
+  }
+
   function approveQuote(id: string, date: string) {
     setPendingQuotes((prev) => prev.map((q) => (q.id === id ? { ...q, status: 'Aprovado' } : q)));
     if (!bookedDates.includes(date)) {
       setBookedDates((prev) => [...prev, date]);
     }
+    pushNotification('client', `Orçamento ${id} aprovado!`, `Sua data ${date} foi reservada na agenda do salão.`);
     notify(`Orçamento ${id} aprovado e data ${date} travada no calendário!`);
   }
 
   function submitSimulatedQuoteToSystem() {
+    if (bookedDates.includes(formattedDate)) {
+      notify(`Atenção: a data ${formattedDate} já está reservada! Escolha outra data.`);
+      return;
+    }
     const id = `ORC-${Math.floor(210 + Math.random() * 780)}`;
     setPendingQuotes((prev) => [
       {
@@ -236,6 +306,7 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
       },
       ...prev,
     ]);
+    pushNotification('admin', `Novo orçamento ${id}`, `${hostName.trim() || 'Visitante'} · ${selectedEventObj.label} (${guests} conv.)`);
     notify(`Orçamento ${id} enviado para a fila do Painel Gestão do Buffet!`);
   }
 
@@ -300,6 +371,13 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
         publicLabel="Site Público"
         clientLabel="Portal Anfitrião"
         adminLabel="Gestão Buffet"
+        onReset={resetDemo}
+        notifications={notifications}
+        onNotificationClick={(n) => {
+          setNotifications((prev) => prev.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
+          handleQuickRole(n.targetRole);
+        }}
+        onMarkAllRead={() => setNotifications((prev) => prev.map((x) => ({ ...x, read: true })))}
       />
 
       <DemoToast message={toast} />
@@ -456,17 +534,26 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
                   </form>
                   <div className="mt-3 space-y-2">
                     {guestList.map((g) => (
-                      <div key={g.id} className="flex items-center justify-between rounded-sm bg-[#F9F6F0] px-3 py-2 text-xs">
-                        <span className="font-medium text-stone-800">{g.name}</span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setGuestList((prev) => prev.map((x) => (x.id === g.id ? { ...x, confirmed: !x.confirmed } : x)))
-                          }
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${g.confirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-600'}`}
-                        >
-                          {g.confirmed ? 'Confirmado ✓' : 'Aguardando'}
-                        </button>
+                      <div key={g.id} className="flex items-center justify-between gap-2 rounded-sm bg-[#F9F6F0] px-3 py-2 text-xs">
+                        <span className="truncate font-medium text-stone-800">{g.name}</span>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setGuestList((prev) => prev.map((x) => (x.id === g.id ? { ...x, confirmed: !x.confirmed } : x)))
+                            }
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${g.confirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-600'}`}
+                          >
+                            {g.confirmed ? 'Confirmado ✓' : 'Aguardando'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeGuest(g.id)}
+                            className="text-[10px] text-stone-400 hover:text-rose-600"
+                          >
+                            ×
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -492,7 +579,11 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => setContractSigned(true)}
+                        onClick={() => {
+                          setContractSigned(true);
+                          pushNotification('admin', 'Contrato assinado!', 'O anfitrião assinou eletronicamente o Contrato #2026-088.');
+                          notify('Contrato assinado digitalmente com sucesso!');
+                        }}
                         className="w-full rounded-sm bg-amber-900 py-2.5 text-xs font-semibold text-white hover:bg-amber-800"
                       >
                         Assinar Contrato Eletronicamente

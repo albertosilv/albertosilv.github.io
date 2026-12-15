@@ -148,19 +148,57 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
   const [selInsurance, setSelInsurance] = useState('Particular');
   const [selTime, setSelTime] = useState('11:00');
 
-  const [teeth, setTeeth] = useState<Record<number, ToothCondition>>({
+  const EXTRA_KEY = 'demo-odonto-extra-v1';
+  const INITIAL_TEETH: Record<number, ToothCondition> = {
     16: 'carie',
     21: 'concluido',
     36: 'canal',
     46: 'implante',
-  });
-  const [selectedTooth, setSelectedTooth] = useState<number>(16);
-  const [budgetApproved, setBudgetApproved] = useState(false);
-
-  const [ehrNotes, setEhrNotes] = useState([
+  };
+  const INITIAL_EHR = [
     { date: '10/12/2026', author: 'Dra. Camila Medeiros', text: 'Profilaxia concluída sem sensibilidade. Indicada restauração preventiva no dente 16.' },
-  ]);
+  ];
+  const savedExtra = (() => {
+    try {
+      const raw = window.localStorage.getItem(EXTRA_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const [teeth, setTeeth] = useState<Record<number, ToothCondition>>(
+    () => (savedExtra?.teeth as Record<number, ToothCondition> | undefined) ?? INITIAL_TEETH,
+  );
+  const [selectedTooth, setSelectedTooth] = useState<number>(16);
+  const [budgetApproved, setBudgetApproved] = useState<boolean>(
+    () => (savedExtra?.budgetApproved as boolean | undefined) ?? false,
+  );
+
+  const [ehrNotes, setEhrNotes] = useState(
+    () => (savedExtra?.ehrNotes as typeof INITIAL_EHR | undefined) ?? INITIAL_EHR,
+  );
   const [newNote, setNewNote] = useState('');
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(EXTRA_KEY, JSON.stringify({ teeth, budgetApproved, ehrNotes }));
+    } catch {
+      // ignore
+    }
+  }, [teeth, budgetApproved, ehrNotes]);
+
+  function resetDemo() {
+    window.localStorage.removeItem(STORAGE_KEY);
+    window.localStorage.removeItem(CHAT_KEY);
+    window.localStorage.removeItem(EXTRA_KEY);
+    setAppts(SEED_APPTS);
+    setChatMessages(SEED_CHAT);
+    setTeeth(INITIAL_TEETH);
+    setBudgetApproved(false);
+    setEhrNotes(INITIAL_EHR);
+    notify('Demonstração odontológica restaurada para o estado inicial.');
+  }
 
   const [unreadAdmin, setUnreadAdmin] = useState(1);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => {
@@ -327,6 +365,7 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
         publicLabel="Site Público"
         clientLabel="Portal Paciente"
         adminLabel="Painel Dentista"
+        onReset={resetDemo}
       />
 
       {toast && (

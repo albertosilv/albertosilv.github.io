@@ -1,6 +1,17 @@
-import { CheckCircle2, Eye, RotateCcw, Shield, User } from 'lucide-react';
+import { useState } from 'react';
+import { Bell, CheckCheck, CheckCircle2, Eye, RotateCcw, Shield, User } from 'lucide-react';
 
 export type QuickRoleView = 'public' | 'client' | 'admin';
+
+export interface DemoNotification {
+  id: string;
+  targetRole: 'client' | 'admin';
+  title: string;
+  body: string;
+  time: string;
+  read: boolean;
+  actionTab?: string;
+}
 
 interface DemoRoleBarProps {
   currentView: QuickRoleView;
@@ -11,6 +22,9 @@ interface DemoRoleBarProps {
   hideClient?: boolean;
   onReset?: () => void;
   dark?: boolean;
+  notifications?: DemoNotification[];
+  onNotificationClick?: (notif: DemoNotification) => void;
+  onMarkAllRead?: () => void;
 }
 
 export function DemoRoleBar({
@@ -22,10 +36,21 @@ export function DemoRoleBar({
   hideClient = false,
   onReset,
   dark = false,
+  notifications = [],
+  onNotificationClick,
+  onMarkAllRead,
 }: DemoRoleBarProps) {
+  const [notifOpen, setNotifOpen] = useState(false);
+
+  const visibleNotifs =
+    currentView === 'public'
+      ? notifications
+      : notifications.filter((n) => n.targetRole === currentView);
+  const unreadCount = visibleNotifs.filter((n) => !n.read).length;
+
   return (
     <div
-      className={`no-print border-b px-3 py-2 text-xs ${
+      className={`no-print relative z-50 border-b px-3 py-2 text-xs ${
         dark
           ? 'border-zinc-800 bg-zinc-950 text-zinc-300'
           : 'border-slate-200/80 bg-slate-900 text-slate-200'
@@ -78,17 +103,87 @@ export function DemoRoleBar({
           </button>
         </div>
 
-        {onReset && (
-          <button
-            type="button"
-            onClick={onReset}
-            title="Restaurar dados iniciais da demonstração"
-            className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-medium text-slate-300 transition hover:border-white/40 hover:text-white"
-          >
-            <RotateCcw className="h-3 w-3" />
-            <span className="hidden sm:inline">Resetar demo</span>
-          </button>
-        )}
+        <div className="flex items-center gap-1.5">
+          {onNotificationClick && (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setNotifOpen((v) => !v)}
+                aria-label="Central de notificações"
+                className="relative inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition hover:border-white/40 hover:text-white"
+              >
+                <Bell className="h-3.5 w-3.5" />
+                {unreadCount > 0 && (
+                  <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 mt-2 w-72 overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 text-slate-100 shadow-2xl sm:w-80">
+                  <div className="flex items-center justify-between border-b border-slate-800 px-3.5 py-2.5">
+                    <span className="text-xs font-bold text-white">
+                      Notificações ({unreadCount} não lidas)
+                    </span>
+                    {onMarkAllRead && unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={onMarkAllRead}
+                        className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 hover:underline"
+                      >
+                        <CheckCheck className="h-3 w-3" />
+                        <span>Marcar todas</span>
+                      </button>
+                    )}
+                  </div>
+                  <div className="max-h-72 divide-y divide-slate-800/80 overflow-y-auto">
+                    {visibleNotifs.length === 0 ? (
+                      <p className="p-4 text-center text-[11px] text-slate-400">
+                        Nenhuma notificação ainda. Execute ações (chat, agendamentos, aprovações) para gerar eventos em tempo real.
+                      </p>
+                    ) : (
+                      visibleNotifs.map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          onClick={() => {
+                            onNotificationClick(n);
+                            setNotifOpen(false);
+                          }}
+                          className={`flex w-full flex-col gap-0.5 px-3.5 py-2.5 text-left transition hover:bg-slate-900 ${
+                            n.read ? 'opacity-65' : 'bg-slate-900/60'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate text-[11px] font-bold text-white">
+                              {!n.read && <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />}
+                              {n.title}
+                            </span>
+                            <span className="shrink-0 text-[10px] text-slate-400">{n.time}</span>
+                          </div>
+                          <p className="line-clamp-2 text-[11px] text-slate-300">{n.body}</p>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {onReset && (
+            <button
+              type="button"
+              onClick={onReset}
+              title="Restaurar dados iniciais da demonstração"
+              className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-medium text-slate-300 transition hover:border-white/40 hover:text-white"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span className="hidden sm:inline">Resetar demo</span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

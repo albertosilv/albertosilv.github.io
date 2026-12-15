@@ -27,10 +27,15 @@ import {
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
-import { type ChatMessage, DemoChatPanel } from './DemoChatPanel';
+import { type ChatThread, DemoChatPanel } from './DemoChatPanel';
 import { DemoMiniChart } from './DemoMiniChart';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
-import { DemoRoleBar, DemoToast, type QuickRoleView } from './DemoRoleBar';
+import {
+  type DemoNotification,
+  DemoRoleBar,
+  DemoToast,
+  type QuickRoleView,
+} from './DemoRoleBar';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
 interface JuridicoDemoPageProps {
@@ -212,7 +217,31 @@ const INITIAL_FEES: FeeItem[] = [
   { id: 'fee-2', description: 'Assessoria Contábil + Jurídica — Novembro/2026', dueDate: '20/11/2026', amount: 1450, status: 'Pago' },
 ];
 
-const STORAGE_KEY = 'demo-juridico-portal-v1';
+const INITIAL_THREADS: ChatThread[] = [
+  {
+    id: 'jt-1',
+    contactName: 'Dr. Henrique Mendes',
+    contactRole: 'Empresarial & Contratos',
+    unreadByClient: 1,
+    unreadByAdmin: 0,
+    messages: [
+      { id: 'j-m1', sender: 'admin', author: 'Dr. Henrique Mendes', text: 'Olá! A minuta revisada do contrato social já está disponível no Cofre de Documentos.', time: '09:15' },
+    ],
+  },
+  {
+    id: 'jt-2',
+    contactName: 'Dra. Camila Farias',
+    contactRole: 'Contabilidade & Fiscal',
+    unreadByClient: 0,
+    unreadByAdmin: 0,
+    messages: [
+      { id: 'j-m2', sender: 'admin', author: 'Dra. Camila Farias', text: 'Guia DAS de novembro publicada no Cofre. Precisa de apoio no fechamento?', time: 'Ontem' },
+    ],
+  },
+];
+
+const CASE_PHASES: LegalCase['phase'][] = ['Triagem', 'Análise Documental', 'Em Andamento', 'Concluído'];
+const STORAGE_KEY = 'demo-juridico-portal-v2';
 
 export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) {
   const client = getDemoClient(params, {
@@ -230,13 +259,35 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
   const [authOpen, setAuthOpen] = useState(false);
   const [portalTab, setPortalTab] = useState<'processos' | 'documentos' | 'financeiro' | 'chat' | 'triagens'>('processos');
   const [toast, setToast] = useState<string | null>(null);
-  const [chatMsgs, setChatMsgs] = useState<ChatMessage[]>([
-    { id: 'j-m1', sender: 'admin', author: 'Dr. Henrique Mendes', text: 'Olá! A minuta revisada do contrato já está disponível no Cofre de Documentos.', time: '09:15' },
-  ]);
+
+  const savedData = (() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const [threads, setThreads] = useState<ChatThread[]>(
+    () => (savedData?.threads as ChatThread[] | undefined) ?? INITIAL_THREADS,
+  );
+  const [activeThreadId, setActiveThreadId] = useState<string>(INITIAL_THREADS[0].id);
+  const [notifications, setNotifications] = useState<DemoNotification[]>(
+    () => (savedData?.notifications as DemoNotification[] | undefined) ?? [],
+  );
 
   function notify(msg: string) {
     setToast(msg);
     window.setTimeout(() => setToast(null), 3000);
+  }
+
+  function pushNotification(targetRole: 'client' | 'admin', title: string, body: string, actionTab?: string) {
+    const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    setNotifications((prev) => [
+      { id: `jn-${Date.now()}-${Math.random()}`, targetRole, title, body, time, read: false, actionTab },
+      ...prev,
+    ]);
   }
 
   function handleQuickRole(view: QuickRoleView) {
@@ -260,23 +311,74 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
     setDocs(INITIAL_DOCS);
     setFees(INITIAL_FEES);
     setTriages([]);
+    setThreads(INITIAL_THREADS);
+    setNotifications([]);
     notify('Dados da demonstração restaurados.');
   }
 
-  function sendChatMessage(text: string) {
+  function selectThread(threadId: string) {
+    setActiveThreadId(threadId);
+    const role = session?.role === 'admin' ? 'admin' : 'client';
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === threadId
+          ? {
+              ...t,
+              unreadByClient: role === 'client' ? 0 : t.unreadByClient,
+              unreadByAdmin: role === 'admin' ? 0 : t.unreadByAdmin,
+            }
+          : t,
+      ),
+    );
+  }
+
+  function sendChatMessage(threadId: string, text: string) {
     const role = session?.role === 'admin' ? 'admin' : 'client';
     const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    setChatMsgs((prev) => [
-      ...prev,
-      {
-        id: `jm-${Date.now()}`,
-        sender: role,
-        author: role === 'admin' ? 'Dr. Henrique Mendes' : 'Lucas Andrade',
-        text,
-        time,
-      },
-    ]);
+    const targetThread = threads.find((t) => t.id === threadId);
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === threadId
+          ? {
+              ...t,
+              unreadByClient: role === 'admin' ? t.unreadByClient + 1 : 0,
+              unreadByAdmin: role === 'client' ? t.unreadByAdmin + 1 : 0,
+              messages: [
+                ...t.messages,
+                {
+                  id: `jm-${Date.now()}`,
+                  sender: role,
+                  author: role === 'admin' ? t.contactName : 'Lucas Andrade',
+                  text,
+                  time,
+                },
+              ],
+            }
+          : t,
+      ),
+    );
+    pushNotification(
+      role === 'admin' ? 'client' : 'admin',
+      `Nova mensagem · ${targetThread?.contactName ?? 'Chat'}`,
+      text,
+      'chat',
+    );
     notify('Mensagem enviada no chat sigiloso.');
+  }
+
+  function createChatThread(contactName: string, contactRole: string) {
+    const existing = threads.find((t) => t.contactName === contactName);
+    if (existing) {
+      selectThread(existing.id);
+      return;
+    }
+    const id = `jt-${Date.now()}`;
+    setThreads((prev) => [
+      { id, contactName, contactRole, unreadByClient: 0, unreadByAdmin: 0, messages: [] },
+      ...prev,
+    ]);
+    setActiveThreadId(id);
+    notify(`Conversa iniciada com ${contactName}.`);
   }
 
   const [cases, setCases] = useState<LegalCase[]>(() => {
@@ -305,27 +407,23 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
     return INITIAL_DOCS;
   });
 
-  const [fees, setFees] = useState<FeeItem[]>(INITIAL_FEES);
-  const [triages, setTriages] = useState<TriageEntry[]>(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as { triages?: TriageEntry[] };
-        if (parsed.triages) return parsed.triages;
-      }
-    } catch {
-      // ignore
-    }
-    return [];
-  });
+  const [fees, setFees] = useState<FeeItem[]>(
+    () => (savedData?.fees as FeeItem[] | undefined) ?? INITIAL_FEES,
+  );
+  const [triages, setTriages] = useState<TriageEntry[]>(
+    () => (savedData?.triages as TriageEntry[] | undefined) ?? [],
+  );
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ cases, docs, triages }));
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ cases, docs, fees, triages, threads, notifications }),
+      );
     } catch {
       // ignore
     }
-  }, [cases, docs, triages]);
+  }, [cases, docs, fees, triages, threads, notifications]);
 
   // Admin quick inputs
   const [updateTargetId, setUpdateTargetId] = useState(INITIAL_CASES[0].id);
@@ -363,6 +461,21 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
       ...prev,
     ]);
     setProtocol(code);
+    pushNotification('admin', `Nova triagem ${code}`, `${clientName.trim()} — ${triageArea}`, 'triagens');
+    notify(`Triagem ${code} registrada na fila do escritório!`);
+  }
+
+  function advanceCasePhase(id: string) {
+    setCases((prev) =>
+      prev.map((c) => {
+        if (c.id !== id) return c;
+        const idx = CASE_PHASES.indexOf(c.phase);
+        const nextPhase = CASE_PHASES[(idx + 1) % CASE_PHASES.length];
+        pushNotification('client', `Fase atualizada · ${c.code}`, `Status alterado para ${nextPhase}`, 'processos');
+        return { ...c, phase: nextPhase };
+      }),
+    );
+    notify('Fase do processo atualizada.');
   }
 
   function addCaseUpdate(e: React.FormEvent) {
@@ -444,6 +557,15 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
         clientLabel="Área do Cliente"
         adminLabel="Painel Sócio"
         onReset={resetDemo}
+        notifications={notifications}
+        onNotificationClick={(n) => {
+          setNotifications((prev) => prev.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
+          handleQuickRole(n.targetRole);
+          if (n.actionTab) {
+            setPortalTab(n.actionTab as typeof portalTab);
+          }
+        }}
+        onMarkAllRead={() => setNotifications((prev) => prev.map((x) => ({ ...x, read: true })))}
       />
 
       <DemoToast message={toast} />
@@ -566,7 +688,7 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
                     ['processos', `Processos (${cases.length})`],
                     ['documentos', `Cofre & Guias (${docs.length})`],
                     ['financeiro', 'Honorários'],
-                    ['chat', `Chat (${chatMsgs.length})`],
+                    ['chat', `Chat (${threads.reduce((s, t) => s + (session.role === 'admin' ? t.unreadByAdmin : t.unreadByClient), 0)} novas)`],
                     ...(session.role === 'admin' ? [['triagens', `Triagens (${triages.length})`] as const] : []),
                   ] as const
                 ).map(([k, label]) => (
@@ -593,9 +715,20 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
                     <div key={c.id} className="rounded-sm border border-[#DDD6C7] bg-white p-5 shadow-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-[11px] font-semibold text-[#9A7738]">{c.code}</span>
-                        <span className="rounded-full bg-[#0F1E36]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#0F1E36]">
-                          {c.phase}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="rounded-full bg-[#0F1E36]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#0F1E36]">
+                            {c.phase}
+                          </span>
+                          {session.role === 'admin' && (
+                            <button
+                              type="button"
+                              onClick={() => advanceCasePhase(c.id)}
+                              className="rounded-sm border border-[#0F1E36]/30 px-2 py-0.5 text-[10px] font-semibold text-[#0F1E36] hover:bg-[#0F1E36] hover:text-white"
+                            >
+                              Avançar fase
+                            </button>
+                          )}
+                        </div>
                       </div>
                       <h3 className="mt-1.5 font-serif text-lg font-semibold text-[#0F1E36]">{c.title}</h3>
                       <div className="mt-1 flex flex-wrap gap-4 text-xs text-slate-500">
@@ -803,10 +936,17 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
               <div className="mt-6">
                 <DemoChatPanel
                   role={session.role === 'admin' ? 'admin' : 'client'}
-                  messages={chatMsgs}
-                  onSend={sendChatMessage}
-                  title={session.role === 'admin' ? 'Chat Sigiloso · Lucas Andrade' : `Atendimento Direto · ${client.nome}`}
-                  subtitle="Mensagens criptografadas vinculadas aos processos e guias"
+                  threads={threads}
+                  activeThreadId={activeThreadId}
+                  onSelectThread={selectThread}
+                  onSendToThread={sendChatMessage}
+                  onCreateThread={createChatThread}
+                  availableContacts={[
+                    { name: 'Dr. Eduardo Nóbrega', role: 'Trabalhista & Imobiliário' },
+                    { name: 'Financeiro do Escritório', role: 'Honorários & Notas Fiscais' },
+                  ]}
+                  title="Chat Sigiloso"
+                  subtitle="Mensagens vinculadas aos processos e guias"
                   quickReplies={
                     session.role === 'admin'
                       ? ['Guia DAS enviada no Cofre.', 'Podemos alinhar amanhã às 10h.', 'Minuta atualizada para revisão.']

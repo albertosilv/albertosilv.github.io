@@ -190,8 +190,20 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
     endereco: 'Catolé, Campina Grande - PB',
   });
 
+  const EXTRA_KEY = 'demo-barbearia-extra-v1';
+  const savedExtra = (() => {
+    try {
+      const raw = window.localStorage.getItem(EXTRA_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  })();
+
   const days = useMemo(getNextDays, []);
-  const [services, setServices] = useState<BarberService[]>(DEFAULT_SERVICES);
+  const [services, setServices] = useState<BarberService[]>(
+    () => (savedExtra?.services as BarberService[] | undefined) ?? DEFAULT_SERVICES,
+  );
   const [selectedServices, setSelectedServices] = useState<string[]>(['combo']);
   const [barberId, setBarberId] = useState('lucas');
   const [selectedDay, setSelectedDay] = useState(days[0]);
@@ -204,11 +216,34 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  const [activePlan, setActivePlan] = useState<{ name: string; price: number }>({
-    name: 'CLUBE CORTE + BARBA',
-    price: 159,
-  });
-  const [orders, setOrders] = useState<ProductOrder[]>([]);
+  const [activePlan, setActivePlan] = useState<{ name: string; price: number }>(
+    () =>
+      (savedExtra?.activePlan as { name: string; price: number } | undefined) ?? {
+        name: 'CLUBE CORTE + BARBA',
+        price: 159,
+      },
+  );
+  const [orders, setOrders] = useState<ProductOrder[]>(
+    () => (savedExtra?.orders as ProductOrder[] | undefined) ?? [],
+  );
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(EXTRA_KEY, JSON.stringify({ services, activePlan, orders }));
+    } catch {
+      // ignore
+    }
+  }, [services, activePlan, orders]);
+
+  function resetDemo() {
+    window.localStorage.removeItem(STORAGE_KEY);
+    window.localStorage.removeItem(EXTRA_KEY);
+    setBookings(SEED_BOOKINGS);
+    setServices(DEFAULT_SERVICES);
+    setActivePlan({ name: 'CLUBE CORTE + BARBA', price: 159 });
+    setOrders([]);
+    showToast('Barbearia restaurada para o estado inicial.');
+  }
 
   const [bookings, setBookings] = useState<SavedBooking[]>(() => {
     try {
@@ -392,6 +427,7 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
         publicLabel="Site & Cardápio"
         clientLabel="Área Cliente"
         adminLabel="Painel & Comissões"
+        onReset={resetDemo}
         dark
       />
 
