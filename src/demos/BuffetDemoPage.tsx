@@ -269,7 +269,7 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
 
       {/* LUXURY CENTERED SPLIT HEADER */}
       <header className="sticky top-0 z-40 border-b border-[#E5DEC9] bg-[#F9F6F0]/95 backdrop-blur-md">
-        <div className="mx-auto grid h-20 max-w-6xl grid-cols-3 items-center px-4 sm:px-6">
+        <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6 md:grid md:h-20 md:grid-cols-3">
           {/* Left Nav */}
           <nav className="hidden items-center gap-7 text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-600 md:flex">
             <button type="button" onClick={() => scrollToSection('espacos')} className="transition hover:text-amber-800">
@@ -280,29 +280,18 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
             </button>
           </nav>
 
-          {/* Mobile left spacer */}
-          <div className="md:hidden">
-            <button
-              type="button"
-              onClick={() => scrollToSection('simulador')}
-              className="text-[11px] font-semibold uppercase tracking-[0.15em] text-amber-800"
-            >
-              Orçamento
-            </button>
-          </div>
-
-          {/* Centered Brand Monogram */}
-          <div className="text-center">
-            <div style={serifStyle} className="text-base font-semibold tracking-wide text-stone-900 sm:text-xl">
+          {/* Centered Brand Monogram (left-aligned & truncated cleanly on mobile) */}
+          <div className="min-w-0 flex-1 text-left md:text-center">
+            <div style={serifStyle} className="truncate text-base font-semibold tracking-wide text-stone-900 sm:text-xl">
               {client.nome}
             </div>
-            <div className="text-[10px] uppercase tracking-[0.25em] text-amber-800">
+            <div className="hidden truncate text-[10px] uppercase tracking-[0.25em] text-amber-800 sm:block">
               {client.bairro} · {client.cidade}
             </div>
           </div>
 
           {/* Right Nav + CTA */}
-          <div className="flex items-center justify-end gap-3 sm:gap-5">
+          <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-5">
             <nav className="hidden items-center gap-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-600 md:flex">
               <button type="button" onClick={() => scrollToSection('simulador')} className="transition hover:text-amber-800">
                 Orçamento

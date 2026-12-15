@@ -409,14 +409,14 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
       )}
 
       {/* DETACHED FLOATING PILL NAVBAR (PetCare+ Framer style) */}
-      <div className="sticky top-3 z-40 px-4 pt-3">
-        <header className="mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full border border-indigo-100 bg-white/95 px-4 shadow-lg shadow-indigo-950/5 backdrop-blur-md sm:px-6">
+      <div className="sticky top-3 z-40 px-3 pt-3 sm:px-4">
+        <header className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 rounded-full border border-indigo-100 bg-white/95 px-3 shadow-lg shadow-indigo-950/5 backdrop-blur-md sm:px-6">
           <button
             type="button"
             onClick={() => setActiveView('public')}
-            className="flex items-center gap-2.5 text-left"
+            className="flex min-w-0 flex-1 items-center gap-2 text-left"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-white">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
               <PawPrint className="h-4 w-4" />
             </span>
             <span className="truncate text-sm font-extrabold tracking-tight text-indigo-950">
@@ -435,13 +435,13 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
             </nav>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {session ? (
               <>
                 <button
                   type="button"
                   onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
-                  className="rounded-full bg-indigo-50 px-3.5 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100"
+                  className="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 sm:px-3.5"
                 >
                   {activeView === 'portal'
                     ? 'Site'
@@ -465,7 +465,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:border-indigo-400 hover:text-indigo-700"
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:border-indigo-400 hover:text-indigo-700 sm:px-3.5"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>Entrar</span>
@@ -476,7 +476,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
               <button
                 type="button"
                 onClick={() => setBookingModalOpen(true)}
-                className="rounded-full bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700"
+                className="rounded-full bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700 sm:px-4"
               >
                 Agendar
               </button>

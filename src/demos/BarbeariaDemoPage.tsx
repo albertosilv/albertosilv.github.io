@@ -369,6 +369,7 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
         clientName={client.nome}
         isProspectMode={client.isProspectMode}
         onNavigate={onNavigate}
+        bottomOffsetClass="bottom-20 md:bottom-4"
       />
 
       {toast && (

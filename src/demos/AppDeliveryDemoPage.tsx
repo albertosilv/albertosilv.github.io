@@ -127,7 +127,7 @@ const MENU_ITEMS: MenuItem[] = [
     prepTime: '15-20 min',
     rating: '4.8',
     badge: 'Geladinho',
-    image: 'https://images.unsplash.com/photo-1590301157890-4815ed356cc4?auto=format&fit=crop&w=600&q=80',
+    image: 'https://images.unsplash.com/photo-1501443762994-82bd5dace89a?auto=format&fit=crop&w=600&q=80',
     addons: [
       { id: 'nutella', label: 'Creme de avelã (Nutella)', price: 7.0 },
       { id: 'kiwi', label: 'Kiwi fatiado', price: 4.5 },
@@ -423,7 +423,7 @@ export function AppDeliveryDemoPage({ params, onNavigate }: AppDeliveryDemoPageP
               )}
 
               {/* Categories Horizontal Pills */}
-              <div className="flex gap-2 overflow-x-auto px-4 pt-4 pb-1 no-scrollbar">
+              <div className="flex gap-2 overflow-x-auto px-4 pt-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {(['Todos', 'Burgers', 'Combos', 'Açaí', 'Bebidas'] as Category[]).map((cat) => (
                   <button
                     key={cat}

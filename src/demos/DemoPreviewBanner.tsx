@@ -7,12 +7,14 @@ interface DemoPreviewBannerProps {
   clientName: string;
   isProspectMode: boolean;
   onNavigate: (to: RoutePath) => void;
+  bottomOffsetClass?: string;
 }
 
 export function DemoPreviewBanner({
   clientName,
   isProspectMode,
   onNavigate,
+  bottomOffsetClass = 'bottom-4',
 }: DemoPreviewBannerProps) {
   const [dismissed, setDismissed] = useState(false);
   const isEmbeddedMobile =
@@ -70,7 +72,7 @@ export function DemoPreviewBanner({
     <button
       type="button"
       onClick={() => onNavigate('/servicos')}
-      className="fixed bottom-4 left-4 z-[60] inline-flex items-center gap-1.5 rounded-full border border-zinc-700/80 bg-zinc-950/90 px-3.5 py-2 text-xs font-medium text-zinc-100 shadow-xl backdrop-blur-md transition hover:border-violet-400 hover:text-white"
+      className={`fixed left-4 z-[60] inline-flex items-center gap-1.5 rounded-full border border-zinc-700/80 bg-zinc-950/90 px-3.5 py-2 text-xs font-medium text-zinc-100 shadow-xl backdrop-blur-md transition hover:border-violet-400 hover:text-white ${bottomOffsetClass}`}
     >
       <ArrowLeft className="h-3.5 w-3.5" />
       <span>Voltar ao Portfólio</span>
