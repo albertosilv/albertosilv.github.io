@@ -223,6 +223,7 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
   });
 
   const [session, setSession] = useState<DemoSession | null>(null);
+  const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
   const [authOpen, setAuthOpen] = useState(false);
   const [portalTab, setPortalTab] = useState<'processos' | 'documentos' | 'financeiro' | 'triagens'>('processos');
 
@@ -384,7 +385,9 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
         onClose={() => setAuthOpen(false)}
         onLogin={(s) => {
           setSession(s);
+          setActiveView('portal');
           setPortalTab(s.role === 'admin' && triages.length > 0 ? 'triagens' : 'processos');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         businessName={client.nome}
         clientLabel="Cliente"
@@ -409,56 +412,75 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
             </div>
           </div>
 
-          <nav className="hidden items-center gap-6 text-xs font-medium tracking-wide text-[#475569] md:flex">
-            <button type="button" onClick={() => scrollToSection('jur-areas')} className="hover:text-[#0F1E36]">
-              Áreas
-            </button>
-            <button type="button" onClick={() => scrollToSection('jur-socios')} className="hover:text-[#0F1E36]">
-              Sócios
-            </button>
-            <button type="button" onClick={() => scrollToSection('jur-triagem')} className="hover:text-[#0F1E36]">
-              Triagem
-            </button>
-            <button type="button" onClick={() => scrollToSection('jur-faq')} className="hover:text-[#0F1E36]">
-              Dúvidas
-            </button>
-          </nav>
+          {activeView === 'public' && (
+            <nav className="hidden items-center gap-6 text-xs font-medium tracking-wide text-[#475569] md:flex">
+              <button type="button" onClick={() => scrollToSection('jur-areas')} className="hover:text-[#0F1E36]">
+                Áreas
+              </button>
+              <button type="button" onClick={() => scrollToSection('jur-socios')} className="hover:text-[#0F1E36]">
+                Sócios
+              </button>
+              <button type="button" onClick={() => scrollToSection('jur-triagem')} className="hover:text-[#0F1E36]">
+                Triagem
+              </button>
+              <button type="button" onClick={() => scrollToSection('jur-faq')} className="hover:text-[#0F1E36]">
+                Dúvidas
+              </button>
+            </nav>
+          )}
 
           <div className="flex items-center gap-2">
             {session ? (
-              <button
-                type="button"
-                onClick={() => setSession(null)}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-[#0F1E36]/20 bg-white px-3 py-2 text-xs font-semibold text-[#0F1E36] hover:bg-slate-50"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Sair ({session.role === 'admin' ? 'Sócio' : 'Cliente'})</span>
-                <span className="sm:hidden">Sair</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
+                  className="rounded-sm bg-[#0F1E36] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1B3156]"
+                >
+                  {activeView === 'portal'
+                    ? '← Ver Site Público'
+                    : session.role === 'admin'
+                      ? 'Painel Sócio'
+                      : 'Área do Cliente'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSession(null);
+                    setActiveView('public');
+                  }}
+                  className="inline-flex items-center gap-1 rounded-sm border border-[#0F1E36]/20 bg-white px-2.5 py-2 text-xs font-semibold text-[#0F1E36] hover:bg-slate-50"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Sair</span>
+                </button>
+              </>
             ) : (
-              <button
-                type="button"
-                onClick={() => setAuthOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-[#0F1E36]/30 bg-white px-3 py-2 text-xs font-semibold text-[#0F1E36] transition hover:border-[#0F1E36]"
-              >
-                <LogIn className="h-3.5 w-3.5" />
-                <span>Portal</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setAuthOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-[#0F1E36]/30 bg-white px-3 py-2 text-xs font-semibold text-[#0F1E36] transition hover:border-[#0F1E36]"
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  <span>Portal</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('jur-triagem')}
+                  className="rounded-sm bg-[#0F1E36] px-3.5 py-2 text-xs font-semibold text-[#F8F7F4] transition hover:bg-[#1B3156]"
+                >
+                  Triagem
+                </button>
+              </>
             )}
-            <button
-              type="button"
-              onClick={() => scrollToSection('jur-triagem')}
-              className="rounded-sm bg-[#0F1E36] px-3.5 py-2 text-xs font-semibold text-[#F8F7F4] transition hover:bg-[#1B3156]"
-            >
-              Triagem
-            </button>
           </div>
         </div>
       </header>
 
-      {/* Authenticated Portal (Astrea / Projuris + Onvio / Nibo) */}
-      {session && (
-        <section className="border-b border-[#D8D0C1] bg-[#EFECE4] py-8">
+      {/* Dedicated Authenticated Screen vs Public Landing Screen */}
+      {session && activeView === 'portal' ? (
+        <main className="min-h-[calc(100vh-140px)] bg-[#EFECE4] py-10">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -731,10 +753,10 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
               </div>
             )}
           </div>
-        </section>
-      )}
-
-      {/* Hero Section */}
+        </main>
+      ) : (
+        <>
+          {/* Hero Section */}
       <section className="border-b border-[#E5E0D5] bg-[#0F1E36] text-[#F8F7F4]">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:items-center lg:py-24">
           <div className="lg:col-span-7">
@@ -1139,6 +1161,8 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
       <footer className="bg-[#0F1E36] py-8 text-center text-xs text-slate-400">
         {client.nome} · {client.endereco} · Atendimento consultivo presencial e online.
       </footer>
+        </>
+      )}
     </div>
   );
 }

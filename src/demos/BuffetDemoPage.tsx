@@ -170,6 +170,7 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
 
   // MeEventos-style Portal (RSVP, Digital Contract, Date Availability, Admin Approval)
   const [session, setSession] = useState<DemoSession | null>(null);
+  const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
   const [authOpen, setAuthOpen] = useState(false);
   const [bookedDates, setBookedDates] = useState<string[]>(['20/12/2026', '27/12/2026', '10/01/2027']);
   const [contractSigned, setContractSigned] = useState(false);
@@ -255,7 +256,11 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
       <DemoAuthModal
         open={authOpen}
         onClose={() => setAuthOpen(false)}
-        onLogin={setSession}
+        onLogin={(s) => {
+          setSession(s);
+          setActiveView('portal');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         businessName={client.nome}
         clientLabel="Anfitrião / Evento"
         adminLabel="Gestão do Buffet"
@@ -307,14 +312,25 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
               </button>
             </nav>
             {session ? (
-              <button
-                type="button"
-                onClick={() => setSession(null)}
-                className="inline-flex items-center gap-1 border border-stone-400 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-stone-800"
-              >
-                <LogOut className="h-3 w-3" />
-                <span>Sair</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
+                  className="border border-amber-800 bg-amber-900 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-white"
+                >
+                  {activeView === 'portal' ? '← Ver Site' : session.role === 'admin' ? 'Gestão' : 'Meu Evento'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSession(null);
+                    setActiveView('public');
+                  }}
+                  className="inline-flex items-center gap-1 border border-stone-400 px-2.5 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-800"
+                >
+                  <LogOut className="h-3 w-3" />
+                </button>
+              </div>
             ) : (
               <button
                 type="button"
@@ -329,9 +345,9 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
         </div>
       </header>
 
-      {/* MeEventos-style Portal (RSVP + Digital Contract + Admin Quote Approval & Date Lock) */}
-      {session && (
-        <section className="border-b border-[#E5DEC9] bg-[#F2ECE0] py-8">
+      {/* Dedicated MeEventos Portal Screen vs Public Site Screen */}
+      {session && activeView === 'portal' ? (
+        <main className="min-h-[calc(100vh-140px)] bg-[#F2ECE0] py-10">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -447,10 +463,10 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
               </div>
             )}
           </div>
-        </section>
-      )}
-
-      {/* FULL-BLEED CINEMA FRAMED HERO */}
+        </main>
+      ) : (
+        <>
+          {/* FULL-BLEED CINEMA FRAMED HERO */}
       <section className="relative flex min-h-[82vh] items-center justify-center overflow-hidden bg-[#181411] px-4 py-20 text-center text-white">
         <img
           src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1600&q=80"
@@ -911,6 +927,8 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
           </a>
         </div>
       </footer>
+        </>
+      )}
 
       {/* Lightbox */}
       {lightboxImg && (

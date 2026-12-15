@@ -161,6 +161,7 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
   });
 
   const [session, setSession] = useState<DemoSession | null>(null);
+  const [activeView, setActiveView] = useState<'public' | 'portal'>('public');
   const [authOpen, setAuthOpen] = useState(false);
 
   const [properties, setProperties] = useState<PropertyItem[]>(INITIAL_PROPERTIES);
@@ -355,7 +356,11 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
       <DemoAuthModal
         open={authOpen}
         onClose={() => setAuthOpen(false)}
-        onLogin={setSession}
+        onLogin={(s) => {
+          setSession(s);
+          setActiveView('portal');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         businessName={client.nome}
         clientLabel="Comprador / Cliente"
         adminLabel="Corretor / Construtora"
@@ -377,37 +382,56 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
             </div>
           </div>
 
-          <nav className="hidden items-center gap-6 text-xs font-medium text-zinc-600 md:flex">
-            <button type="button" onClick={() => scrollToSection('imob-vitrine')} className="hover:text-zinc-950">
-              Imóveis
-            </button>
-            <button type="button" onClick={() => scrollToSection('imob-lancamento')} className="hover:text-zinc-950">
-              Obra &amp; Tabela
-            </button>
-            <button type="button" onClick={() => setCompareOpen(true)} className="hover:text-[#C2593F]">
-              Comparador ({favorites.length})
-            </button>
-          </nav>
+          {activeView === 'public' && (
+            <nav className="hidden items-center gap-6 text-xs font-medium text-zinc-600 md:flex">
+              <button type="button" onClick={() => scrollToSection('imob-vitrine')} className="hover:text-zinc-950">
+                Imóveis
+              </button>
+              <button type="button" onClick={() => scrollToSection('imob-lancamento')} className="hover:text-zinc-950">
+                Obra &amp; Tabela
+              </button>
+              <button type="button" onClick={() => setCompareOpen(true)} className="hover:text-[#C2593F]">
+                Comparador ({favorites.length})
+              </button>
+            </nav>
+          )}
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setCompareOpen(true)}
-              className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-2 text-xs font-semibold text-zinc-700 hover:border-[#C2593F]"
-            >
-              <Heart className="h-3.5 w-3.5 fill-[#C2593F] text-[#C2593F]" />
-              <span>{favorites.length}</span>
-            </button>
-            {session ? (
+            {activeView === 'public' && (
               <button
                 type="button"
-                onClick={() => setSession(null)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3 py-2 text-xs font-semibold text-white"
+                onClick={() => setCompareOpen(true)}
+                className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-2 text-xs font-semibold text-zinc-700 hover:border-[#C2593F]"
               >
-                <LogOut className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Sair ({session.role === 'admin' ? 'CRM' : 'Cliente'})</span>
-                <span className="sm:hidden">Sair</span>
+                <Heart className="h-3.5 w-3.5 fill-[#C2593F] text-[#C2593F]" />
+                <span>{favorites.length}</span>
               </button>
+            )}
+            {session ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
+                  className="rounded-lg bg-zinc-950 px-3 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
+                >
+                  {activeView === 'portal'
+                    ? '← Ver Vitrine Pública'
+                    : session.role === 'admin'
+                      ? 'Abrir CRM'
+                      : 'Meu Portal'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSession(null);
+                    setActiveView('public');
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-2 text-xs font-semibold text-zinc-700"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Sair</span>
+                </button>
+              </>
             ) : (
               <button
                 type="button"
@@ -422,9 +446,9 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
         </div>
       </header>
 
-      {/* Authenticated CRM Kanban (Corretor) or Portal do Comprador (CV CRM) */}
-      {session && (
-        <section className="border-b border-zinc-200 bg-zinc-50 py-8">
+      {/* Dedicated CRM / Portal Screen vs Public Showcase Screen */}
+      {session && activeView === 'portal' ? (
+        <main className="min-h-[calc(100vh-140px)] bg-zinc-50 py-10">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -568,10 +592,10 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
               </div>
             )}
           </div>
-        </section>
-      )}
-
-      {/* Hero + Instant Search Bar */}
+        </main>
+      ) : (
+        <>
+          {/* Hero + Instant Search Bar */}
       <section className="relative overflow-hidden bg-zinc-950 text-white">
         <img
           src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80"
@@ -1128,6 +1152,8 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
       <footer className="bg-zinc-950 py-8 text-center text-xs text-zinc-400">
         {client.nome} · CRECI-J 0842-PB · {client.endereco}
       </footer>
+        </>
+      )}
     </div>
   );
 }

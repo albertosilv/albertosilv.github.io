@@ -344,43 +344,53 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
             </div>
           </div>
 
-          <nav className="hidden items-center gap-6 text-xs font-semibold text-[#6B564D] md:flex">
-            <button type="button" onClick={() => scrollToSection('rest-cardapio')} className="hover:text-[#5C1D24]">
-              Cardápio
-            </button>
-            <button type="button" onClick={() => setPizzaModalOpen(true)} className="hover:text-[#5C1D24]">
-              Pizza Meio-a-Meio
-            </button>
-            <button type="button" onClick={() => scrollToSection('rest-reserva')} className="hover:text-[#5C1D24]">
-              Mapa de Mesas
-            </button>
-          </nav>
+          {!kdsOpen && (
+            <nav className="hidden items-center gap-6 text-xs font-semibold text-[#6B564D] md:flex">
+              <button type="button" onClick={() => scrollToSection('rest-cardapio')} className="hover:text-[#5C1D24]">
+                Cardápio
+              </button>
+              <button type="button" onClick={() => setPizzaModalOpen(true)} className="hover:text-[#5C1D24]">
+                Pizza Meio-a-Meio
+              </button>
+              <button type="button" onClick={() => scrollToSection('rest-reserva')} className="hover:text-[#5C1D24]">
+                Mapa de Mesas
+              </button>
+            </nav>
+          )}
 
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setKdsOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#5C1D24]/30 bg-white px-3 py-2 text-xs font-bold text-[#5C1D24] hover:bg-[#FAF6F0]"
+              onClick={() => {
+                setKdsOpen((v) => !v);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold transition ${
+                kdsOpen
+                  ? 'bg-[#5C1D24] text-white'
+                  : 'border border-[#5C1D24]/30 bg-white text-[#5C1D24] hover:bg-[#FAF6F0]'
+              }`}
             >
               <ChefHat className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Cozinha / Rastreio ({orders.length})</span>
-              <span className="sm:hidden">KDS</span>
+              <span>{kdsOpen ? '← Voltar ao Cardápio' : `Cozinha / Rastreio (${orders.length})`}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setBagOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#5C1D24] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#47151B]"
-            >
-              <ShoppingBag className="h-3.5 w-3.5" />
-              <span>({bagCount})</span>
-            </button>
+            {!kdsOpen && (
+              <button
+                type="button"
+                onClick={() => setBagOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#5C1D24] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#47151B]"
+              >
+                <ShoppingBag className="h-3.5 w-3.5" />
+                <span>({bagCount})</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
 
-      {/* Live Kitchen KDS & Order Tracker Panel (Saipos-style) */}
-      {kdsOpen && (
-        <section className="border-b border-[#DFD2BC] bg-[#241214] py-7 text-[#FAF6F0]">
+      {/* Dedicated Kitchen KDS & Order Tracker Screen vs Public Menu Screen */}
+      {kdsOpen ? (
+        <main className="min-h-[calc(100vh-140px)] bg-[#241214] py-10 text-[#FAF6F0]">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -437,10 +447,10 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
               ))}
             </div>
           </div>
-        </section>
-      )}
-
-      {/* Hero */}
+        </main>
+      ) : (
+        <>
+          {/* Hero */}
       <section className="relative overflow-hidden bg-[#2B1215] text-[#FAF6F0]">
         <img
           src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1500&q=80"
@@ -945,6 +955,8 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
       <footer className="bg-[#2B1215] py-8 text-center text-xs text-[#D6C3B5]">
         {client.nome} · {client.endereco} · Delivery próprio (KDS) &amp; Reservas de salão.
       </footer>
+        </>
+      )}
     </div>
   );
 }
