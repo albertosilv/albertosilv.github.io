@@ -23,6 +23,7 @@ import {
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
 import { DemoChatPanel, type ChatMessage } from './DemoChatPanel';
+import { DemoPortalLayout } from './DemoPortalLayout';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
 import { DemoRoleBar, type QuickRoleView } from './DemoRoleBar';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
@@ -453,58 +454,28 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
 
       {/* ==================== AUTHENTICATED PORTALS ==================== */}
       {session && activeView === 'portal' ? (
-        <div className="min-h-[calc(100vh-4.5rem)] py-10">
-          {session.role === 'admin' ? (
-            <div className="mx-auto grid max-w-6xl gap-6 px-5 sm:px-8 lg:grid-cols-12">
-              <aside className="lg:col-span-3">
-                <div className="rounded-3xl bg-white p-3 shadow-xs ring-1 ring-[#E6E1D6]">
-                  <div className="px-3 py-2">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#2E473B]">
-                      Gestão Clínica
-                    </div>
-                    <div style={serif} className="mt-0.5 truncate text-base font-semibold text-[#1F2421]">
-                      {client.nome}
-                    </div>
-                  </div>
-                  <div className="mt-2 space-y-1">
-                    {(
-                      [
-                        ['agenda', 'Agenda', Calendar],
-                        ['odontograma', 'Odontograma', Sparkles],
-                        ['prontuario', 'Prontuário', ClipboardList],
-                        ['chat', 'Mensagens', MessageSquare],
-                        ['financeiro', 'Financeiro', DollarSign],
-                      ] as const
-                    ).map(([id, label, Icon]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => {
-                          setAdminTab(id);
-                          if (id === 'chat') setUnreadAdmin(0);
-                        }}
-                        className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-medium transition ${
-                          adminTab === id
-                            ? 'bg-[#2E473B] text-white'
-                            : 'text-stone-600 hover:bg-[#F7F5F0] hover:text-[#1F2421]'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <Icon className="h-4 w-4" />
-                          <span>{label}</span>
-                        </span>
-                        {id === 'chat' && unreadAdmin > 0 && (
-                          <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[11px] font-bold text-white">
-                            {unreadAdmin}
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </aside>
-
-              <main className="lg:col-span-9">
+        session.role === 'admin' ? (
+          <DemoPortalLayout
+            variant="sage"
+            badge="Gestão Clínica"
+            title={client.nome}
+            subtitle="Agenda por dentista, odontograma interativo, prontuário clínico, mensagens e financeiro."
+            activeId={adminTab}
+            onSelect={(id) => {
+              const next = id as typeof adminTab;
+              setAdminTab(next);
+              if (next === 'chat') setUnreadAdmin(0);
+            }}
+            onBackToSite={() => setActiveView('public')}
+            backLabel="Voltar ao Site da Clínica"
+            items={[
+              { id: 'agenda', label: 'Agenda', icon: Calendar, badge: appts.filter((a) => a.status !== 'concluida').length },
+              { id: 'odontograma', label: 'Odontograma', icon: Sparkles },
+              { id: 'prontuario', label: 'Prontuário', icon: ClipboardList },
+              { id: 'chat', label: 'Mensagens', icon: MessageSquare, badge: unreadAdmin },
+              { id: 'financeiro', label: 'Financeiro', icon: DollarSign },
+            ]}
+          >
                 {adminTab === 'agenda' && (
                   <div className="space-y-5">
                     <div className="flex items-center justify-between">
@@ -761,51 +732,24 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
                     </div>
                   </div>
                 )}
-              </main>
-            </div>
-          ) : (
-            <div className="mx-auto max-w-4xl px-5 sm:px-8">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h1 style={serif} className="text-3xl font-semibold text-[#1F2421]">
-                    Olá, Lucas Andrade
-                  </h1>
-                  <p className="text-sm text-stone-500">Portal do Paciente · {client.nome}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setBookingModalOpen(true)}
-                  className="rounded-full bg-[#2E473B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1F332A]"
-                >
-                  + Agendar Consulta
-                </button>
-              </div>
-
-              <div className="mt-7 flex gap-2 border-b border-[#E6E1D6]">
-                {(
-                  [
-                    ['consultas', 'Minhas Consultas', Calendar],
-                    ['plano', 'Plano & Orçamento', FileText],
-                    ['chat', 'Chat com a Clínica', MessageSquare],
-                  ] as const
-                ).map(([id, label, Icon]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setPatientTab(id)}
-                    className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${
-                      patientTab === id
-                        ? 'border-[#2E473B] text-[#2E473B]'
-                        : 'border-transparent text-stone-500 hover:text-[#1F2421]'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span>{label}</span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-6">
+          </DemoPortalLayout>
+        ) : (
+          <DemoPortalLayout
+            variant="sage"
+            badge="Portal do Paciente"
+            title="Lucas Andrade"
+            subtitle={`Acompanhe suas consultas, plano de tratamento e chat direto com ${client.nome}.`}
+            activeId={patientTab}
+            onSelect={(id) => setPatientTab(id as typeof patientTab)}
+            onBackToSite={() => setBookingModalOpen(true)}
+            backLabel="+ Agendar Consulta"
+            items={[
+              { id: 'consultas', label: 'Minhas Consultas', icon: Calendar, badge: appts.length },
+              { id: 'plano', label: 'Plano & Orçamento', icon: FileText },
+              { id: 'chat', label: 'Chat com a Clínica', icon: MessageSquare },
+            ]}
+          >
+            <div>
                 {patientTab === 'consultas' && (
                   <div className="space-y-3">
                     {appts.map((a) => {
@@ -892,9 +836,8 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
                   />
                 )}
               </div>
-            </div>
-          )}
-        </div>
+          </DemoPortalLayout>
+        )
       ) : (
         /* ==================== KASKADE-INSPIRED EDITORIAL PUBLIC SITE ==================== */
         <>

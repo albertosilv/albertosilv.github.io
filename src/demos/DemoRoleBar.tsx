@@ -50,57 +50,59 @@ export function DemoRoleBar({
 
   return (
     <div
-      className={`no-print relative z-50 border-b px-3 py-2 text-xs ${
+      className={`no-print relative z-50 border-b px-4 py-2 text-xs sm:px-6 ${
         dark
-          ? 'border-zinc-800 bg-zinc-950 text-zinc-300'
-          : 'border-slate-200/80 bg-slate-900 text-slate-200'
+          ? 'border-white/[0.08] bg-[#0B0B0D] text-zinc-300'
+          : 'border-white/[0.08] bg-[#0F172A] text-slate-200'
       }`}
     >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 hidden text-[10px] font-semibold tracking-wider text-slate-400 uppercase sm:inline">
-            Alternar tela (1 clique):
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="hidden text-[10px] font-semibold tracking-[0.12em] text-slate-400 uppercase md:inline">
+            Modo de visualização
           </span>
-          <button
-            type="button"
-            onClick={() => onSelectView('public')}
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-              currentView === 'public'
-                ? 'bg-white text-slate-950 shadow-xs'
-                : 'text-slate-300 hover:bg-white/10 hover:text-white'
-            }`}
-          >
-            <Eye className="h-3 w-3" />
-            <span>{publicLabel}</span>
-          </button>
-
-          {!hideClient && (
+          <div className="inline-flex items-center gap-0.5 rounded-lg border border-white/[0.08] bg-white/[0.04] p-0.5">
             <button
               type="button"
-              onClick={() => onSelectView('client')}
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                currentView === 'client'
-                  ? 'bg-emerald-400 text-slate-950 shadow-xs'
-                  : 'text-slate-300 hover:bg-white/10 hover:text-white'
+              onClick={() => onSelectView('public')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                currentView === 'public'
+                  ? 'bg-white text-slate-950 shadow-xs'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
-              <User className="h-3 w-3" />
-              <span>{clientLabel}</span>
+              <Eye className="h-3 w-3" />
+              <span>{publicLabel}</span>
             </button>
-          )}
 
-          <button
-            type="button"
-            onClick={() => onSelectView('admin')}
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-              currentView === 'admin'
-                ? 'bg-violet-400 text-slate-950 shadow-xs'
-                : 'text-slate-300 hover:bg-white/10 hover:text-white'
-            }`}
-          >
-            <Shield className="h-3 w-3" />
-            <span>{adminLabel}</span>
-          </button>
+            {!hideClient && (
+              <button
+                type="button"
+                onClick={() => onSelectView('client')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                  currentView === 'client'
+                    ? 'bg-emerald-400 text-slate-950 shadow-xs'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <User className="h-3 w-3" />
+                <span>{clientLabel}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => onSelectView('admin')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                currentView === 'admin'
+                  ? 'bg-violet-400 text-slate-950 shadow-xs'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Shield className="h-3 w-3" />
+              <span>{adminLabel}</span>
+            </button>
+          </div>
         </div>
 
         <div className="flex items-center gap-1.5">

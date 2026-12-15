@@ -22,6 +22,7 @@ import {
 import type { RoutePath } from '../hooks/useHashRoute';
 import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
 import { DemoChatPanel, type ChatMessage } from './DemoChatPanel';
+import { DemoPortalLayout } from './DemoPortalLayout';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
 import { DemoRoleBar, type QuickRoleView } from './DemoRoleBar';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
@@ -553,56 +554,28 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
 
       {/* ==================== AUTHENTICATED PORTALS ==================== */}
       {session && activeView === 'portal' ? (
-        <div className="min-h-[calc(100vh-4rem)] bg-[#F8FAFC] py-8">
-          {session.role === 'admin' ? (
-            <div className="mx-auto grid max-w-6xl gap-6 px-5 sm:px-8 lg:grid-cols-12">
-              <aside className="lg:col-span-3">
-                <div className="rounded-3xl bg-white p-3 shadow-xs ring-1 ring-slate-200/80">
-                  <div className="px-3 py-2">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
-                      Sistema Vet
-                    </div>
-                    <div className="mt-0.5 truncate text-sm font-extrabold text-indigo-950">{client.nome}</div>
-                  </div>
-                  <div className="mt-2 space-y-1">
-                    {(
-                      [
-                        ['agenda', 'Agenda Clínica', Calendar],
-                        ['banho', 'Banho & Tosa', Scissors],
-                        ['pve', 'Prontuário (PVE)', ClipboardList],
-                        ['chat', 'Mensagens', MessageSquare],
-                        ['internacao', 'Internação', HeartPulse],
-                      ] as const
-                    ).map(([id, label, Icon]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => {
-                          setAdminTab(id);
-                          if (id === 'chat') setUnreadAdmin(0);
-                        }}
-                        className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition ${
-                          adminTab === id
-                            ? 'bg-indigo-600 text-white'
-                            : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-900'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <Icon className="h-4 w-4" />
-                          <span>{label}</span>
-                        </span>
-                        {id === 'chat' && unreadAdmin > 0 && (
-                          <span className="rounded-full bg-orange-500 px-2 py-0.5 text-[11px] font-bold text-white">
-                            {unreadAdmin}
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </aside>
-
-              <main className="lg:col-span-9">
+        session.role === 'admin' ? (
+          <DemoPortalLayout
+            variant="indigo"
+            badge="Sistema Vet"
+            title={client.nome}
+            subtitle="Agenda clínica, banho & tosa em tempo real, prontuário veterinário (PVE), mensagens e internação."
+            activeId={adminTab}
+            onSelect={(id) => {
+              const next = id as typeof adminTab;
+              setAdminTab(next);
+              if (next === 'chat') setUnreadAdmin(0);
+            }}
+            onBackToSite={() => setActiveView('public')}
+            backLabel="Voltar ao Site da Clínica"
+            items={[
+              { id: 'agenda', label: 'Agenda Clínica', icon: Calendar, badge: appts.filter((a) => a.status !== 'finalizado').length },
+              { id: 'banho', label: 'Banho & Tosa', icon: Scissors },
+              { id: 'pve', label: 'Prontuário (PVE)', icon: ClipboardList },
+              { id: 'chat', label: 'Mensagens', icon: MessageSquare, badge: unreadAdmin },
+              { id: 'internacao', label: 'Internação', icon: HeartPulse, badge: internados.length },
+            ]}
+          >
                 {adminTab === 'agenda' && (
                   <div className="rounded-3xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-4">
@@ -825,49 +798,24 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                     ))}
                   </div>
                 )}
-              </main>
-            </div>
-          ) : (
-            <div className="mx-auto max-w-4xl px-5 sm:px-8">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h1 className="text-2xl font-extrabold text-indigo-950">Portal do Tutor</h1>
-                  <p className="text-sm text-slate-500">{client.nome} · Lucas Andrade</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setBookingModalOpen(true)}
-                  className="rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-700"
-                >
-                  + Agendar para {activePet.name}
-                </button>
-              </div>
-
-              <div className="mt-6 flex gap-2 border-b border-slate-200">
-                {(
-                  [
-                    ['pets', 'Meus Pets & Vacinas', PawPrint],
-                    ['agenda', 'Meus Agendamentos', Calendar],
-                    ['chat', 'Chat com a Clínica', MessageSquare],
-                  ] as const
-                ).map(([id, label, Icon]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setTutorTab(id)}
-                    className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-bold transition ${
-                      tutorTab === id
-                        ? 'border-indigo-600 text-indigo-700'
-                        : 'border-transparent text-slate-500 hover:text-indigo-950'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span>{label}</span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-6">
+          </DemoPortalLayout>
+        ) : (
+          <DemoPortalLayout
+            variant="indigo"
+            badge="Portal do Tutor"
+            title="Lucas Andrade"
+            subtitle={`Carteira de vacinação, agendamentos e chat ao vivo com ${client.nome}.`}
+            activeId={tutorTab}
+            onSelect={(id) => setTutorTab(id as typeof tutorTab)}
+            onBackToSite={() => setBookingModalOpen(true)}
+            backLabel={`+ Agendar para ${activePet.name}`}
+            items={[
+              { id: 'pets', label: 'Meus Pets & Vacinas', icon: PawPrint, badge: pets.length },
+              { id: 'agenda', label: 'Meus Agendamentos', icon: Calendar, badge: appts.length },
+              { id: 'chat', label: 'Chat com a Clínica', icon: MessageSquare },
+            ]}
+          >
+            <div>
                 {tutorTab === 'pets' && (
                   <div className="space-y-5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -1001,9 +949,8 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                   />
                 )}
               </div>
-            </div>
-          )}
-        </div>
+          </DemoPortalLayout>
+        )
       ) : (
         /* ==================== PETCARE+ MODERN BENTO PUBLIC SITE ==================== */
         <>
