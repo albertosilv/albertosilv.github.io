@@ -1,14 +1,19 @@
+import { useState } from 'react';
 import {
   ArrowRight,
   Compass,
+  Crown,
   Database,
   ExternalLink,
   Globe,
   Layout,
+  Monitor,
   PawPrint,
   Plug,
   Scissors,
   Server,
+  ShoppingBag,
+  Smartphone,
   Sparkles,
   Stethoscope,
   Workflow,
@@ -19,11 +24,14 @@ import { SERVICES, type ServiceItem } from '../data/portfolio';
 import type { RoutePath } from '../hooks/useHashRoute';
 
 interface ServicesPageProps {
-  onNavigate: (to: RoutePath) => void;
+  onNavigate: (to: RoutePath, query?: Record<string, string>) => void;
 }
+
+type DemoCategory = 'all' | 'web' | 'mobile';
 
 const DEMO_SHOWCASE: {
   route: RoutePath;
+  kind: 'web' | 'mobile';
   title: string;
   tag: string;
   desc: string;
@@ -32,35 +40,57 @@ const DEMO_SHOWCASE: {
 }[] = [
   {
     route: '/demo/buffet',
+    kind: 'web',
     title: 'Buffet & Casa de Festas',
-    tag: 'Simulador de Orçamento',
+    tag: 'Web + Mobile',
     desc: 'Site editorial com simulador interativo de eventos (convidados, data, adicionais e estimativa), galeria com lightbox e envio pronto pro WhatsApp.',
     features: ['Simulador 3 passos', 'Galeria filtrável', 'Pacotes & FAQ'],
     icon: Sparkles,
   },
   {
     route: '/demo/odonto',
+    kind: 'web',
     title: 'Clínica Odontológica',
-    tag: 'Agendamento + Urgência 24h',
-    desc: 'Portal clínico de alta confiança com pré-agendamento por tratamento/convênio, faixa de plantão de urgência e catálogo de especialidades.',
-    features: ['Grade de horários', 'Destaque 24h', 'Corpo clínico'],
+    tag: 'Web + Mobile',
+    desc: 'Sistema clínico completo com login Paciente/Admin, agendamento com bloqueio de horários, odontograma 32 dentes interativo e chat em tempo real.',
+    features: ['Odontograma 32 dentes', 'Chat ao vivo', 'Portal Paciente/Admin'],
     icon: Stethoscope,
   },
   {
     route: '/demo/vet',
+    kind: 'web',
     title: 'Clínica Veterinária & Pet',
-    tag: 'Ficha do Pet + Vacinas',
-    desc: 'Experiência acolhedora com agendamento por espécie/porte, botão de emergência veterinária e guia interativo de vacinação por idade.',
-    features: ['Ficha rápida do pet', 'Guia de vacinas', 'Urgência 1 clique'],
+    tag: 'Web + Mobile',
+    desc: 'Plataforma completa com multi-pet, acompanhamento ao vivo de Banho & Tosa (Kanban sincronizado), prontuário/vacinas, planos pet e chat interno.',
+    features: ['Kanban Banho & Tosa', 'Multi-Pet & Vacinas', 'Chat + Emergência'],
     icon: PawPrint,
   },
   {
     route: '/demo/barbearia',
+    kind: 'web',
     title: 'Barbearia Premium',
-    tag: 'App de Agendamento + Clube',
-    desc: 'Interface dark com seleção múltipla de serviços, cálculo automático de tempo/valor, histórico salvo no navegador e planos de assinatura mensal.',
-    features: ['Multi-serviço', 'Clube mensal', 'Meus agendamentos'],
+    tag: 'Web + Mobile',
+    desc: 'Interface dark com agendamento autenticado no sistema, bloqueio de horários, clube de assinatura mensal, painel fidelidade e edição de preços Admin.',
+    features: ['Agendamento interno', 'Clube & Fidelidade', 'Painel Admin'],
     icon: Scissors,
+  },
+  {
+    route: '/demo/app-delivery',
+    kind: 'mobile',
+    title: 'App Delivery & Pedidos',
+    tag: 'App Mobile',
+    desc: 'Experiência nativa de delivery sem taxas de marketplace: cardápio com busca e adicionais, carrinho com cupom (PRIMEIRA10), Pix e rastreio ao vivo com push.',
+    features: ['Cardápio + Adicionais', 'Pix + Cupom', 'Rastreio & Push'],
+    icon: ShoppingBag,
+  },
+  {
+    route: '/demo/app-fidelidade',
+    kind: 'mobile',
+    title: 'App Agenda & Fidelidade',
+    tag: 'App Mobile',
+    desc: 'Aplicativo do cliente para barbearias, clínicas e estúdios: agendamento em 3 toques, cartão fidelidade de 10 selos com check-in QR Code, push e chat.',
+    features: ['Agenda em 3 toques', 'Cartão 10 selos + QR', 'Push & Chat'],
+    icon: Crown,
   },
 ];
 
@@ -93,6 +123,11 @@ const WORKFLOW_STEPS = [
 ];
 
 export function ServicesPage({ onNavigate }: ServicesPageProps) {
+  const [demoFilter, setDemoFilter] = useState<DemoCategory>('all');
+  const filteredDemos = DEMO_SHOWCASE.filter(
+    (d) => demoFilter === 'all' || d.kind === demoFilter,
+  );
+
   return (
     <div className="animate-page-enter py-12 sm:py-16">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
@@ -137,11 +172,34 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
           <SectionHeading
             index="02"
             title="Demonstrações Interativas"
-            subtitle="Exemplos funcionais de sites e sistemas sob medida prontos para adaptação a negócios locais e empresas."
+            subtitle="Sites, sistemas web (com preview Desktop e Mobile) e aplicativos mobile funcionais prontos para adaptação."
           />
 
+          <div className="mb-6 flex flex-wrap gap-2">
+            {(
+              [
+                { key: 'all', label: 'Todos (6)' },
+                { key: 'web', label: 'Sites & Sistemas Web (4)' },
+                { key: 'mobile', label: 'Apps Mobile (2)' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setDemoFilter(tab.key)}
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                  demoFilter === tab.key
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           <div className="grid gap-5 sm:grid-cols-2">
-            {DEMO_SHOWCASE.map((demo) => {
+            {filteredDemos.map((demo) => {
               const DemoIcon = demo.icon;
               return (
                 <SpotlightCard key={demo.route} className="flex flex-col justify-between p-5">
@@ -150,7 +208,18 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                       <div className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-[var(--accent-soft)] text-[var(--accent)]">
                         <DemoIcon className="h-4 w-4" />
                       </div>
-                      <span className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5 font-mono-tech text-[10px] text-[var(--text-subtle)]">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono-tech text-[10px] ${
+                          demo.kind === 'mobile'
+                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                            : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text-subtle)]'
+                        }`}
+                      >
+                        {demo.kind === 'mobile' ? (
+                          <Smartphone className="h-3 w-3" />
+                        ) : (
+                          <Monitor className="h-3 w-3" />
+                        )}
                         {demo.tag}
                       </span>
                     </div>
@@ -172,14 +241,38 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(demo.route)}
-                    className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] transition hover:opacity-80"
-                  >
-                    <span>Testar demonstração ao vivo</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    {demo.kind === 'web' ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => onNavigate(demo.route)}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] transition hover:opacity-80"
+                        >
+                          <span>Abrir Desktop</span>
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onNavigate(demo.route, { view: 'mobile' })}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--text)]"
+                        >
+                          <Smartphone className="h-3 w-3" />
+                          <span>Preview Mobile</span>
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(demo.route)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 transition hover:opacity-80"
+                      >
+                        <Smartphone className="h-3.5 w-3.5" />
+                        <span>Testar App Mobile ao vivo</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </SpotlightCard>
               );
             })}

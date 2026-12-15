@@ -15,6 +15,8 @@ export function DemoPreviewBanner({
   onNavigate,
 }: DemoPreviewBannerProps) {
   const [dismissed, setDismissed] = useState(false);
+  const isEmbeddedMobile =
+    typeof window !== 'undefined' && window.location.hash.includes('embed=mobile');
 
   const devWhatsAppUrl = buildWhatsAppUrl(
     DEVELOPER_WHATSAPP,
@@ -58,6 +60,10 @@ export function DemoPreviewBanner({
         </div>
       </div>
     );
+  }
+
+  if (isEmbeddedMobile) {
+    return null;
   }
 
   return (

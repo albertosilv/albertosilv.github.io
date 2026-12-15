@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react';
 import { CommandPalette } from './components/CommandPalette';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
+import { AppDeliveryDemoPage } from './demos/AppDeliveryDemoPage';
+import { AppFidelidadeDemoPage } from './demos/AppFidelidadeDemoPage';
 import { BarbeariaDemoPage } from './demos/BarbeariaDemoPage';
 import { BuffetDemoPage } from './demos/BuffetDemoPage';
+import { DemoViewportShell } from './demos/DemoViewportShell';
 import { OdontoDemoPage } from './demos/OdontoDemoPage';
 import { VetDemoPage } from './demos/VetDemoPage';
 import { isDemoRoute, useHashRoute } from './hooks/useHashRoute';
@@ -54,16 +57,58 @@ export function App() {
   // Standalone full-screen experience for interactive client demos
   if (isDemoRoute(route)) {
     if (route === '/demo/buffet') {
-      return <BuffetDemoPage params={params} onNavigate={navigate} />;
+      return (
+        <DemoViewportShell
+          route={route}
+          params={params}
+          title="Buffet & Casa de Festas"
+          onNavigate={navigate}
+        >
+          <BuffetDemoPage params={params} onNavigate={navigate} />
+        </DemoViewportShell>
+      );
     }
     if (route === '/demo/odonto') {
-      return <OdontoDemoPage params={params} onNavigate={navigate} />;
+      return (
+        <DemoViewportShell
+          route={route}
+          params={params}
+          title="Clínica Odontológica"
+          onNavigate={navigate}
+        >
+          <OdontoDemoPage params={params} onNavigate={navigate} />
+        </DemoViewportShell>
+      );
     }
     if (route === '/demo/vet') {
-      return <VetDemoPage params={params} onNavigate={navigate} />;
+      return (
+        <DemoViewportShell
+          route={route}
+          params={params}
+          title="Clínica Veterinária & Pet"
+          onNavigate={navigate}
+        >
+          <VetDemoPage params={params} onNavigate={navigate} />
+        </DemoViewportShell>
+      );
     }
     if (route === '/demo/barbearia') {
-      return <BarbeariaDemoPage params={params} onNavigate={navigate} />;
+      return (
+        <DemoViewportShell
+          route={route}
+          params={params}
+          title="Barbearia Premium"
+          onNavigate={navigate}
+        >
+          <BarbeariaDemoPage params={params} onNavigate={navigate} />
+        </DemoViewportShell>
+      );
+    }
+    if (route === '/demo/app-delivery') {
+      return <AppDeliveryDemoPage params={params} onNavigate={navigate} />;
+    }
+    if (route === '/demo/app-fidelidade') {
+      return <AppFidelidadeDemoPage params={params} onNavigate={navigate} />;
     }
   }
 
