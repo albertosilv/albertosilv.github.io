@@ -1,20 +1,28 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRight,
   Bath,
   BedDouble,
   Building,
   Calculator,
+  Calendar,
   Car,
   CheckCircle2,
   Compass,
+  FileSignature,
+  Heart,
+  LogIn,
+  LogOut,
   MapPin,
   Maximize2,
   MessageCircle,
+  Plus,
   Search,
   Sparkles,
   X,
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
+import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
@@ -24,6 +32,7 @@ interface ImobiliariaDemoPageProps {
 }
 
 type Purpose = 'Todos' | 'Comprar' | 'Lançamento' | 'Alugar';
+type CrmStage = 'Novo Lead' | 'Visita Agendada' | 'Proposta' | 'Fechado';
 
 interface PropertyItem {
   id: string;
@@ -43,7 +52,16 @@ interface PropertyItem {
   highlights: string[];
 }
 
-const PROPERTIES: PropertyItem[] = [
+interface CrmDeal {
+  id: string;
+  clientName: string;
+  propertyTitle: string;
+  stage: CrmStage;
+  detail: string;
+  dateTime?: string;
+}
+
+const INITIAL_PROPERTIES: PropertyItem[] = [
   {
     id: 'reserva-mirante',
     title: 'Residencial Reserva do Mirante',
@@ -118,6 +136,15 @@ const PROPERTIES: PropertyItem[] = [
   },
 ];
 
+const INITIAL_DEALS: CrmDeal[] = [
+  { id: 'd1', clientName: 'Mariana Costa', propertyTitle: 'Residencial Reserva do Mirante', stage: 'Visita Agendada', detail: 'Visita Amanhã às 10:00', dateTime: 'Amanhã 10:00' },
+  { id: 'd2', clientName: 'Carlos Henrique', propertyTitle: 'Casa Contemporânea em Condomínio', stage: 'Proposta', detail: 'Proposta R$ 1.090.000 (Financiamento + FGTS)' },
+];
+
+const CRM_STAGES: CrmStage[] = ['Novo Lead', 'Visita Agendada', 'Proposta', 'Fechado'];
+const VISIT_SLOTS = ['Amanhã 09:00', 'Amanhã 10:00', 'Amanhã 14:30', 'Qui 10:00', 'Qui 16:00', 'Sex 11:00'];
+const STORAGE_KEY = 'demo-imobiliaria-crm-v1';
+
 function formatBRL(v: number): string {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 }
@@ -133,22 +160,66 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
     endereco: 'Mirante, Campina Grande - PB',
   });
 
+  const [session, setSession] = useState<DemoSession | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+
+  const [properties, setProperties] = useState<PropertyItem[]>(INITIAL_PROPERTIES);
+  const [deals, setDeals] = useState<CrmDeal[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { deals?: CrmDeal[] };
+        if (parsed.deals?.length) return parsed.deals;
+      }
+    } catch {
+      // ignore
+    }
+    return INITIAL_DEALS;
+  });
+
+  const [workStages, setWorkStages] = useState([
+    { label: 'Fundações & Terraplanagem', pct: 100 },
+    { label: 'Estrutura & Alvenaria', pct: 85 },
+    { label: 'Acabamentos & Fachada', pct: 45 },
+  ]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ deals }));
+    } catch {
+      // ignore
+    }
+  }, [deals]);
+
+  // Showcase filters + Favorites comparator
   const [purpose, setPurpose] = useState<Purpose>('Todos');
   const [minBeds, setMinBeds] = useState<number>(0);
   const [query, setQuery] = useState('');
-  const [selectedProperty, setSelectedProperty] = useState<PropertyItem | null>(null);
+  const [favorites, setFavorites] = useState<string[]>(['reserva-mirante', 'casa-alto-branco']);
+  const [compareOpen, setCompareOpen] = useState(false);
 
-  // Financing simulator inside modal
+  // Property modal + financing + visit/proposal
+  const [selectedProperty, setSelectedProperty] = useState<PropertyItem | null>(null);
+  const [modalTab, setModalTab] = useState<'detalhes' | 'visita' | 'proposta'>('detalhes');
   const [downPaymentPct, setDownPaymentPct] = useState(20);
   const [years, setYears] = useState(30);
+  const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [proposalValue, setProposalValue] = useState('');
+  const [proposalMode, setProposalMode] = useState<'Financiamento + FGTS' | 'À vista' | 'Direto Construtora'>('Financiamento + FGTS');
+  const [actionMsg, setActionMsg] = useState<string | null>(null);
 
-  // Lead capture
+  // Admin new property quick form
+  const [newPropTitle, setNewPropTitle] = useState('');
+  const [newPropNeighborhood, setNewPropNeighborhood] = useState('Catolé');
+  const [newPropPrice, setNewPropPrice] = useState('520000');
+
+  // Public lead capture
   const [leadName, setLeadName] = useState('');
   const [leadPhone, setLeadPhone] = useState('');
   const [leadSent, setLeadSent] = useState(false);
 
   const filteredProperties = useMemo(() => {
-    return PROPERTIES.filter((p) => {
+    return properties.filter((p) => {
       const purposeOk = purpose === 'Todos' || p.purpose === purpose;
       const bedsOk = minBeds === 0 || p.beds >= minBeds;
       const q = query.trim().toLowerCase();
@@ -159,18 +230,117 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
         p.type.toLowerCase().includes(q);
       return purposeOk && bedsOk && qOk;
     });
-  }, [purpose, minBeds, query]);
+  }, [properties, purpose, minBeds, query]);
+
+  const bookedSlots = new Set(deals.map((d) => d.dateTime).filter(Boolean));
+  const favoriteProps = properties.filter((p) => favorites.includes(p.id));
+
+  function toggleFavorite(id: string) {
+    setFavorites((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < 3 ? [...prev, id] : prev,
+    );
+  }
 
   function calcMonthlyInstallment(price: number): number {
     const principal = price * (1 - downPaymentPct / 100);
-    const monthlyRate = 0.0085; // ~10.7% a.a. referência simulada
+    const monthlyRate = 0.0085;
     const n = years * 12;
     return (principal * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -n));
+  }
+
+  function handleScheduleVisit() {
+    if (!selectedProperty || !selectedSlot) return;
+    if (!session) {
+      setAuthOpen(true);
+      return;
+    }
+    setDeals((prev) => [
+      {
+        id: `d-${Date.now()}`,
+        clientName: session.name,
+        propertyTitle: selectedProperty.title,
+        stage: 'Visita Agendada',
+        detail: `Visita confirmada: ${selectedSlot}`,
+        dateTime: selectedSlot,
+      },
+      ...prev,
+    ]);
+    setActionMsg(`Visita confirmada para ${selectedSlot}! Já aparece no seu Portal e no CRM do corretor.`);
+    setSelectedSlot(null);
+  }
+
+  function handleSendProposal(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedProperty || !proposalValue.trim()) return;
+    if (!session) {
+      setAuthOpen(true);
+      return;
+    }
+    setDeals((prev) => [
+      {
+        id: `d-${Date.now()}`,
+        clientName: session.name,
+        propertyTitle: selectedProperty.title,
+        stage: 'Proposta',
+        detail: `Proposta ${proposalValue} (${proposalMode})`,
+      },
+      ...prev,
+    ]);
+    setActionMsg(`Proposta enviada para análise da incorporadora/corretor!`);
+    setProposalValue('');
+  }
+
+  function advanceDealStage(id: string) {
+    setDeals((prev) =>
+      prev.map((d) => {
+        if (d.id !== id) return d;
+        const idx = CRM_STAGES.indexOf(d.stage);
+        const next = CRM_STAGES[Math.min(CRM_STAGES.length - 1, idx + 1)];
+        return { ...d, stage: next };
+      }),
+    );
+  }
+
+  function handleAddProperty(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newPropTitle.trim()) return;
+    const numPrice = Number(newPropPrice) || 500000;
+    setProperties((prev) => [
+      {
+        id: `prop-${Date.now()}`,
+        title: newPropTitle.trim(),
+        neighborhood: newPropNeighborhood.trim() || client.bairro,
+        purpose: 'Lançamento',
+        type: 'Apartamento',
+        price: numPrice,
+        priceLabel: formatBRL(numPrice),
+        area: 96,
+        beds: 3,
+        baths: 2,
+        parking: 2,
+        tag: 'Novo na vitrine',
+        image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
+        description: 'Imóvel recém-cadastrado diretamente pelo Painel do Corretor/Construtora.',
+        highlights: ['3 quartos (1 suíte)', 'Varanda gourmet', 'Pronto para financiar'],
+      },
+      ...prev,
+    ]);
+    setNewPropTitle('');
   }
 
   function handleLeadSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!leadName.trim() || !leadPhone.trim()) return;
+    setDeals((prev) => [
+      {
+        id: `d-${Date.now()}`,
+        clientName: leadName.trim(),
+        propertyTitle: 'Tabela Reserva do Mirante',
+        stage: 'Novo Lead',
+        detail: `WhatsApp: ${leadPhone.trim()}`,
+      },
+      ...prev,
+    ]);
     setLeadSent(true);
   }
 
@@ -182,9 +352,19 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
         onNavigate={onNavigate}
       />
 
-      {/* Minimal Architectural Header */}
+      <DemoAuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onLogin={setSession}
+        businessName={client.nome}
+        clientLabel="Comprador / Cliente"
+        adminLabel="Corretor / Construtora"
+        theme="orange"
+      />
+
+      {/* Header */}
       <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-4 sm:px-8">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#C2593F] text-white">
               <Building className="h-5 w-5" />
@@ -198,38 +378,198 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
           </div>
 
           <nav className="hidden items-center gap-6 text-xs font-medium text-zinc-600 md:flex">
-            <button
-              type="button"
-              onClick={() => scrollToSection('imob-vitrine')}
-              className="hover:text-zinc-950"
-            >
+            <button type="button" onClick={() => scrollToSection('imob-vitrine')} className="hover:text-zinc-950">
               Imóveis
             </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('imob-lancamento')}
-              className="hover:text-zinc-950"
-            >
-              Lançamento Destaque
+            <button type="button" onClick={() => scrollToSection('imob-lancamento')} className="hover:text-zinc-950">
+              Obra &amp; Tabela
             </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('imob-captura')}
-              className="hover:text-zinc-950"
-            >
-              Falar com Corretor
+            <button type="button" onClick={() => setCompareOpen(true)} className="hover:text-[#C2593F]">
+              Comparador ({favorites.length})
             </button>
           </nav>
 
-          <button
-            type="button"
-            onClick={() => scrollToSection('imob-captura')}
-            className="rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800"
-          >
-            Agendar Visita
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCompareOpen(true)}
+              className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-2 text-xs font-semibold text-zinc-700 hover:border-[#C2593F]"
+            >
+              <Heart className="h-3.5 w-3.5 fill-[#C2593F] text-[#C2593F]" />
+              <span>{favorites.length}</span>
+            </button>
+            {session ? (
+              <button
+                type="button"
+                onClick={() => setSession(null)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3 py-2 text-xs font-semibold text-white"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Sair ({session.role === 'admin' ? 'CRM' : 'Cliente'})</span>
+                <span className="sm:hidden">Sair</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span>Entrar (Portal / CRM)</span>
+              </button>
+            )}
+          </div>
         </div>
       </header>
+
+      {/* Authenticated CRM Kanban (Corretor) or Portal do Comprador (CV CRM) */}
+      {session && (
+        <section className="border-b border-zinc-200 bg-zinc-50 py-8">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span className="inline-block rounded-full bg-[#C2593F] px-2.5 py-0.5 text-[10px] font-bold text-white uppercase">
+                  {session.role === 'admin' ? 'CRM Imobiliário · Kanban & Construtora' : 'Portal do Comprador'}
+                </span>
+                <h2 className="mt-1 text-xl font-bold text-zinc-950">Olá, {session.name}</h2>
+              </div>
+            </div>
+
+            {session.role === 'admin' ? (
+              <div className="mt-6 space-y-6">
+                {/* CRM Kanban */}
+                <div className="grid gap-3 md:grid-cols-4">
+                  {CRM_STAGES.map((stage) => {
+                    const stageDeals = deals.filter((d) => d.stage === stage);
+                    return (
+                      <div key={stage} className="rounded-xl border border-zinc-200 bg-white p-3">
+                        <div className="flex items-center justify-between text-xs font-bold text-zinc-900">
+                          <span>{stage}</span>
+                          <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px]">{stageDeals.length}</span>
+                        </div>
+                        <div className="mt-3 space-y-2">
+                          {stageDeals.map((d) => (
+                            <div key={d.id} className="rounded-lg border border-zinc-100 bg-zinc-50 p-2.5 text-xs">
+                              <div className="font-bold text-zinc-900">{d.clientName}</div>
+                              <div className="text-[11px] font-medium text-[#C2593F]">{d.propertyTitle}</div>
+                              <div className="mt-1 text-[11px] text-zinc-500">{d.detail}</div>
+                              {stage !== 'Fechado' && (
+                                <button
+                                  type="button"
+                                  onClick={() => advanceDealStage(d.id)}
+                                  className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-zinc-900 hover:text-[#C2593F]"
+                                >
+                                  <span>Avançar etapa</span>
+                                  <ArrowRight className="h-3 w-3" />
+                                </button>
+                              )}
+                            </div>
+                          ))}
+                          {stageDeals.length === 0 && (
+                            <p className="py-4 text-center text-[11px] text-zinc-400">Sem itens</p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Quick Add Property + Work Progress Editor */}
+                <div className="grid gap-4 md:grid-cols-2">
+                  <form onSubmit={handleAddProperty} className="rounded-xl border border-zinc-200 bg-white p-4">
+                    <div className="text-xs font-bold text-zinc-900 uppercase">Cadastrar novo imóvel na vitrine</div>
+                    <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                      <input
+                        type="text"
+                        required
+                        value={newPropTitle}
+                        onChange={(e) => setNewPropTitle(e.target.value)}
+                        placeholder="Nome do empreendimento"
+                        className="rounded-lg border border-zinc-200 px-3 py-2 text-xs sm:col-span-2"
+                      />
+                      <input
+                        type="number"
+                        value={newPropPrice}
+                        onChange={(e) => setNewPropPrice(e.target.value)}
+                        placeholder="Valor R$"
+                        className="rounded-lg border border-zinc-200 px-3 py-2 text-xs"
+                      />
+                    </div>
+                    <div className="mt-2 flex gap-2">
+                      <input
+                        type="text"
+                        value={newPropNeighborhood}
+                        onChange={(e) => setNewPropNeighborhood(e.target.value)}
+                        placeholder="Bairro"
+                        className="flex-1 rounded-lg border border-zinc-200 px-3 py-2 text-xs"
+                      />
+                      <button
+                        type="submit"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#C2593F] px-4 py-2 text-xs font-bold text-white"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Publicar</span>
+                      </button>
+                    </div>
+                  </form>
+
+                  <div className="rounded-xl border border-zinc-200 bg-white p-4">
+                    <div className="text-xs font-bold text-zinc-900 uppercase">Atualizar % da Obra (Construtora)</div>
+                    <div className="mt-3 space-y-2.5">
+                      {workStages.map((st, idx) => (
+                        <div key={st.label}>
+                          <div className="flex justify-between text-[11px] font-semibold">
+                            <span>{st.label}</span>
+                            <span>{st.pct}%</span>
+                          </div>
+                          <input
+                            type="range"
+                            min={0}
+                            max={100}
+                            step={5}
+                            value={st.pct}
+                            onChange={(e) =>
+                              setWorkStages((prev) =>
+                                prev.map((item, i) => (i === idx ? { ...item, pct: Number(e.target.value) } : item)),
+                              )
+                            }
+                            className="w-full accent-[#C2593F]"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <div className="rounded-xl border border-zinc-200 bg-white p-4">
+                  <div className="text-xs font-bold text-zinc-900 uppercase">Minhas Visitas &amp; Propostas</div>
+                  <div className="mt-3 space-y-2">
+                    {deals.map((d) => (
+                      <div key={d.id} className="flex items-center justify-between rounded-lg bg-zinc-50 p-3 text-xs">
+                        <div>
+                          <div className="font-bold text-zinc-900">{d.propertyTitle}</div>
+                          <div className="text-[11px] text-zinc-500">{d.detail}</div>
+                        </div>
+                        <span className="rounded-full bg-[#C2593F]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#C2593F]">
+                          {d.stage}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-zinc-200 bg-white p-4">
+                  <div className="text-xs font-bold text-zinc-900 uppercase">Dica do Portal</div>
+                  <p className="mt-2 text-xs leading-relaxed text-zinc-600">
+                    Clique em qualquer imóvel na vitrine abaixo para <strong>agendar visita na agenda real do corretor</strong> ou enviar uma <strong>proposta formal</strong> — tudo sincroniza com o CRM Kanban do Corretor!
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Hero + Instant Search Bar */}
       <section className="relative overflow-hidden bg-zinc-950 text-white">
@@ -247,11 +587,10 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
             Encontre seu próximo imóvel ou investimento com transparência.
           </h1>
           <p className="mt-3 max-w-xl text-sm text-zinc-200 sm:text-base">
-            Lançamentos direto da construtora, casas em condomínio e imóveis selecionados com
-            simulação de financiamento na hora.
+            Compare imóveis lado a lado, simule financiamento, agende visitas online e acompanhe o
+            andamento da obra direto pelo portal.
           </p>
 
-          {/* Search Filter Bar */}
           <div className="mt-8 rounded-2xl bg-white p-3 text-zinc-900 shadow-2xl sm:p-4">
             <div className="grid gap-2.5 sm:grid-cols-12">
               <div className="relative sm:col-span-5">
@@ -333,71 +672,93 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
         </div>
 
         <div className="mt-8 grid gap-6 sm:grid-cols-2">
-          {filteredProperties.map((prop) => (
-            <div
-              key={prop.id}
-              className="group overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition hover:shadow-lg"
-            >
-              <div className="relative h-56 overflow-hidden bg-zinc-100">
-                <img
-                  src={prop.image}
-                  alt={prop.title}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  loading="lazy"
-                />
-                <div className="absolute top-3 left-3 flex gap-2">
-                  <span className="rounded-full bg-zinc-950/85 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-                    {prop.purpose}
-                  </span>
-                  <span className="rounded-full bg-[#C2593F] px-3 py-1 text-[11px] font-semibold text-white">
-                    {prop.tag}
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-5">
-                <div className="flex items-center gap-1 text-xs text-zinc-500">
-                  <MapPin className="h-3.5 w-3.5 text-[#C2593F]" />
-                  <span>
-                    {prop.neighborhood} · {client.cidade}
-                  </span>
-                </div>
-                <h3 className="mt-1 text-lg font-bold text-zinc-950">{prop.title}</h3>
-                <div className="mt-1 text-xl font-extrabold text-[#C2593F]">{prop.priceLabel}</div>
-
-                <div className="mt-4 flex flex-wrap gap-4 border-y border-zinc-100 py-3 text-xs text-zinc-600">
-                  <span className="inline-flex items-center gap-1">
-                    <Maximize2 className="h-3.5 w-3.5" />
-                    {prop.area} m²
-                  </span>
-                  {prop.beds > 0 && (
-                    <span className="inline-flex items-center gap-1">
-                      <BedDouble className="h-3.5 w-3.5" />
-                      {prop.beds} quartos
+          {filteredProperties.map((prop) => {
+            const isFav = favorites.includes(prop.id);
+            return (
+              <div
+                key={prop.id}
+                className="group overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition hover:shadow-lg"
+              >
+                <div className="relative h-56 overflow-hidden bg-zinc-100">
+                  <img
+                    src={prop.image}
+                    alt={prop.title}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                  <div className="absolute top-3 left-3 flex gap-2">
+                    <span className="rounded-full bg-zinc-950/85 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+                      {prop.purpose}
                     </span>
-                  )}
-                  <span className="inline-flex items-center gap-1">
-                    <Bath className="h-3.5 w-3.5" />
-                    {prop.baths} banh.
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Car className="h-3.5 w-3.5" />
-                    {prop.parking} vagas
-                  </span>
-                </div>
-
-                <div className="mt-4 flex gap-2">
+                    <span className="rounded-full bg-[#C2593F] px-3 py-1 text-[11px] font-semibold text-white">
+                      {prop.tag}
+                    </span>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setSelectedProperty(prop)}
-                    className="flex-1 rounded-xl bg-zinc-950 py-2.5 text-xs font-semibold text-white transition hover:bg-zinc-800"
+                    onClick={() => toggleFavorite(prop.id)}
+                    aria-label="Favoritar para comparar"
+                    className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-zinc-700 shadow-md backdrop-blur-sm transition hover:scale-105"
                   >
-                    Detalhes &amp; Simular Financiamento
+                    <Heart className={`h-4 w-4 ${isFav ? 'fill-[#C2593F] text-[#C2593F]' : ''}`} />
                   </button>
                 </div>
+
+                <div className="p-5">
+                  <div className="flex items-center gap-1 text-xs text-zinc-500">
+                    <MapPin className="h-3.5 w-3.5 text-[#C2593F]" />
+                    <span>
+                      {prop.neighborhood} · {client.cidade}
+                    </span>
+                  </div>
+                  <h3 className="mt-1 text-lg font-bold text-zinc-950">{prop.title}</h3>
+                  <div className="mt-1 flex items-baseline justify-between">
+                    <span className="text-xl font-extrabold text-[#C2593F]">{prop.priceLabel}</span>
+                    {prop.purpose !== 'Alugar' && (
+                      <span className="text-[11px] text-zinc-400">
+                        {formatBRL(Math.round(prop.price / prop.area))}/m²
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap gap-4 border-y border-zinc-100 py-3 text-xs text-zinc-600">
+                    <span className="inline-flex items-center gap-1">
+                      <Maximize2 className="h-3.5 w-3.5" />
+                      {prop.area} m²
+                    </span>
+                    {prop.beds > 0 && (
+                      <span className="inline-flex items-center gap-1">
+                        <BedDouble className="h-3.5 w-3.5" />
+                        {prop.beds} quartos
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1">
+                      <Bath className="h-3.5 w-3.5" />
+                      {prop.baths} banh.
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Car className="h-3.5 w-3.5" />
+                      {prop.parking} vagas
+                    </span>
+                  </div>
+
+                  <div className="mt-4 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedProperty(prop);
+                        setModalTab('detalhes');
+                        setActionMsg(null);
+                      }}
+                      className="flex-1 rounded-xl bg-zinc-950 py-2.5 text-xs font-semibold text-white transition hover:bg-zinc-800"
+                    >
+                      Detalhes, Visita &amp; Proposta
+                    </button>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -414,15 +775,11 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-zinc-600">
               Transparência total para compradores e investidores acompanharem o cronograma de
-              construção e garantirem unidades na tabela de lançamento.
+              construção (editável em tempo real no Painel da Construtora).
             </p>
 
             <div className="mt-6 space-y-3">
-              {[
-                { label: 'Fundações & Terraplanagem', pct: 100 },
-                { label: 'Estrutura & Alvenaria', pct: 85 },
-                { label: 'Acabamentos & Fachada', pct: 45 },
-              ].map((stage) => (
+              {workStages.map((stage) => (
                 <div key={stage.label}>
                   <div className="flex justify-between text-xs font-semibold text-zinc-800">
                     <span>{stage.label}</span>
@@ -430,7 +787,7 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
                   </div>
                   <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-zinc-200">
                     <div
-                      className="h-full rounded-full bg-[#C2593F]"
+                      className="h-full rounded-full bg-[#C2593F] transition-all"
                       style={{ width: `${stage.pct}%` }}
                     />
                   </div>
@@ -442,21 +799,18 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
           <div className="lg:col-span-6">
             <div id="imob-captura" className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
               <h3 className="text-lg font-bold text-zinc-950">
-                Receba a tabela de preços e agende visita
+                Receba a tabela de preços e book digital
               </h3>
               <p className="mt-1 text-xs text-zinc-500">
-                Um corretor especialista envia o book completo em PDF e disponibilidade atualizada.
+                Seu contato entra automaticamente na coluna Novo Lead do CRM dos corretores.
               </p>
 
               {leadSent ? (
                 <div className="mt-5 rounded-xl bg-emerald-50 p-4 text-center">
                   <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600" />
                   <div className="mt-2 text-sm font-bold text-emerald-900">
-                    Interesse registrado com sucesso!
+                    Interesse registrado no CRM!
                   </div>
-                  <p className="mt-1 text-xs text-emerald-700">
-                    Quer receber a tabela agora mesmo no WhatsApp?
-                  </p>
                   <a
                     href={buildWhatsAppUrl(
                       client.telDigits,
@@ -467,7 +821,7 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
                     className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white"
                   >
                     <MessageCircle className="h-4 w-4" />
-                    <span>Abrir no WhatsApp</span>
+                    <span>Falar no WhatsApp</span>
                   </a>
                 </div>
               ) : (
@@ -492,7 +846,7 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
                     type="submit"
                     className="w-full rounded-xl bg-[#C2593F] py-3 text-xs font-bold text-white transition hover:bg-[#A94A33]"
                   >
-                    Quero receber a tabela e agendar visita
+                    Receber tabela e falar com corretor
                   </button>
                 </form>
               )}
@@ -501,7 +855,74 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
         </div>
       </section>
 
-      {/* Property Details + Financing Simulator Modal */}
+      {/* Side-by-Side Property Comparator Modal */}
+      {compareOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => setCompareOpen(false)}
+        >
+          <div
+            className="max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-zinc-950">Comparador de Imóveis ({favoriteProps.length}/3)</h3>
+              <button type="button" onClick={() => setCompareOpen(false)} className="rounded-full bg-zinc-100 p-1.5">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {favoriteProps.length === 0 ? (
+              <p className="py-10 text-center text-xs text-zinc-500">
+                Clique no coração ❤️ de até 3 imóveis na vitrine para compará-los lado a lado.
+              </p>
+            ) : (
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-zinc-200">
+                      <th className="py-2 pr-4 text-zinc-400">Critério</th>
+                      {favoriteProps.map((p) => (
+                        <th key={p.id} className="py-2 pr-4 font-bold text-zinc-950">{p.title}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100">
+                    <tr>
+                      <td className="py-2.5 pr-4 font-medium text-zinc-500">Valor</td>
+                      {favoriteProps.map((p) => (
+                        <td key={p.id} className="py-2.5 pr-4 font-extrabold text-[#C2593F]">{p.priceLabel}</td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 pr-4 font-medium text-zinc-500">Área / Preço m²</td>
+                      {favoriteProps.map((p) => (
+                        <td key={p.id} className="py-2.5 pr-4">
+                          {p.area} m² {p.purpose !== 'Alugar' ? `(${formatBRL(Math.round(p.price / p.area))}/m²)` : ''}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 pr-4 font-medium text-zinc-500">Quartos / Vagas</td>
+                      {favoriteProps.map((p) => (
+                        <td key={p.id} className="py-2.5 pr-4">{p.beds} qtos · {p.parking} vagas</td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 pr-4 font-medium text-zinc-500">Bairro</td>
+                      {favoriteProps.map((p) => (
+                        <td key={p.id} className="py-2.5 pr-4">{p.neighborhood}</td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Property Details + Financing + Visit Scheduler + Proposal Modal */}
       {selectedProperty && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
@@ -527,91 +948,179 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
               </button>
             </div>
 
-            <img
-              src={selectedProperty.image}
-              alt={selectedProperty.title}
-              className="mt-4 h-52 w-full rounded-xl object-cover"
-            />
-
-            <p className="mt-4 text-sm leading-relaxed text-zinc-600">
-              {selectedProperty.description}
-            </p>
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              {selectedProperty.highlights.map((h) => (
-                <span
-                  key={h}
-                  className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-700"
+            {/* Action Tabs */}
+            <div className="mt-4 flex gap-2 border-b border-zinc-200 pb-3">
+              {(
+                [
+                  ['detalhes', 'Detalhes & Simulador'],
+                  ['visita', 'Agendar Visita'],
+                  ['proposta', 'Enviar Proposta'],
+                ] as const
+              ).map(([t, label]) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => {
+                    setModalTab(t);
+                    setActionMsg(null);
+                  }}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    modalTab === t ? 'bg-[#C2593F] text-white' : 'bg-zinc-100 text-zinc-600 hover:text-zinc-950'
+                  }`}
                 >
-                  ✓ {h}
-                </span>
+                  {label}
+                </button>
               ))}
             </div>
 
-            {/* Financing Simulator for Buy/Launch */}
-            {selectedProperty.purpose !== 'Alugar' && (
-              <div className="mt-5 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
-                <div className="flex items-center gap-2 text-xs font-bold text-zinc-900">
-                  <Calculator className="h-4 w-4 text-[#C2593F]" />
-                  <span>Simulador rápido de financiamento</span>
-                </div>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="flex justify-between text-[11px] font-medium text-zinc-600">
-                      <span>Entrada</span>
-                      <strong>
-                        {downPaymentPct}% ({formatBRL((selectedProperty.price * downPaymentPct) / 100)})
-                      </strong>
-                    </label>
-                    <input
-                      type="range"
-                      min={10}
-                      max={50}
-                      step={5}
-                      value={downPaymentPct}
-                      onChange={(e) => setDownPaymentPct(Number(e.target.value))}
-                      className="mt-1 w-full accent-[#C2593F]"
-                    />
-                  </div>
-                  <div>
-                    <label className="flex justify-between text-[11px] font-medium text-zinc-600">
-                      <span>Prazo</span>
-                      <strong>{years} anos</strong>
-                    </label>
-                    <input
-                      type="range"
-                      min={10}
-                      max={35}
-                      step={5}
-                      value={years}
-                      onChange={(e) => setYears(Number(e.target.value))}
-                      className="mt-1 w-full accent-[#C2593F]"
-                    />
-                  </div>
-                </div>
-                <div className="mt-3 flex items-center justify-between border-t border-zinc-200 pt-3">
-                  <span className="text-xs text-zinc-600">Parcela estimada:</span>
-                  <span className="text-lg font-extrabold text-[#C2593F]">
-                    {formatBRL(calcMonthlyInstallment(selectedProperty.price))}/mês
-                  </span>
-                </div>
+            {actionMsg && (
+              <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
+                ✓ {actionMsg}
               </div>
             )}
 
-            <div className="mt-5 flex flex-wrap justify-end gap-2">
-              <a
-                href={buildWhatsAppUrl(
-                  client.telDigits,
-                  `Olá ${client.nome}! Tenho interesse no imóvel "${selectedProperty.title}" (${selectedProperty.priceLabel}) em ${selectedProperty.neighborhood}. Podemos agendar uma visita?`,
+            {modalTab === 'detalhes' && (
+              <div>
+                <img
+                  src={selectedProperty.image}
+                  alt={selectedProperty.title}
+                  className="mt-4 h-48 w-full rounded-xl object-cover"
+                />
+                <p className="mt-3 text-sm leading-relaxed text-zinc-600">{selectedProperty.description}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {selectedProperty.highlights.map((h) => (
+                    <span key={h} className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-700">
+                      ✓ {h}
+                    </span>
+                  ))}
+                </div>
+
+                {selectedProperty.purpose !== 'Alugar' && (
+                  <div className="mt-5 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+                    <div className="flex items-center gap-2 text-xs font-bold text-zinc-900">
+                      <Calculator className="h-4 w-4 text-[#C2593F]" />
+                      <span>Simulador rápido de financiamento</span>
+                    </div>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="flex justify-between text-[11px] font-medium text-zinc-600">
+                          <span>Entrada</span>
+                          <strong>
+                            {downPaymentPct}% ({formatBRL((selectedProperty.price * downPaymentPct) / 100)})
+                          </strong>
+                        </label>
+                        <input
+                          type="range"
+                          min={10}
+                          max={50}
+                          step={5}
+                          value={downPaymentPct}
+                          onChange={(e) => setDownPaymentPct(Number(e.target.value))}
+                          className="mt-1 w-full accent-[#C2593F]"
+                        />
+                      </div>
+                      <div>
+                        <label className="flex justify-between text-[11px] font-medium text-zinc-600">
+                          <span>Prazo</span>
+                          <strong>{years} anos</strong>
+                        </label>
+                        <input
+                          type="range"
+                          min={10}
+                          max={35}
+                          step={5}
+                          value={years}
+                          onChange={(e) => setYears(Number(e.target.value))}
+                          className="mt-1 w-full accent-[#C2593F]"
+                        />
+                      </div>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between border-t border-zinc-200 pt-3">
+                      <span className="text-xs text-zinc-600">Parcela estimada:</span>
+                      <span className="text-lg font-extrabold text-[#C2593F]">
+                        {formatBRL(calcMonthlyInstallment(selectedProperty.price))}/mês
+                      </span>
+                    </div>
+                  </div>
                 )}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#C2593F] px-5 py-3 text-xs font-bold text-white"
-              >
-                <MessageCircle className="h-4 w-4" />
-                <span>Agendar visita pelo WhatsApp</span>
-              </a>
-            </div>
+              </div>
+            )}
+
+            {modalTab === 'visita' && (
+              <div className="mt-4 space-y-4">
+                <p className="text-xs text-zinc-600">
+                  Escolha um horário disponível na agenda do corretor (horários riscados já estão reservados no sistema):
+                </p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {VISIT_SLOTS.map((slot) => {
+                    const taken = bookedSlots.has(slot);
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        disabled={taken}
+                        onClick={() => setSelectedSlot(slot)}
+                        className={`inline-flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-bold transition ${
+                          taken
+                            ? 'cursor-not-allowed border-zinc-100 bg-zinc-50 text-zinc-300 line-through'
+                            : selectedSlot === slot
+                              ? 'border-[#C2593F] bg-[#C2593F] text-white'
+                              : 'border-zinc-200 bg-white text-zinc-800 hover:border-[#C2593F]'
+                        }`}
+                      >
+                        <Calendar className="h-3.5 w-3.5" />
+                        <span>{slot}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  disabled={!selectedSlot}
+                  onClick={handleScheduleVisit}
+                  className="w-full rounded-xl bg-zinc-950 py-3 text-xs font-bold text-white disabled:opacity-40"
+                >
+                  {session ? 'Confirmar Visita no Sistema' : 'Entrar para Confirmar Visita'}
+                </button>
+              </div>
+            )}
+
+            {modalTab === 'proposta' && (
+              <form onSubmit={handleSendProposal} className="mt-4 space-y-3">
+                <p className="text-xs text-zinc-600">
+                  Envie uma proposta formal diretamente para o CRM da imobiliária (valor pedido: <strong>{selectedProperty.priceLabel}</strong>):
+                </p>
+                <input
+                  type="text"
+                  required
+                  value={proposalValue}
+                  onChange={(e) => setProposalValue(e.target.value)}
+                  placeholder="Valor proposto (ex: R$ 650.000)"
+                  className="w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-xs outline-none focus:border-[#C2593F]"
+                />
+                <div className="grid grid-cols-3 gap-2">
+                  {(['Financiamento + FGTS', 'À vista', 'Direto Construtora'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setProposalMode(m)}
+                      className={`rounded-xl border py-2 text-[11px] font-bold ${
+                        proposalMode === m ? 'border-[#C2593F] bg-[#C2593F] text-white' : 'border-zinc-200 text-zinc-600'
+                      }`}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="submit"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#C2593F] py-3 text-xs font-bold text-white"
+                >
+                  <FileSignature className="h-4 w-4" />
+                  <span>{session ? 'Protocolar Proposta no CRM' : 'Entrar para Enviar Proposta'}</span>
+                </button>
+              </form>
+            )}
           </div>
         </div>
       )}

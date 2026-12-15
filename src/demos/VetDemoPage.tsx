@@ -844,8 +844,20 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                     )}
 
                     <div className="rounded-3xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
-                      <div className="text-sm font-extrabold text-indigo-950">
-                        Carteirinha de Vacinas — {activePet.name} ({activePet.breed} · {activePet.weight})
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-sm font-extrabold text-indigo-950">
+                          Carteirinha de Vacinas — {activePet.name} ({activePet.breed} · {activePet.weight})
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            notify(`Carteirinha de ${activePet.name} pronta para impressão/PDF.`);
+                            window.print();
+                          }}
+                          className="rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
+                        >
+                          Imprimir Carteirinha
+                        </button>
                       </div>
                       <div className="mt-4 grid gap-3 sm:grid-cols-3">
                         {activePet.vaccines.map((v) => (

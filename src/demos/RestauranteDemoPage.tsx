@@ -1,16 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRight,
   Calendar,
   CheckCircle2,
+  ChefHat,
   Clock,
   Flame,
   MapPin,
   MessageCircle,
   Minus,
+  Pizza,
   Plus,
   ShoppingBag,
   Star,
   Trash2,
+  Truck,
   Users,
   UtensilsCrossed,
   X,
@@ -25,6 +29,7 @@ interface RestauranteDemoPageProps {
 }
 
 type DishCategory = 'Todos' | 'Pizzas Artesanais' | 'Na Brasa' | 'Entradas' | 'Drinks & Sobremesas';
+type OrderStage = 0 | 1 | 2 | 3;
 
 interface Dish {
   id: string;
@@ -34,6 +39,33 @@ interface Dish {
   price: number;
   tag?: string;
   image: string;
+}
+
+interface BagEntry {
+  uid: string;
+  name: string;
+  detail?: string;
+  price: number;
+  qty: number;
+}
+
+interface KitchenOrder {
+  id: string;
+  time: string;
+  customer: string;
+  mode: 'Delivery' | 'Retirada';
+  itemsSummary: string;
+  total: number;
+  payment: string;
+  stage: OrderStage;
+}
+
+interface TableSpot {
+  id: string;
+  seats: number;
+  zone: 'Salão' | 'Varanda';
+  status: 'livre' | 'reservada' | 'ocupada';
+  guest?: string;
 }
 
 const DISHES: Dish[] = [
@@ -54,6 +86,14 @@ const DISHES: Dish[] = [
     price: 72,
     tag: 'Chef',
     image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=700&q=80',
+  },
+  {
+    id: 'calabresa-artesanal',
+    name: 'Pizza Calabresa Artesanal',
+    category: 'Pizzas Artesanais',
+    desc: 'Calabresa curada fatiada, cebola roxa caramelizada, azeitonas pretas e orégano fresco.',
+    price: 62,
+    image: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=700&q=80',
   },
   {
     id: 'ancho-parrilla',
@@ -80,15 +120,37 @@ const DISHES: Dish[] = [
     price: 28,
     image: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=700&q=80',
   },
-  {
-    id: 'soda-frutas',
-    name: 'Soda Italiana Frutas Vermelhas',
-    category: 'Drinks & Sobremesas',
-    desc: 'Xarope artesanal de morango e amora, água com gás e alecrim fresco.',
-    price: 18,
-    image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=700&q=80',
-  },
 ];
+
+const PIZZA_FLAVORS = [
+  { name: 'Margherita de Búfala', price: 58 },
+  { name: 'Calabresa Artesanal', price: 62 },
+  { name: 'Quatro Queijos Nobres', price: 66 },
+  { name: 'Parma & Mel Trufado', price: 72 },
+  { name: 'Costela BBQ Desfiada', price: 74 },
+];
+
+const CRUST_OPTIONS = [
+  { name: 'Borda Tradicional', price: 0 },
+  { name: 'Catupiry Original', price: 12 },
+  { name: 'Cheddar Cremoso', price: 10 },
+  { name: 'Chocolate Belga', price: 14 },
+];
+
+const ORDER_STAGES = ['Pendente', 'Forno / Preparo', 'Saiu p/ Entrega', 'Entregue'] as const;
+
+const INITIAL_TABLES: TableSpot[] = [
+  { id: 'M1', seats: 2, zone: 'Varanda', status: 'livre' },
+  { id: 'M2', seats: 4, zone: 'Varanda', status: 'ocupada', guest: 'Walk-in' },
+  { id: 'M3', seats: 4, zone: 'Varanda', status: 'livre' },
+  { id: 'M4', seats: 6, zone: 'Varanda', status: 'reservada', guest: 'Ana P. (20h)' },
+  { id: 'M5', seats: 2, zone: 'Salão', status: 'livre' },
+  { id: 'M6', seats: 4, zone: 'Salão', status: 'livre' },
+  { id: 'M7', seats: 4, zone: 'Salão', status: 'ocupada', guest: 'Mesa 7' },
+  { id: 'M8', seats: 8, zone: 'Salão', status: 'livre' },
+];
+
+const STORAGE_KEY = 'demo-restaurante-kds-v1';
 
 function formatMoney(v: number): string {
   return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -106,56 +168,156 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
   });
 
   const [category, setCategory] = useState<DishCategory>('Todos');
-  const [bag, setBag] = useState<Record<string, number>>({});
+  const [bag, setBag] = useState<BagEntry[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
+  const [kdsOpen, setKdsOpen] = useState(false);
+
+  // Pizza Half-and-Half Builder
+  const [pizzaModalOpen, setPizzaModalOpen] = useState(false);
+  const [flavor1, setFlavor1] = useState(PIZZA_FLAVORS[0].name);
+  const [flavor2, setFlavor2] = useState(PIZZA_FLAVORS[3].name);
+  const [crust, setCrust] = useState(CRUST_OPTIONS[0].name);
+
+  // Checkout & Live KDS Orders
   const [deliveryType, setDeliveryType] = useState<'Delivery' | 'Retirada'>('Delivery');
+  const [customerName, setCustomerName] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
   const [payment, setPayment] = useState<'Pix' | 'Cartão'>('Pix');
 
-  // Table reservation
+  const [orders, setOrders] = useState<KitchenOrder[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw) as KitchenOrder[];
+    } catch {
+      // ignore
+    }
+    return [
+      {
+        id: '#4082',
+        time: '19:45',
+        customer: 'Pedro Henrique',
+        mode: 'Delivery',
+        itemsSummary: '1x Pizza Meio-a-Meio (Margherita / Parma) + Borda Catupiry',
+        total: 92,
+        payment: 'Pix',
+        stage: 1,
+      },
+    ];
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    } catch {
+      // ignore
+    }
+  }, [orders]);
+
+  // TagMe-style Visual Table Map + Waitlist
+  const [tables, setTables] = useState<TableSpot[]>(INITIAL_TABLES);
+  const [selectedTableId, setSelectedTableId] = useState<string>('M3');
   const [resName, setResName] = useState('');
-  const [resDate, setResDate] = useState('Hoje');
   const [resTime, setResTime] = useState('20:00');
-  const [resGuests, setResGuests] = useState('4 pessoas');
-  const [resArea, setResArea] = useState<'Salão Interno' | 'Varanda' | 'Área Kids'>('Varanda');
   const [resCode, setResCode] = useState<string | null>(null);
+  const [waitlistCount, setWaitlistCount] = useState(2);
+  const [joinedWaitlist, setJoinedWaitlist] = useState(false);
 
   const visibleDishes = useMemo(
     () => DISHES.filter((d) => category === 'Todos' || d.category === category),
     [category],
   );
 
-  const bagItems = Object.entries(bag)
-    .filter(([, qty]) => qty > 0)
-    .map(([id, qty]) => ({ dish: DISHES.find((d) => d.id === id)!, qty }))
-    .filter((entry) => Boolean(entry.dish));
-
-  const bagCount = bagItems.reduce((s, i) => s + i.qty, 0);
-  const bagSubtotal = bagItems.reduce((s, i) => s + i.dish.price * i.qty, 0);
+  const bagCount = bag.reduce((s, i) => s + i.qty, 0);
+  const bagSubtotal = bag.reduce((s, i) => s + i.price * i.qty, 0);
   const deliveryFee = deliveryType === 'Delivery' && bagSubtotal > 0 ? 8 : 0;
   const bagTotal = bagSubtotal + deliveryFee;
 
-  function updateQty(id: string, delta: number) {
+  const halfPizzaPrice = useMemo(() => {
+    const p1 = PIZZA_FLAVORS.find((f) => f.name === flavor1)?.price ?? 58;
+    const p2 = PIZZA_FLAVORS.find((f) => f.name === flavor2)?.price ?? 58;
+    const c = CRUST_OPTIONS.find((x) => x.name === crust)?.price ?? 0;
+    return Math.max(p1, p2) + c;
+  }, [flavor1, flavor2, crust]);
+
+  function addDish(dish: Dish) {
     setBag((prev) => {
-      const next = Math.max(0, (prev[id] || 0) + delta);
-      return { ...prev, [id]: next };
+      const existing = prev.find((i) => i.uid === dish.id);
+      if (existing) {
+        return prev.map((i) => (i.uid === dish.id ? { ...i, qty: i.qty + 1 } : i));
+      }
+      return [...prev, { uid: dish.id, name: dish.name, price: dish.price, qty: 1 }];
     });
+  }
+
+  function addHalfPizza() {
+    setBag((prev) => [
+      ...prev,
+      {
+        uid: `pizza-${Date.now()}`,
+        name: `Pizza Meio-a-Meio: ${flavor1} / ${flavor2}`,
+        detail: crust,
+        price: halfPizzaPrice,
+        qty: 1,
+      },
+    ]);
+    setPizzaModalOpen(false);
+    setBagOpen(true);
+  }
+
+  function updateEntryQty(uid: string, delta: number) {
+    setBag((prev) =>
+      prev
+        .map((i) => (i.uid === uid ? { ...i, qty: i.qty + delta } : i))
+        .filter((i) => i.qty > 0),
+    );
+  }
+
+  function placeSystemOrder() {
+    if (bag.length === 0) return;
+    const id = `#${Math.floor(4100 + Math.random() * 899)}`;
+    const newOrder: KitchenOrder = {
+      id,
+      time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      customer: customerName.trim() || 'Cliente Online',
+      mode: deliveryType,
+      itemsSummary: bag.map((i) => `${i.qty}x ${i.name}`).join(', '),
+      total: bagTotal,
+      payment,
+      stage: 0,
+    };
+    setOrders((prev) => [newOrder, ...prev]);
+    setBag([]);
+    setBagOpen(false);
+    setKdsOpen(true);
+  }
+
+  function advanceOrderStage(id: string) {
+    setOrders((prev) =>
+      prev.map((o) => (o.id === id && o.stage < 3 ? { ...o, stage: (o.stage + 1) as OrderStage } : o)),
+    );
+  }
+
+  function handleTableReservation(e: React.FormEvent) {
+    e.preventDefault();
+    if (!resName.trim() || !selectedTableId) return;
+    setTables((prev) =>
+      prev.map((t) =>
+        t.id === selectedTableId ? { ...t, status: 'reservada', guest: `${resName.trim()} (${resTime})` } : t,
+      ),
+    );
+    setResCode(`MESA-${selectedTableId}-${Math.floor(100 + Math.random() * 899)}`);
   }
 
   const orderWhatsAppUrl = buildWhatsAppUrl(
     client.telDigits,
-    `Olá ${client.nome}! Gostaria de fazer um pedido (${deliveryType}):\n${bagItems
-      .map((i) => `- ${i.qty}x ${i.dish.name} (${formatMoney(i.dish.price * i.qty)})`)
+    `Olá ${client.nome}! Pedido (${deliveryType}):\n${bag
+      .map((i) => `- ${i.qty}x ${i.name}${i.detail ? ` (${i.detail})` : ''} (${formatMoney(i.price * i.qty)})`)
       .join('\n')}\nTotal: ${formatMoney(bagTotal)} · Pagamento: ${payment}${
       deliveryType === 'Delivery' && customerAddress ? `\nEndereço: ${customerAddress}` : ''
     }`,
   );
 
-  function handleReservation(e: React.FormEvent) {
-    e.preventDefault();
-    if (!resName.trim()) return;
-    setResCode(`MESA-${Math.floor(100 + Math.random() * 900)}`);
-  }
+  const latestOrder = orders[0];
 
   return (
     <div className="min-h-screen bg-[#FAF6F0] text-[#2B1B18]">
@@ -167,13 +329,13 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
 
       {/* Warm Gastronomic Header */}
       <header className="sticky top-0 z-40 border-b border-[#E8DEC8] bg-[#FAF6F0]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-4 sm:px-8">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#5C1D24] text-[#FAF6F0]">
               <Flame className="h-4 w-4" />
             </div>
             <div>
-              <div className="font-serif text-lg font-bold leading-none text-[#5C1D24]">
+              <div className="font-serif text-base font-bold leading-none text-[#5C1D24] sm:text-lg">
                 {client.nome}
               </div>
               <div className="mt-0.5 text-[10px] font-semibold tracking-widest text-[#3D5A45] uppercase">
@@ -183,34 +345,100 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
           </div>
 
           <nav className="hidden items-center gap-6 text-xs font-semibold text-[#6B564D] md:flex">
-            <button
-              type="button"
-              onClick={() => scrollToSection('rest-cardapio')}
-              className="hover:text-[#5C1D24]"
-            >
-              Cardápio Rápido
+            <button type="button" onClick={() => scrollToSection('rest-cardapio')} className="hover:text-[#5C1D24]">
+              Cardápio
             </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('rest-reserva')}
-              className="hover:text-[#5C1D24]"
-            >
-              Reservar Mesa
+            <button type="button" onClick={() => setPizzaModalOpen(true)} className="hover:text-[#5C1D24]">
+              Pizza Meio-a-Meio
+            </button>
+            <button type="button" onClick={() => scrollToSection('rest-reserva')} className="hover:text-[#5C1D24]">
+              Mapa de Mesas
             </button>
           </nav>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={() => setKdsOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#5C1D24]/30 bg-white px-3 py-2 text-xs font-bold text-[#5C1D24] hover:bg-[#FAF6F0]"
+            >
+              <ChefHat className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Cozinha / Rastreio ({orders.length})</span>
+              <span className="sm:hidden">KDS</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setBagOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#5C1D24] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#47151B]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#5C1D24] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#47151B]"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
-              <span>Sacola ({bagCount})</span>
+              <span>({bagCount})</span>
             </button>
           </div>
         </div>
       </header>
+
+      {/* Live Kitchen KDS & Order Tracker Panel (Saipos-style) */}
+      {kdsOpen && (
+        <section className="border-b border-[#DFD2BC] bg-[#241214] py-7 text-[#FAF6F0]">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="rounded-full bg-[#3D5A45] px-2.5 py-0.5 text-[10px] font-bold uppercase">
+                  Gestor de Pedidos (KDS) &amp; Rastreio Ao Vivo
+                </span>
+                <h2 className="mt-1 font-serif text-xl font-bold">Pedidos em andamento</h2>
+              </div>
+              <button type="button" onClick={() => setKdsOpen(false)} className="text-xs text-[#D6C3B5] underline">
+                Fechar painel
+              </button>
+            </div>
+
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              {orders.map((order) => (
+                <div key={order.id} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold text-amber-300">
+                      {order.id} · {order.time} · {order.mode}
+                    </span>
+                    <span className="rounded-full bg-[#3D5A45] px-2.5 py-0.5 text-[10px] font-bold">
+                      {ORDER_STAGES[order.stage]}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 text-sm font-bold">{order.customer}</div>
+                  <p className="mt-0.5 text-xs text-[#DFD2BC]">{order.itemsSummary}</p>
+
+                  {/* 4-step progress bar */}
+                  <div className="mt-3 grid grid-cols-4 gap-1">
+                    {ORDER_STAGES.map((st, idx) => (
+                      <div key={st} className="text-center">
+                        <div className={`h-1.5 rounded-full ${idx <= order.stage ? 'bg-amber-400' : 'bg-white/15'}`} />
+                        <div className={`mt-1 text-[9px] ${idx <= order.stage ? 'text-white font-semibold' : 'text-white/40'}`}>
+                          {st}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-xs">
+                    <span className="font-bold text-amber-300">{formatMoney(order.total)} · {order.payment}</span>
+                    {order.stage < 3 && (
+                      <button
+                        type="button"
+                        onClick={() => advanceOrderStage(order.id)}
+                        className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-bold text-[#241214]"
+                      >
+                        <span>Avançar etapa</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-[#2B1215] text-[#FAF6F0]">
@@ -225,33 +453,54 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
             <span>Aberto hoje · 18h às 23h30</span>
           </div>
           <h1 className="mt-4 max-w-2xl font-serif text-3xl font-bold leading-tight sm:text-5xl">
-            Forno a lenha, brasa quente e pedido pronto em 2 cliques no WhatsApp.
+            Forno a lenha, brasa quente, delivery próprio e reserva de mesa ao vivo.
           </h1>
           <p className="mt-3 max-w-xl text-sm text-[#EADFD5] sm:text-base">
-            Peça pelo nosso cardápio digital sem taxas extras ou garanta sua mesa para hoje à noite
-            em {client.bairro}.
+            Monte sua pizza meio-a-meio com borda recheada, acompanhe o pedido direto da cozinha
+            (KDS) ou escolha sua mesa na planta do salão.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <button
               type="button"
+              onClick={() => setPizzaModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-6 py-3 text-xs font-extrabold text-[#2B1215] transition hover:bg-amber-300"
+            >
+              <Pizza className="h-4 w-4" />
+              <span>Montar Pizza Meio-a-Meio</span>
+            </button>
+            <button
+              type="button"
               onClick={() => scrollToSection('rest-cardapio')}
-              className="inline-flex items-center gap-2 rounded-full bg-[#FAF6F0] px-6 py-3 text-xs font-bold text-[#5C1D24] transition hover:bg-white"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FAF6F0] px-5 py-3 text-xs font-bold text-[#5C1D24]"
             >
               <UtensilsCrossed className="h-4 w-4" />
-              <span>Ver Cardápio &amp; Pedir</span>
+              <span>Ver Cardápio</span>
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('rest-reserva')}
-              className="inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-3 text-xs font-bold text-white transition hover:border-white"
+              className="inline-flex items-center gap-2 rounded-full border border-white/30 px-5 py-3 text-xs font-bold text-white"
             >
               <Calendar className="h-4 w-4" />
-              <span>Reservar Mesa</span>
+              <span>Mapa de Mesas</span>
             </button>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-5 text-xs text-[#E5D5C5]">
+          {latestOrder && (
+            <button
+              type="button"
+              onClick={() => setKdsOpen(true)}
+              className="mt-6 inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-black/40 px-4 py-2 text-xs text-amber-200 backdrop-blur-sm"
+            >
+              <Truck className="h-4 w-4 text-amber-400" />
+              <span>
+                Pedido ativo <strong>{latestOrder.id}</strong>: {ORDER_STAGES[latestOrder.stage]} — Clique para acompanhar
+              </span>
+            </button>
+          )}
+
+          <div className="mt-7 flex flex-wrap items-center gap-5 text-xs text-[#E5D5C5]">
             <span className="inline-flex items-center gap-1">
               <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
               {client.nota} ({client.aval} avaliações)
@@ -268,37 +517,36 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
       <section id="rest-cardapio" className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="text-xs font-bold tracking-widest text-[#3D5A45] uppercase">
-              Cardápio Digital
-            </div>
+            <div className="text-xs font-bold tracking-widest text-[#3D5A45] uppercase">Cardápio Digital</div>
             <h2 className="mt-1 font-serif text-2xl font-bold text-[#5C1D24] sm:text-3xl">
-              Escolha seus pratos para Delivery ou Retirada
+              Pratos artesanais para Delivery ou Retirada
             </h2>
           </div>
 
           <div className="flex flex-wrap gap-1.5">
-            {(
-              ['Todos', 'Pizzas Artesanais', 'Na Brasa', 'Entradas', 'Drinks & Sobremesas'] as DishCategory[]
-            ).map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategory(cat)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  category === cat
-                    ? 'bg-[#5C1D24] text-white'
-                    : 'border border-[#E2D6C3] bg-white text-[#6B564D] hover:border-[#5C1D24]'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+            {(['Todos', 'Pizzas Artesanais', 'Na Brasa', 'Entradas', 'Drinks & Sobremesas'] as DishCategory[]).map(
+              (cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategory(cat)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    category === cat
+                      ? 'bg-[#5C1D24] text-white'
+                      : 'border border-[#E2D6C3] bg-white text-[#6B564D] hover:border-[#5C1D24]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ),
+            )}
           </div>
         </div>
 
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {visibleDishes.map((dish) => {
-            const qty = bag[dish.id] || 0;
+            const entry = bag.find((b) => b.uid === dish.id);
+            const qty = entry?.qty ?? 0;
             return (
               <div
                 key={dish.id}
@@ -306,12 +554,7 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
               >
                 <div>
                   <div className="relative h-44 bg-[#EFE7DA]">
-                    <img
-                      src={dish.image}
-                      alt={dish.name}
-                      className="h-full w-full object-cover"
-                      loading="lazy"
-                    />
+                    <img src={dish.image} alt={dish.name} className="h-full w-full object-cover" loading="lazy" />
                     {dish.tag && (
                       <span className="absolute top-3 left-3 rounded-full bg-[#5C1D24]/90 px-2.5 py-0.5 text-[10px] font-bold text-white">
                         {dish.tag}
@@ -326,34 +569,23 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
                 </div>
 
                 <div className="flex items-center justify-between border-t border-[#F0E8D9] px-4 py-3">
-                  <span className="text-base font-extrabold text-[#5C1D24]">
-                    {formatMoney(dish.price)}
-                  </span>
-
+                  <span className="text-base font-extrabold text-[#5C1D24]">{formatMoney(dish.price)}</span>
                   {qty === 0 ? (
                     <button
                       type="button"
-                      onClick={() => updateQty(dish.id, 1)}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#5C1D24] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#47151B]"
+                      onClick={() => addDish(dish)}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#5C1D24] px-3.5 py-1.5 text-xs font-bold text-white"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Adicionar</span>
                     </button>
                   ) : (
                     <div className="flex items-center gap-2 rounded-full border border-[#5C1D24] px-2 py-1">
-                      <button
-                        type="button"
-                        onClick={() => updateQty(dish.id, -1)}
-                        className="text-[#5C1D24]"
-                      >
+                      <button type="button" onClick={() => updateEntryQty(dish.id, -1)} className="text-[#5C1D24]">
                         <Minus className="h-3.5 w-3.5" />
                       </button>
                       <span className="w-4 text-center text-xs font-bold">{qty}</span>
-                      <button
-                        type="button"
-                        onClick={() => updateQty(dish.id, 1)}
-                        className="text-[#5C1D24]"
-                      >
+                      <button type="button" onClick={() => updateEntryQty(dish.id, 1)} className="text-[#5C1D24]">
                         <Plus className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -365,131 +597,222 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
         </div>
       </section>
 
-      {/* Table Reservation */}
+      {/* TagMe-style Visual Table Map + Digital Waitlist */}
       <section id="rest-reserva" className="border-t border-[#E8DEC8] bg-white py-16">
-        <div className="mx-auto grid max-w-5xl gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-5">
-            <div className="text-xs font-bold tracking-widest text-[#3D5A45] uppercase">
-              Reserva Online
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="text-xs font-bold tracking-widest text-[#3D5A45] uppercase">
+                Gestão de Salão &amp; Reservas
+              </div>
+              <h2 className="mt-1 font-serif text-2xl font-bold text-[#5C1D24] sm:text-3xl">
+                Escolha sua mesa no mapa ou entre na fila digital
+              </h2>
             </div>
-            <h2 className="mt-1 font-serif text-2xl font-bold text-[#5C1D24] sm:text-3xl">
-              Reserve sua mesa sem esperar na fila
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#6B564D]">
-              Escolha o ambiente ideal para jantar a dois, aniversário ou confraternização com a
-              família.
-            </p>
+
+            <div className="flex items-center gap-3 text-[11px] font-semibold">
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Livre</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Reservada</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-zinc-400" /> Ocupada</span>
+            </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E8DEC8] bg-[#FAF6F0] p-6 lg:col-span-7">
-            {resCode ? (
-              <div className="py-4 text-center">
-                <CheckCircle2 className="mx-auto h-10 w-10 text-[#3D5A45]" />
-                <div className="mt-2 font-mono text-xs font-bold text-[#5C1D24]">
-                  RESERVA {resCode}
-                </div>
-                <h3 className="mt-1 font-serif text-xl font-bold text-[#2B1B18]">
-                  Mesa pré-reservada para {resName}!
-                </h3>
-                <p className="mt-1 text-xs text-[#6B564D]">
-                  {resDate} às {resTime} · {resGuests} · {resArea}
-                </p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  <a
-                    href={buildWhatsAppUrl(
-                      client.telDigits,
-                      `Olá ${client.nome}! Fiz a reserva ${resCode} pelo site em nome de ${resName} para ${resDate} às ${resTime} (${resGuests}, ${resArea}).`,
-                    )}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#3D5A45] px-5 py-2.5 text-xs font-bold text-white"
+          <div className="mt-8 grid gap-6 lg:grid-cols-12">
+            {/* Visual Table Grid */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7">
+              {tables.map((t) => {
+                const isSelected = selectedTableId === t.id && t.status === 'livre';
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    disabled={t.status !== 'livre'}
+                    onClick={() => setSelectedTableId(t.id)}
+                    className={`rounded-2xl border p-4 text-left transition ${
+                      t.status === 'ocupada'
+                        ? 'cursor-not-allowed border-zinc-200 bg-zinc-100 text-zinc-400'
+                        : t.status === 'reservada'
+                          ? 'cursor-not-allowed border-amber-300 bg-amber-50 text-amber-900'
+                          : isSelected
+                            ? 'border-[#5C1D24] bg-[#5C1D24] text-white shadow-md'
+                            : 'border-emerald-300 bg-emerald-50/70 text-[#2B1B18] hover:border-[#5C1D24]'
+                    }`}
                   >
-                    <MessageCircle className="h-4 w-4" />
-                    <span>Confirmar no WhatsApp</span>
-                  </a>
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-sm font-extrabold">{t.id}</span>
+                      <span className="text-[10px] font-bold uppercase">{t.zone}</span>
+                    </div>
+                    <div className="mt-2 inline-flex items-center gap-1 text-xs">
+                      <Users className="h-3.5 w-3.5" />
+                      <span>{t.seats} lugares</span>
+                    </div>
+                    <div className="mt-1 truncate text-[10px] font-semibold opacity-80">
+                      {t.status === 'livre' ? 'Disponível' : t.guest || t.status}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Reservation + Digital Waitlist Box */}
+            <div className="space-y-4 lg:col-span-5">
+              <div className="rounded-2xl border border-[#E8DEC8] bg-[#FAF6F0] p-5">
+                {resCode ? (
+                  <div className="py-3 text-center">
+                    <CheckCircle2 className="mx-auto h-9 w-9 text-[#3D5A45]" />
+                    <div className="mt-2 font-mono text-xs font-bold text-[#5C1D24]">{resCode}</div>
+                    <p className="mt-1 text-xs text-[#6B564D]">
+                      Mesa <strong>{selectedTableId}</strong> reservada no sistema para <strong>{resName}</strong> às {resTime}!
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setResCode(null)}
+                      className="mt-3 rounded-full border border-[#D8CCB8] px-4 py-1.5 text-xs font-semibold text-[#5C1D24]"
+                    >
+                      Fazer outra reserva
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleTableReservation} className="space-y-3">
+                    <div className="text-xs font-bold text-[#5C1D24] uppercase">
+                      Reservar Mesa {selectedTableId}
+                    </div>
+                    <input
+                      type="text"
+                      required
+                      value={resName}
+                      onChange={(e) => setResName(e.target.value)}
+                      placeholder="Seu nome"
+                      className="w-full rounded-xl border border-[#E2D6C3] bg-white px-3.5 py-2.5 text-xs outline-none focus:border-[#5C1D24]"
+                    />
+                    <select
+                      value={resTime}
+                      onChange={(e) => setResTime(e.target.value)}
+                      className="w-full rounded-xl border border-[#E2D6C3] bg-white px-3.5 py-2.5 text-xs"
+                    >
+                      <option>19:00</option>
+                      <option>20:00</option>
+                      <option>21:00</option>
+                      <option>22:00</option>
+                    </select>
+                    <button
+                      type="submit"
+                      className="w-full rounded-xl bg-[#5C1D24] py-3 text-xs font-bold text-white"
+                    >
+                      Confirmar Mesa {selectedTableId}
+                    </button>
+                  </form>
+                )}
+              </div>
+
+              {/* Digital Waitlist (TagMe-style) */}
+              <div className="rounded-2xl border border-[#E8DEC8] bg-white p-4">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-[#2B1B18]">Fila de Espera Digital (Hoje)</span>
+                  <span className="rounded-full bg-[#FAF6F0] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#5C1D24]">
+                    {waitlistCount} grupos · ~{waitlistCount * 10} min
+                  </span>
+                </div>
+                {joinedWaitlist ? (
+                  <p className="mt-2 text-xs font-semibold text-[#3D5A45]">
+                    ✓ Você entrou na fila (posição #{waitlistCount}). Avisaremos quando sua mesa liberar!
+                  </p>
+                ) : (
                   <button
                     type="button"
-                    onClick={() => setResCode(null)}
-                    className="rounded-full border border-[#D8CCB8] px-4 py-2.5 text-xs font-semibold text-[#6B564D]"
+                    onClick={() => {
+                      setWaitlistCount((c) => c + 1);
+                      setJoinedWaitlist(true);
+                    }}
+                    className="mt-2.5 w-full rounded-xl border border-[#5C1D24] py-2 text-xs font-bold text-[#5C1D24] hover:bg-[#FAF6F0]"
                   >
-                    Nova reserva
+                    Entrar na Fila de Espera Digital
                   </button>
-                </div>
+                )}
               </div>
-            ) : (
-              <form onSubmit={handleReservation} className="space-y-3">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    required
-                    value={resName}
-                    onChange={(e) => setResName(e.target.value)}
-                    placeholder="Seu nome"
-                    className="rounded-xl border border-[#E2D6C3] bg-white px-3.5 py-2.5 text-xs outline-none focus:border-[#5C1D24]"
-                  />
-                  <select
-                    value={resGuests}
-                    onChange={(e) => setResGuests(e.target.value)}
-                    className="rounded-xl border border-[#E2D6C3] bg-white px-3.5 py-2.5 text-xs outline-none focus:border-[#5C1D24]"
-                  >
-                    <option>2 pessoas</option>
-                    <option>4 pessoas</option>
-                    <option>6 pessoas</option>
-                    <option>8+ pessoas (Evento)</option>
-                  </select>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <select
-                    value={resDate}
-                    onChange={(e) => setResDate(e.target.value)}
-                    className="rounded-xl border border-[#E2D6C3] bg-white px-3.5 py-2.5 text-xs outline-none focus:border-[#5C1D24]"
-                  >
-                    <option>Hoje</option>
-                    <option>Amanhã</option>
-                    <option>Sexta-feira</option>
-                    <option>Sábado</option>
-                  </select>
-                  <select
-                    value={resTime}
-                    onChange={(e) => setResTime(e.target.value)}
-                    className="rounded-xl border border-[#E2D6C3] bg-white px-3.5 py-2.5 text-xs outline-none focus:border-[#5C1D24]"
-                  >
-                    <option>19:00</option>
-                    <option>20:00</option>
-                    <option>21:00</option>
-                    <option>22:00</option>
-                  </select>
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['Salão Interno', 'Varanda', 'Área Kids'] as const).map((area) => (
-                    <button
-                      key={area}
-                      type="button"
-                      onClick={() => setResArea(area)}
-                      className={`inline-flex items-center justify-center gap-1 rounded-xl border py-2 text-[11px] font-bold ${
-                        resArea === area
-                          ? 'border-[#5C1D24] bg-[#5C1D24] text-white'
-                          : 'border-[#E2D6C3] bg-white text-[#6B564D]'
-                      }`}
-                    >
-                      <Users className="h-3 w-3" />
-                      <span>{area}</span>
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="submit"
-                  className="w-full rounded-xl bg-[#5C1D24] py-3 text-xs font-bold text-white transition hover:bg-[#47151B]"
-                >
-                  Garantir Reserva de Mesa
-                </button>
-              </form>
-            )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Bag Drawer */}
+      {/* Half-and-Half Pizza Builder Modal */}
+      {pizzaModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => setPizzaModalOpen(false)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Pizza className="h-5 w-5 text-[#5C1D24]" />
+                <h3 className="font-serif text-xl font-bold text-[#5C1D24]">Montar Pizza Meio-a-Meio</h3>
+              </div>
+              <button type="button" onClick={() => setPizzaModalOpen(false)} className="rounded-full bg-[#FAF6F0] p-1.5">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-[#6B564D]">Regra da casa: prevalece o valor do sabor de maior valor + borda.</p>
+
+            <div className="mt-4 space-y-4">
+              <div>
+                <label className="text-xs font-bold text-[#2B1B18]">1ª Metade</label>
+                <select
+                  value={flavor1}
+                  onChange={(e) => setFlavor1(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#E2D6C3] px-3 py-2.5 text-xs"
+                >
+                  {PIZZA_FLAVORS.map((f) => (
+                    <option key={f.name} value={f.name}>{f.name} ({formatMoney(f.price)})</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-[#2B1B18]">2ª Metade</label>
+                <select
+                  value={flavor2}
+                  onChange={(e) => setFlavor2(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#E2D6C3] px-3 py-2.5 text-xs"
+                >
+                  {PIZZA_FLAVORS.map((f) => (
+                    <option key={f.name} value={f.name}>{f.name} ({formatMoney(f.price)})</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-[#2B1B18]">Borda Recheada</label>
+                <div className="mt-1.5 grid grid-cols-2 gap-2">
+                  {CRUST_OPTIONS.map((c) => (
+                    <button
+                      key={c.name}
+                      type="button"
+                      onClick={() => setCrust(c.name)}
+                      className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold ${
+                        crust === c.name ? 'border-[#5C1D24] bg-[#5C1D24] text-white' : 'border-[#E2D6C3] text-[#6B564D]'
+                      }`}
+                    >
+                      <div>{c.name}</div>
+                      <div className="text-[10px] opacity-80">{c.price === 0 ? 'Inclusa' : `+ ${formatMoney(c.price)}`}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={addHalfPizza}
+                className="w-full rounded-xl bg-[#5C1D24] py-3.5 text-xs font-extrabold text-white shadow-md"
+              >
+                Adicionar à Sacola · {formatMoney(halfPizzaPrice)}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bag Drawer (System Checkout + Optional WhatsApp) */}
       {bagOpen && (
         <div
           className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs"
@@ -501,56 +824,47 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
           >
             <div className="flex items-center justify-between border-b border-[#E8DEC8] px-5 py-4">
               <h3 className="font-serif text-lg font-bold text-[#5C1D24]">Seu Pedido</h3>
-              <button
-                type="button"
-                onClick={() => setBagOpen(false)}
-                className="rounded-full bg-[#FAF6F0] p-1.5 text-[#5C1D24]"
-              >
+              <button type="button" onClick={() => setBagOpen(false)} className="rounded-full bg-[#FAF6F0] p-1.5 text-[#5C1D24]">
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="flex-1 space-y-3 overflow-y-auto p-5">
-              {bagItems.length === 0 ? (
+              {bag.length === 0 ? (
                 <p className="py-12 text-center text-xs text-[#6B564D]">
-                  Sua sacola está vazia. Adicione pratos do cardápio para enviar o pedido no
-                  WhatsApp.
+                  Sua sacola está vazia. Adicione pratos ou monte uma Pizza Meio-a-Meio!
                 </p>
               ) : (
                 <>
-                  {bagItems.map(({ dish, qty }) => (
-                    <div
-                      key={dish.id}
-                      className="flex items-center justify-between rounded-xl border border-[#EFE7DA] bg-[#FAF6F0] p-3"
-                    >
-                      <div>
-                        <div className="text-xs font-bold text-[#2B1B18]">
-                          {qty}x {dish.name}
-                        </div>
-                        <div className="text-xs font-semibold text-[#5C1D24]">
-                          {formatMoney(dish.price * qty)}
-                        </div>
+                  {bag.map((entry) => (
+                    <div key={entry.uid} className="flex items-center justify-between rounded-xl border border-[#EFE7DA] bg-[#FAF6F0] p-3">
+                      <div className="pr-2">
+                        <div className="text-xs font-bold text-[#2B1B18]">{entry.qty}x {entry.name}</div>
+                        {entry.detail && <div className="text-[11px] text-[#6B564D]">{entry.detail}</div>}
+                        <div className="text-xs font-semibold text-[#5C1D24]">{formatMoney(entry.price * entry.qty)}</div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => updateQty(dish.id, -qty)}
-                        className="p-1 text-[#6B564D] hover:text-red-600"
-                      >
+                      <button type="button" onClick={() => updateEntryQty(entry.uid, -entry.qty)} className="p-1 text-[#6B564D] hover:text-red-600">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   ))}
 
-                  <div className="grid grid-cols-2 gap-2 pt-2">
+                  <input
+                    type="text"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="Seu nome"
+                    className="w-full rounded-xl border border-[#E2D6C3] px-3 py-2 text-xs outline-none focus:border-[#5C1D24]"
+                  />
+
+                  <div className="grid grid-cols-2 gap-2">
                     {(['Delivery', 'Retirada'] as const).map((t) => (
                       <button
                         key={t}
                         type="button"
                         onClick={() => setDeliveryType(t)}
                         className={`rounded-xl border py-2 text-xs font-bold ${
-                          deliveryType === t
-                            ? 'border-[#5C1D24] bg-[#5C1D24] text-white'
-                            : 'border-[#E2D6C3] text-[#6B564D]'
+                          deliveryType === t ? 'border-[#5C1D24] bg-[#5C1D24] text-white' : 'border-[#E2D6C3] text-[#6B564D]'
                         }`}
                       >
                         {t}
@@ -575,9 +889,7 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
                         type="button"
                         onClick={() => setPayment(p)}
                         className={`rounded-xl border py-2 text-xs font-bold ${
-                          payment === p
-                            ? 'border-[#3D5A45] bg-[#3D5A45] text-white'
-                            : 'border-[#E2D6C3] text-[#6B564D]'
+                          payment === p ? 'border-[#3D5A45] bg-[#3D5A45] text-white' : 'border-[#E2D6C3] text-[#6B564D]'
                         }`}
                       >
                         {p}
@@ -605,16 +917,24 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
               )}
             </div>
 
-            {bagItems.length > 0 && (
-              <div className="border-t border-[#E8DEC8] p-4">
+            {bag.length > 0 && (
+              <div className="space-y-2 border-t border-[#E8DEC8] p-4">
+                <button
+                  type="button"
+                  onClick={placeSystemOrder}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#5C1D24] py-3 text-xs font-bold text-white shadow-md hover:bg-[#47151B]"
+                >
+                  <ChefHat className="h-4 w-4" />
+                  <span>Enviar Pedido p/ Cozinha (KDS) · {formatMoney(bagTotal)}</span>
+                </button>
                 <a
                   href={orderWhatsAppUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#3D5A45] py-3.5 text-xs font-bold text-white shadow-md transition hover:bg-[#2E4635]"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#3D5A45] py-2.5 text-xs font-bold text-[#3D5A45]"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <span>Enviar Pedido no WhatsApp · {formatMoney(bagTotal)}</span>
+                  <span>Ou enviar resumo pelo WhatsApp</span>
                 </a>
               </div>
             )}
@@ -623,7 +943,7 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
       )}
 
       <footer className="bg-[#2B1215] py-8 text-center text-xs text-[#D6C3B5]">
-        {client.nome} · {client.endereco} · Delivery direto sem taxas de aplicativo.
+        {client.nome} · {client.endereco} · Delivery próprio (KDS) &amp; Reservas de salão.
       </footer>
     </div>
   );

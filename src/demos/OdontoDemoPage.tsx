@@ -637,9 +637,21 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
                         placeholder="Escreva a evolução clínica do atendimento..."
                         className="w-full rounded-2xl border border-stone-200 bg-[#F7F5F0] p-3.5 text-sm outline-none focus:border-[#2E473B]"
                       />
-                      <button type="submit" className="rounded-full bg-[#2E473B] px-5 py-2 text-xs font-semibold text-white">
-                        Registrar Evolução
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button type="submit" className="rounded-full bg-[#2E473B] px-5 py-2 text-xs font-semibold text-white">
+                          Registrar Evolução
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            notify('Receituário / Atestado Digital preparado para impressão.');
+                            window.print();
+                          }}
+                          className="rounded-full border border-[#2E473B]/30 bg-white px-4 py-2 text-xs font-semibold text-[#2E473B] hover:bg-[#F7F5F0]"
+                        >
+                          Imprimir Receita / Atestado
+                        </button>
+                      </div>
                     </form>
 
                     <div className="space-y-3">

@@ -3,14 +3,22 @@ import {
   ArrowRight,
   Calendar,
   Check,
+  CheckCircle2,
   ChevronDown,
+  FileSignature,
+  LogIn,
+  LogOut,
   MapPin,
   MessageCircle,
   Phone,
+  Plus,
+  QrCode,
   Star,
+  Users,
   X,
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
+import { DemoAuthModal, type DemoSession } from './DemoAuthModal';
 import { DemoPreviewBanner } from './DemoPreviewBanner';
 import { buildWhatsAppUrl, getDemoClient, scrollToSection } from './demoUtils';
 
@@ -160,6 +168,35 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [copiedSummary, setCopiedSummary] = useState(false);
 
+  // MeEventos-style Portal (RSVP, Digital Contract, Date Availability, Admin Approval)
+  const [session, setSession] = useState<DemoSession | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [bookedDates, setBookedDates] = useState<string[]>(['20/12/2026', '27/12/2026', '10/01/2027']);
+  const [contractSigned, setContractSigned] = useState(false);
+  const [guestList, setGuestList] = useState([
+    { id: 'g1', name: 'Fernanda & Marcelo Alves', confirmed: true },
+    { id: 'g2', name: 'Patrícia Medeiros (Família - 3)', confirmed: true },
+    { id: 'g3', name: 'Dr. Roberto Nóbrega', confirmed: false },
+  ]);
+  const [newGuestName, setNewGuestName] = useState('');
+  const [pendingQuotes, setPendingQuotes] = useState([
+    { id: 'ORC-201', host: 'Juliana & Mateus', event: 'Casamento', date: '17/01/2027', guests: 180, total: 'R$ 34.200', status: 'Pendente' as 'Pendente' | 'Aprovado' },
+  ]);
+
+  function addGuest(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newGuestName.trim()) return;
+    setGuestList((prev) => [{ id: `g-${Date.now()}`, name: newGuestName.trim(), confirmed: true }, ...prev]);
+    setNewGuestName('');
+  }
+
+  function approveQuote(id: string, date: string) {
+    setPendingQuotes((prev) => prev.map((q) => (q.id === id ? { ...q, status: 'Aprovado' } : q)));
+    if (!bookedDates.includes(date)) {
+      setBookedDates((prev) => [...prev, date]);
+    }
+  }
+
   const selectedEventObj = EVENT_TYPES.find((e) => e.id === eventType) ?? EVENT_TYPES[0];
 
   const estimate = useMemo(() => {
@@ -215,6 +252,16 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
         onNavigate={onNavigate}
       />
 
+      <DemoAuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onLogin={setSession}
+        businessName={client.nome}
+        clientLabel="Anfitrião / Evento"
+        adminLabel="Gestão do Buffet"
+        theme="orange"
+      />
+
       {/* LUXURY CENTERED SPLIT HEADER */}
       <header className="sticky top-0 z-40 border-b border-[#E5DEC9] bg-[#F9F6F0]/95 backdrop-blur-md">
         <div className="mx-auto grid h-20 max-w-6xl grid-cols-3 items-center px-4 sm:px-6">
@@ -250,8 +297,8 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
           </div>
 
           {/* Right Nav + CTA */}
-          <div className="flex items-center justify-end gap-7">
-            <nav className="hidden items-center gap-7 text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-600 md:flex">
+          <div className="flex items-center justify-end gap-3 sm:gap-5">
+            <nav className="hidden items-center gap-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-600 md:flex">
               <button type="button" onClick={() => scrollToSection('simulador')} className="transition hover:text-amber-800">
                 Orçamento
               </button>
@@ -259,17 +306,149 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
                 Dúvidas
               </button>
             </nav>
-            <a
-              href={whatsappDirectUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="border border-amber-800 px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-900 transition hover:bg-amber-900 hover:text-white"
-            >
-              Visitar
-            </a>
+            {session ? (
+              <button
+                type="button"
+                onClick={() => setSession(null)}
+                className="inline-flex items-center gap-1 border border-stone-400 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-stone-800"
+              >
+                <LogOut className="h-3 w-3" />
+                <span>Sair</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                className="inline-flex items-center gap-1 border border-amber-800 bg-amber-900 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-amber-800"
+              >
+                <LogIn className="h-3 w-3" />
+                <span>Portal</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
+
+      {/* MeEventos-style Portal (RSVP + Digital Contract + Admin Quote Approval & Date Lock) */}
+      {session && (
+        <section className="border-b border-[#E5DEC9] bg-[#F2ECE0] py-8">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span className="inline-block bg-amber-900 px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-amber-100 uppercase">
+                  {session.role === 'admin' ? 'Painel Gestão do Buffet (MeEventos)' : 'Portal do Anfitrião · RSVP & Contrato'}
+                </span>
+                <h2 style={serifStyle} className="mt-1 text-2xl font-semibold text-stone-900">
+                  {session.name}
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-1.5 text-[11px]">
+                <span className="rounded-full bg-white px-3 py-1 font-medium text-stone-700 ring-1 ring-[#E5DEC9]">
+                  Datas reservadas: <strong>{bookedDates.join(' · ')}</strong>
+                </span>
+              </div>
+            </div>
+
+            {session.role === 'admin' ? (
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                {pendingQuotes.map((q) => (
+                  <div key={q.id} className="rounded-lg border border-[#E5DEC9] bg-white p-5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono font-bold text-amber-800">{q.id} · {q.date}</span>
+                      <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${q.status === 'Aprovado' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                        {q.status}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 text-sm font-bold text-stone-900">{q.host} — {q.event} ({q.guests} conv.)</div>
+                    <div className="mt-1 text-xs font-semibold text-stone-600">Valor estimado: {q.total}</div>
+                    {q.status === 'Pendente' && (
+                      <button
+                        type="button"
+                        onClick={() => approveQuote(q.id, q.date)}
+                        className="mt-3 rounded-sm bg-amber-900 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-800"
+                      >
+                        Aprovar Orçamento &amp; Travar Data no Calendário
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-5 grid gap-5 md:grid-cols-2">
+                {/* RSVP Guest List */}
+                <div className="rounded-lg border border-[#E5DEC9] bg-white p-5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-xs font-bold text-stone-900 uppercase">
+                      <Users className="h-4 w-4 text-amber-800" />
+                      <span>Lista de Convidados (RSVP)</span>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800">
+                      <QrCode className="h-3.5 w-3.5" /> Check-in ativo
+                    </span>
+                  </div>
+                  <form onSubmit={addGuest} className="mt-3 flex gap-2">
+                    <input
+                      type="text"
+                      value={newGuestName}
+                      onChange={(e) => setNewGuestName(e.target.value)}
+                      placeholder="Adicionar convidado ou família..."
+                      className="flex-1 rounded-sm border border-[#E5DEC9] px-3 py-2 text-xs outline-none focus:border-amber-800"
+                    />
+                    <button type="submit" className="inline-flex items-center gap-1 rounded-sm bg-amber-900 px-3 py-2 text-xs font-semibold text-white">
+                      <Plus className="h-3.5 w-3.5" /> Add
+                    </button>
+                  </form>
+                  <div className="mt-3 space-y-2">
+                    {guestList.map((g) => (
+                      <div key={g.id} className="flex items-center justify-between rounded-sm bg-[#F9F6F0] px-3 py-2 text-xs">
+                        <span className="font-medium text-stone-800">{g.name}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setGuestList((prev) => prev.map((x) => (x.id === g.id ? { ...x, confirmed: !x.confirmed } : x)))
+                          }
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${g.confirmed ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-600'}`}
+                        >
+                          {g.confirmed ? 'Confirmado ✓' : 'Aguardando'}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Digital Contract Signature */}
+                <div className="flex flex-col justify-between rounded-lg border border-[#E5DEC9] bg-white p-5">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-bold text-stone-900 uppercase">
+                      <FileSignature className="h-4 w-4 text-amber-800" />
+                      <span>Contrato Digital &amp; Parcelas</span>
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-stone-600">
+                      Contrato #2026-088 · Pacote Atelier Premium (150 convidados) · Sinal 20% pago.
+                    </p>
+                  </div>
+                  <div className="mt-4">
+                    {contractSigned ? (
+                      <div className="flex items-center gap-2 rounded-sm bg-emerald-50 p-3 text-xs font-bold text-emerald-800">
+                        <CheckCircle2 className="h-4 w-4" />
+                        <span>Contrato assinado digitalmente com validade jurídica ✓</span>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setContractSigned(true)}
+                        className="w-full rounded-sm bg-amber-900 py-2.5 text-xs font-semibold text-white hover:bg-amber-800"
+                      >
+                        Assinar Contrato Eletronicamente
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* FULL-BLEED CINEMA FRAMED HERO */}
       <section className="relative flex min-h-[82vh] items-center justify-center overflow-hidden bg-[#181411] px-4 py-20 text-center text-white">

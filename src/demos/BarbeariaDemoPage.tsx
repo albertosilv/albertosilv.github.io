@@ -505,6 +505,35 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                 ))}
               </div>
 
+              {/* Barber Commission Breakdown (AppBarber / BestBarbers) */}
+              <div className="border border-zinc-800 bg-zinc-950 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+                  <span className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
+                    Comissões por Barbeiro (50% sobre serviços)
+                  </span>
+                  <span className="text-[11px] text-zinc-500">Cálculo automático em tempo real</span>
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  {BARBERS.filter((br) => br.id !== 'any').map((br) => {
+                    const barberBookings = bookings.filter(
+                      (b) => b.barber === br.name && b.status !== 'cancelado',
+                    );
+                    const gross = barberBookings.reduce((acc, b) => acc + b.total, 0);
+                    const commission = Math.round(gross * 0.5);
+                    return (
+                      <div key={br.id} className="border border-zinc-800 bg-zinc-900/60 p-4">
+                        <div className="text-sm font-bold text-white">{br.name}</div>
+                        <div className="text-[11px] text-zinc-400">{br.role}</div>
+                        <div className="mt-3 flex items-baseline justify-between border-t border-zinc-800 pt-2.5 font-mono-tech text-xs">
+                          <span className="text-zinc-400">{barberBookings.length} atend.</span>
+                          <span className="font-bold text-emerald-400">Comissão: R$ {commission}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="border border-zinc-800 bg-zinc-950 p-5">
                 <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                   <span className="font-mono-tech text-xs uppercase tracking-widest text-yellow-400">
@@ -662,6 +691,22 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                   </div>
                   <div className="mt-2 font-mono-tech text-xs text-zinc-400">
                     R$ {activePlan.price}/mês · Próxima renovação: 05/01/2027
+                  </div>
+                  <div className="mt-4 border-t border-zinc-800 pt-3">
+                    <div className="flex justify-between font-mono-tech text-[11px] text-zinc-300">
+                      <span>Uso mensal do Clube</span>
+                      <span className="text-yellow-400">
+                        {Math.min(4, bookings.filter((b) => b.status !== 'cancelado').length)} / 4 atendimentos
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden bg-zinc-800">
+                      <div
+                        className="h-full bg-yellow-400 transition-all"
+                        style={{
+                          width: `${Math.min(100, (bookings.filter((b) => b.status !== 'cancelado').length / 4) * 100)}%`,
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
 
