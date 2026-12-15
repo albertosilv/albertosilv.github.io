@@ -17,8 +17,9 @@ interface ProspeccaoPageProps {
   onNavigate: (to: RoutePath, query?: Record<string, string>) => void;
 }
 
-type NicheKey = 'buffet' | 'odonto' | 'vet' | 'barbearia';
+type NicheKey = 'buffet' | 'odonto' | 'vet' | 'barbearia' | 'juridico' | 'imobiliaria' | 'restaurante';
 type ContactStatus = 'novo' | 'contatado' | 'respondeu' | 'fechado';
+type MessageMode = 'inicial' | 'followup3' | 'followup7';
 
 interface LeadPreset {
   id: string;
@@ -57,9 +58,46 @@ const NICHE_META: Record<
     route: '/demo/barbearia',
     hook: 'com agendamento online sem fila, Clube de Assinatura mensal, Área do Cliente e Painel Admin com controle de horários e preços (basta clicar em Entrar no topo para testar)',
   },
+  juridico: {
+    label: 'Advocacia & Contab.',
+    route: '/demo/juridico',
+    hook: 'com apresentação sóbria de autoridade, áreas de atuação bem organizadas e um canal simples de triagem que gera protocolo e já envia o resumo do caso estruturado no WhatsApp',
+  },
+  imobiliaria: {
+    label: 'Imobiliária & Obras',
+    route: '/demo/imobiliaria',
+    hook: 'com vitrine filtrável de imóveis e lançamentos, acompanhamento de obra, simulador de financiamento na hora e captura de leads direto para o WhatsApp dos corretores',
+  },
+  restaurante: {
+    label: 'Restaurante & Delivery',
+    route: '/demo/restaurante',
+    hook: 'com cardápio digital rápido, sacola de delivery sem taxas de marketplace (pedido já chega estruturado no WhatsApp) e sistema de reserva de mesa online',
+  },
 };
 
 const ALL_LEADS: LeadPreset[] = [
+  // ================= NOVOS NICHOS — ADVOCACIA/CONTAB., IMOBILIÁRIAS & RESTAURANTES (18 NOVOS) =================
+  { id: 'new-j1', niche: 'juridico', nome: 'Souza Advocacia - Advogado Caio Souza', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '5.0', aval: '718', tel: '83991638160', situacao: 'Só Linktree', defaultStatus: 'novo' },
+  { id: 'new-j2', niche: 'juridico', nome: 'Escritório de Advocacia Smyrna Aragão', bairro: 'Catolé', cidade: 'Campina Grande - PB', nota: '4.9', aval: '37', tel: '83996147681', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'new-j3', niche: 'juridico', nome: 'Silva e Agra Advogados Associados', bairro: 'Sandra Cavalcante', cidade: 'Campina Grande - PB', nota: '5.0', aval: '32', tel: '83996460621', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'new-j4', niche: 'juridico', nome: 'Nummus Contabilidade', bairro: 'Ernesto Geisel', cidade: 'João Pessoa - PB', nota: '5.0', aval: '75', tel: '83999410917', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'new-j5', niche: 'juridico', nome: 'FCX Contabilidade e Assessoria Empresarial', bairro: 'Manaíra', cidade: 'João Pessoa - PB', nota: '5.0', aval: '48', tel: '83991333610', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'new-j6', niche: 'juridico', nome: 'Averis Contabilidade João Pessoa', bairro: 'Expedicionários', cidade: 'João Pessoa - PB', nota: '5.0', aval: '42', tel: '83981560710', situacao: 'Só Instagram', defaultStatus: 'novo' },
+
+  { id: 'new-i1', niche: 'imobiliaria', nome: 'Rafael Araújo Negócios Imobiliários', bairro: 'Itararé', cidade: 'Campina Grande - PB', nota: '5.0', aval: '53', tel: '83994004994', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'new-i2', niche: 'imobiliaria', nome: 'JS Construções e Reformas', bairro: 'Alto Branco', cidade: 'Campina Grande - PB', nota: '4.9', aval: '38', tel: '83998590923', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'new-i3', niche: 'imobiliaria', nome: 'Terra Construtora', bairro: 'Catolé', cidade: 'Campina Grande - PB', nota: '4.8', aval: '19', tel: '83999991740', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'new-i4', niche: 'imobiliaria', nome: 'Imobiliária João Pessoa Repasses', bairro: 'Gramame', cidade: 'João Pessoa - PB', nota: '5.0', aval: '40', tel: '83991506018', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'new-i5', niche: 'imobiliaria', nome: 'Lopes RM Imobiliária', bairro: 'Manaíra', cidade: 'João Pessoa - PB', nota: '4.6', aval: '33', tel: '83993936325', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'new-i6', niche: 'imobiliaria', nome: 'JPA Negócios Imobiliários', bairro: 'Estados', cidade: 'João Pessoa - PB', nota: '5.0', aval: '30', tel: '83999587777', situacao: 'Sem site', defaultStatus: 'novo' },
+
+  { id: 'new-r1', niche: 'restaurante', nome: 'Usina Steak Burguer', bairro: 'Jardim Oceania', cidade: 'João Pessoa - PB', nota: '4.8', aval: '1.106', tel: '83998798484', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'new-r2', niche: 'restaurante', nome: 'MiPizza', bairro: 'Bancários', cidade: 'João Pessoa - PB', nota: '4.8', aval: '836', tel: '83988708898', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'new-r3', niche: 'restaurante', nome: 'Lo Straniero Pizzeria', bairro: 'Catolé', cidade: 'Campina Grande - PB', nota: '4.6', aval: '486', tel: '83987888911', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'new-r4', niche: 'restaurante', nome: 'Lah Burguer', bairro: 'Cruzeiro', cidade: 'Campina Grande - PB', nota: '4.7', aval: '358', tel: '83986591849', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'new-r5', niche: 'restaurante', nome: 'Pizzaria 1941', bairro: 'Mandacaru', cidade: 'João Pessoa - PB', nota: '4.9', aval: '202', tel: '83996190146', situacao: 'Só WhatsApp', defaultStatus: 'novo' },
+  { id: 'new-r6', niche: 'restaurante', nome: 'Flames Pizzaria Italiana', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '4.6', aval: '110', tel: '83982108367', situacao: 'Só Instagram', defaultStatus: 'novo' },
+
   // ================= JOÃO PESSOA (20 NOVOS — 100% CELULAR WHATSAPP) =================
   { id: 'jp-b1', niche: 'buffet', nome: 'O Porto | Casa de eventos', bairro: 'Jardim Oceania', cidade: 'João Pessoa - PB', nota: '4.6', aval: '577', tel: '83996700051', situacao: 'Só Instagram', defaultStatus: 'novo' },
   { id: 'jp-b2', niche: 'buffet', nome: 'Buffet Doce Mel', bairro: 'Bancários', cidade: 'João Pessoa - PB', nota: '4.5', aval: '678', tel: '83988695122', situacao: 'Sem site', defaultStatus: 'novo' },
@@ -132,6 +170,7 @@ export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
   const [filterNiche, setFilterNiche] = useState<NicheKey | 'all'>('all');
   const [filterCity, setFilterCity] = useState<'all' | 'João Pessoa - PB' | 'Campina Grande - PB'>('all');
   const [filterStatus, setFilterStatus] = useState<'all' | 'novo' | 'contatado'>('all');
+  const [messageMode, setMessageMode] = useState<MessageMode>('inicial');
   const [copiedField, setCopiedField] = useState<'link' | 'msg' | null>(null);
 
   const [statusMap, setStatusMap] = useState<Record<string, ContactStatus>>(() => {
@@ -183,8 +222,15 @@ export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
 
   const approachMessage = useMemo(() => {
     const origem = cidade.includes('Campina') ? 'aqui de Campina Grande' : 'aqui da Paraíba';
-    return `Olá, pessoal da ${nome || '[Empresa]'}, tudo bem? Sou José Alberto, desenvolvedor ${origem}.\n\nVi o perfil de vocês no Google Maps (${nota} estrelas com ${aval} avaliações — parabéns pelo trabalho!) e notei que vocês ainda não têm um site próprio.\n\nMontei uma prévia rápida de como ficaria um site profissional para a ${nome || '[Empresa]'}, ${meta.hook}:\n${generatedUrl}\n\nSe curtirem a ideia, posso adaptar com as fotos reais de vocês e colocar no ar em poucos dias. Posso te explicar como funciona?`;
-  }, [nome, cidade, nota, aval, meta.hook, generatedUrl]);
+    const targetName = nome || '[Empresa]';
+    if (messageMode === 'followup3') {
+      return `Olá, pessoal da ${targetName}! Tudo bem?\n\nPassando rapidinho para saber se conseguiram abrir a prévia que montei para vocês:\n${generatedUrl}\n\nSe preferirem, posso mandar um áudio de 1 minuto explicando como adaptamos com as informações reais da ${targetName} e colocamos no ar.`;
+    }
+    if (messageMode === 'followup7') {
+      return `Olá, pessoal da ${targetName}! Vou fazer uma limpeza nas prévias de demonstração essa semana, mas deixei o link de vocês salvo aqui caso queiram dar uma olhada:\n${generatedUrl}\n\nSe não for o momento agora, sem problema nenhum — fico à disposição quando precisarem!`;
+    }
+    return `Olá, pessoal da ${targetName}, tudo bem? Sou José Alberto, desenvolvedor ${origem}.\n\nVi o perfil de vocês no Google Maps (${nota} estrelas com ${aval} avaliações — parabéns pelo trabalho!) e notei que vocês ainda não têm um site próprio.\n\nMontei uma prévia rápida de como ficaria um site profissional para a ${targetName}, ${meta.hook}:\n${generatedUrl}\n\nSe curtirem a ideia, posso adaptar com as fotos reais de vocês e colocar no ar em poucos dias. Posso te explicar como funciona?`;
+  }, [nome, cidade, nota, aval, meta.hook, generatedUrl, messageMode]);
 
   function copyText(text: string, type: 'link' | 'msg') {
     navigator.clipboard?.writeText(text);
@@ -201,6 +247,8 @@ export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
     setNota(lead.nota);
     setAval(lead.aval);
     setTel(lead.tel);
+    const st = statusMap[lead.id] ?? lead.defaultStatus;
+    setMessageMode(st === 'novo' ? 'inicial' : 'followup3');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -386,10 +434,29 @@ export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
               </div>
 
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-                    Mensagem Pronta para WhatsApp
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(
+                      [
+                        ['inicial', '1ª Abordagem'],
+                        ['followup3', 'Follow-up Dia 3'],
+                        ['followup7', 'Follow-up Dia 7'],
+                      ] as const
+                    ).map(([mode, label]) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setMessageMode(mode)}
+                        className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                          messageMode === mode
+                            ? 'bg-[var(--accent)] text-white'
+                            : 'border border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                   <button
                     type="button"
                     onClick={() => copyText(approachMessage, 'msg')}
@@ -426,6 +493,15 @@ export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
                 <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
                 <span>Abrir Prévia</span>
               </button>
+              {niche === 'restaurante' && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/demo/app-delivery', queryObj)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-2.5 text-xs font-semibold text-orange-300 transition hover:bg-orange-500/20"
+                >
+                  <span>App Delivery</span>
+                </button>
+              )}
               <a
                 href={buildWhatsAppUrl(tel, approachMessage)}
                 target="_blank"
@@ -461,8 +537,8 @@ export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
             {(
               [
                 ['all', 'Todas Cidades'],
-                ['João Pessoa - PB', 'João Pessoa (20)'],
-                ['Campina Grande - PB', 'Campina Grande (15)'],
+                ['João Pessoa - PB', 'João Pessoa (29)'],
+                ['Campina Grande - PB', 'Campina Grande (24)'],
               ] as const
             ).map(([val, label]) => (
               <button
@@ -507,6 +583,9 @@ export function ProspeccaoPage({ onNavigate }: ProspeccaoPageProps) {
             {(
               [
                 ['all', 'Todos Nichos'],
+                ['juridico', 'Advocacia/Contab.'],
+                ['imobiliaria', 'Imobiliárias'],
+                ['restaurante', 'Restaurantes'],
                 ['buffet', 'Buffets'],
                 ['odonto', 'Odonto'],
                 ['vet', 'Vet'],
