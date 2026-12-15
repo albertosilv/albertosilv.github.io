@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   ArrowRight,
+  Building2,
   Check,
   Compass,
   Crown,
@@ -12,12 +13,14 @@ import {
   Monitor,
   PawPrint,
   Plug,
+  Scale,
   Scissors,
   Server,
   ShoppingBag,
   Smartphone,
   Sparkles,
   Stethoscope,
+  UtensilsCrossed,
   Workflow,
 } from 'lucide-react';
 import { SectionHeading } from '../components/SectionHeading';
@@ -76,6 +79,33 @@ const DEMO_SHOWCASE: {
     desc: 'Interface dark com agendamento autenticado no sistema, bloqueio de horários, clube de assinatura mensal, painel fidelidade e edição de preços Admin.',
     features: ['Agendamento interno', 'Clube & Fidelidade', 'Painel Admin'],
     icon: Scissors,
+  },
+  {
+    route: '/demo/juridico',
+    kind: 'web',
+    title: 'Advocacia & Contabilidade',
+    tag: 'Web + Mobile',
+    desc: 'Portal de autoridade sóbrio com áreas de atuação claras, corpo de sócios, FAQ e canal de triagem inteligente que gera protocolo e resumo pronto pro WhatsApp.',
+    features: ['Triagem 3 passos', 'Áreas interativas', 'Protocolo & WhatsApp'],
+    icon: Scale,
+  },
+  {
+    route: '/demo/imobiliaria',
+    kind: 'web',
+    title: 'Imobiliária & Construtora',
+    tag: 'Web + Mobile',
+    desc: 'Vitrine organizada com filtros (comprar, alugar, lançamentos, quartos), acompanhamento de obra, simulador de financiamento e captura de leads/visitas.',
+    features: ['Vitrine filtrável', 'Simulador financiamento', 'Captura de leads'],
+    icon: Building2,
+  },
+  {
+    route: '/demo/restaurante',
+    kind: 'web',
+    title: 'Restaurante & Delivery Web',
+    tag: 'Web + Mobile',
+    desc: 'Cardápio rápido por categorias com sacola interativa, envio de pedido estruturado direto no WhatsApp e sistema de reserva de mesa online.',
+    features: ['Cardápio + Sacola', 'Pedido via WhatsApp', 'Reserva de mesa'],
+    icon: UtensilsCrossed,
   },
   {
     route: '/demo/app-delivery',
@@ -212,8 +242,8 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
           <div className="mb-6 flex flex-wrap gap-2">
             {(
               [
-                { key: 'all', label: 'Todos (6)' },
-                { key: 'web', label: 'Sites & Sistemas Web (4)' },
+                { key: 'all', label: 'Todos (9)' },
+                { key: 'web', label: 'Sites & Sistemas Web (7)' },
                 { key: 'mobile', label: 'Apps Mobile (2)' },
               ] as const
             ).map((tab) => (

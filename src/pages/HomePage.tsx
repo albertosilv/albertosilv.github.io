@@ -267,7 +267,7 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
               onClick={() => onNavigate('/servicos')}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] transition hover:opacity-80"
             >
-              <span>Ver todas as 6 demos</span>
+              <span>Ver todas as 9 demos</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>

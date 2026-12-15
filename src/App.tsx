@@ -25,6 +25,15 @@ const VetDemoPage = lazy(() =>
 const BarbeariaDemoPage = lazy(() =>
   import('./demos/BarbeariaDemoPage').then((m) => ({ default: m.BarbeariaDemoPage })),
 );
+const JuridicoDemoPage = lazy(() =>
+  import('./demos/JuridicoDemoPage').then((m) => ({ default: m.JuridicoDemoPage })),
+);
+const ImobiliariaDemoPage = lazy(() =>
+  import('./demos/ImobiliariaDemoPage').then((m) => ({ default: m.ImobiliariaDemoPage })),
+);
+const RestauranteDemoPage = lazy(() =>
+  import('./demos/RestauranteDemoPage').then((m) => ({ default: m.RestauranteDemoPage })),
+);
 const AppDeliveryDemoPage = lazy(() =>
   import('./demos/AppDeliveryDemoPage').then((m) => ({ default: m.AppDeliveryDemoPage })),
 );
@@ -125,6 +134,36 @@ export function App() {
             onNavigate={navigate}
           >
             <BarbeariaDemoPage params={params} onNavigate={navigate} />
+          </DemoViewportShell>
+        )}
+        {route === '/demo/juridico' && (
+          <DemoViewportShell
+            route={route}
+            params={params}
+            title="Advocacia & Contabilidade"
+            onNavigate={navigate}
+          >
+            <JuridicoDemoPage params={params} onNavigate={navigate} />
+          </DemoViewportShell>
+        )}
+        {route === '/demo/imobiliaria' && (
+          <DemoViewportShell
+            route={route}
+            params={params}
+            title="Imobiliária & Construtora"
+            onNavigate={navigate}
+          >
+            <ImobiliariaDemoPage params={params} onNavigate={navigate} />
+          </DemoViewportShell>
+        )}
+        {route === '/demo/restaurante' && (
+          <DemoViewportShell
+            route={route}
+            params={params}
+            title="Restaurante & Delivery"
+            onNavigate={navigate}
+          >
+            <RestauranteDemoPage params={params} onNavigate={navigate} />
           </DemoViewportShell>
         )}
         {route === '/demo/app-delivery' && (
