@@ -291,6 +291,34 @@ export const PROJECTS: ProjectItem[] = [
     featured: true,
   },
   {
+    id: 'landing-page-eventos',
+    name: 'Plataforma Inteligente de Eventos com Agentes de IA',
+    category: 'Full Stack · Agentes de IA · Arquitetura Hexagonal',
+    description:
+      'Monorepo full stack para divulgação institucional e gestão de eventos com agenda dinâmica via Google Calendar, integrações sociais e orquestrador de 4 agentes de IA para geração automatizada de campanhas semanais.',
+    problem:
+      'Automatizar a sincronização de agendas, redes sociais e criação de campanhas semanais com aprovação humana, mantendo resiliência a falhas externas, auditoria e custo zero de IA.',
+    features: [
+      'Monorepo (npm Workspaces) com Next.js 15 (App Router), React 19, Tailwind CSS v4, NestJS 11, Prisma ORM, PostgreSQL 16 (Docker) e schemas Zod compartilhados.',
+      'Orquestrador com 4 agentes de IA (Eventos Semanais, Gerador de Conteúdo, AI Visual Designer e Publicações) usando padrão Strategy para provedores gratuitos (Gemini, Groq, Ollama, Pollinations/Hugging Face e Modo Mock offline).',
+      'Integração com Google Calendar API (cards cronológicos e filtros sem iframe), YouTube Data API v3 e Instagram Graph API com Cache-Aside e Retry.',
+      'Painel Administrativo com autenticação JWT, RBAC (ADMIN e CONTENT_MANAGER), aprovação de campanhas para Hero dinâmica, monitoramento de execuções e interceptors de auditoria.',
+    ],
+    technologies: [
+      'Next.js 15',
+      'React 19',
+      'NestJS 11',
+      'TypeScript',
+      'Prisma',
+      'PostgreSQL',
+      'Agentes de IA',
+      'Google Calendar API',
+      'Docker',
+    ],
+    githubUrl: 'https://github.com/albertosilv/landing-page-eventos',
+    featured: true,
+  },
+  {
     id: 'agenda-serverless',
     name: 'Agenda Serverless',
     category: 'Back-end · Arquitetura Serverless',

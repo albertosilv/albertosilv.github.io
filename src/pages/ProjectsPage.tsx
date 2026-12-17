@@ -28,6 +28,14 @@ const ICON_MAP: Record<SkillCategory['icon'], typeof Layout> = {
 
 function buildArchitectureFlow(project: ProjectItem): string[] {
   const cat = project.category.toLowerCase();
+  if (cat.includes('agentes de ia')) {
+    return [
+      'Next.js 15 + Painel Admin',
+      'NestJS 11 (Hexagonal / RBAC)',
+      'Orquestrador de 4 Agentes IA',
+      'PostgreSQL 16 + Calendar/Social',
+    ];
+  }
   if (cat.includes('web3')) {
     return ['Interface Web / Wallet', 'Smart Contracts / RPC', 'Indexação & Validação', 'Estado On-chain'];
   }
