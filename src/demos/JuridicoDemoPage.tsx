@@ -588,16 +588,16 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
 
       {/* Editorial Sober Header */}
       <header className="sticky top-0 z-40 border-b border-[#E5E0D5] bg-[#F8F7F4]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-4 sm:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-sm bg-[#0F1E36] text-[#D4AF6A]">
-              <Scale className="h-5 w-5" />
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial sm:gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-[#0F1E36] text-[#D4AF6A] sm:h-10 sm:w-10">
+              <Scale className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div>
-              <div className="font-serif text-base font-semibold leading-none tracking-tight text-[#0F1E36] sm:text-lg">
+            <div className="min-w-0">
+              <div className="truncate font-serif text-sm font-semibold leading-none tracking-tight text-[#0F1E36] sm:text-lg">
                 {client.nome}
               </div>
-              <div className="mt-1 text-[10px] font-medium tracking-[0.16em] text-[#7A6B4F] uppercase">
+              <div className="mt-1 hidden truncate text-[10px] font-medium tracking-[0.16em] text-[#7A6B4F] uppercase sm:block">
                 Advocacia &amp; Contabilidade
               </div>
             </div>
@@ -620,19 +620,24 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
             </nav>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {session ? (
               <>
                 <button
                   type="button"
                   onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
-                  className="rounded-sm bg-[#0F1E36] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1B3156]"
+                  className="whitespace-nowrap rounded-sm bg-[#0F1E36] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#1B3156] sm:px-3 sm:py-2 sm:text-xs"
                 >
-                  {activeView === 'portal'
-                    ? '← Ver Site Público'
-                    : session.role === 'admin'
-                      ? 'Painel Sócio'
-                      : 'Área do Cliente'}
+                  <span className="sm:hidden">
+                    {activeView === 'portal' ? '← Site' : session.role === 'admin' ? 'Painel' : 'Portal'}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {activeView === 'portal'
+                      ? '← Ver Site Público'
+                      : session.role === 'admin'
+                        ? 'Painel Sócio'
+                        : 'Área do Cliente'}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -640,7 +645,8 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
                     setSession(null);
                     setActiveView('public');
                   }}
-                  className="inline-flex items-center gap-1 rounded-sm border border-[#0F1E36]/20 bg-white px-2.5 py-2 text-xs font-semibold text-[#0F1E36] hover:bg-slate-50"
+                  title="Sair"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-[#0F1E36]/20 bg-white px-2 py-1.5 text-xs font-semibold text-[#0F1E36] hover:bg-slate-50 sm:px-2.5 sm:py-2"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Sair</span>
@@ -651,15 +657,15 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
                 <button
                   type="button"
                   onClick={() => setAuthOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-[#0F1E36]/30 bg-white px-3 py-2 text-xs font-semibold text-[#0F1E36] transition hover:border-[#0F1E36]"
+                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm border border-[#0F1E36]/30 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#0F1E36] transition hover:border-[#0F1E36] sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs"
                 >
-                  <LogIn className="h-3.5 w-3.5" />
+                  <LogIn className="h-3.5 w-3.5 shrink-0" />
                   <span>Portal</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollToSection('jur-triagem')}
-                  className="rounded-sm bg-[#0F1E36] px-3.5 py-2 text-xs font-semibold text-[#F8F7F4] transition hover:bg-[#1B3156]"
+                  className="whitespace-nowrap rounded-sm bg-[#0F1E36] px-2.5 py-1.5 text-[11px] font-semibold text-[#F8F7F4] transition hover:bg-[#1B3156] sm:px-3.5 sm:py-2 sm:text-xs"
                 >
                   Triagem
                 </button>

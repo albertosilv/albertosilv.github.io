@@ -433,13 +433,18 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
               </button>
             </nav>
             {session ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
-                  className="border border-amber-800 bg-amber-900 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-white"
+                  className="whitespace-nowrap border border-amber-800 bg-amber-900 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white sm:px-3 sm:py-2"
                 >
-                  {activeView === 'portal' ? '← Ver Site' : session.role === 'admin' ? 'Gestão' : 'Meu Evento'}
+                  <span className="sm:hidden">
+                    {activeView === 'portal' ? '← Site' : session.role === 'admin' ? 'Gestão' : 'Evento'}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {activeView === 'portal' ? '← Ver Site' : session.role === 'admin' ? 'Gestão' : 'Meu Evento'}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -447,7 +452,8 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
                     setSession(null);
                     setActiveView('public');
                   }}
-                  className="inline-flex items-center gap-1 border border-stone-400 px-2.5 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-800"
+                  title="Sair"
+                  className="inline-flex shrink-0 items-center gap-1 border border-stone-400 px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-800 sm:px-2.5 sm:py-2"
                 >
                   <LogOut className="h-3 w-3" />
                 </button>
@@ -456,9 +462,9 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="inline-flex items-center gap-1 border border-amber-800 bg-amber-900 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-amber-800"
+                className="inline-flex items-center gap-1 whitespace-nowrap border border-amber-800 bg-amber-900 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-amber-800 sm:px-3 sm:py-2"
               >
-                <LogIn className="h-3 w-3" />
+                <LogIn className="h-3 w-3 shrink-0" />
                 <span>Portal</span>
               </button>
             )}

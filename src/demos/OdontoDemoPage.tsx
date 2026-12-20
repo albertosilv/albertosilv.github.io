@@ -378,12 +378,12 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
 
       {/* KASKADE-STYLE EDITORIAL HEADER */}
       <header className="sticky top-0 z-40 border-b border-[#E6E1D6] bg-[#F7F5F0]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-18 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:h-18 sm:px-8">
           <button
             type="button"
             onClick={() => setActiveView('public')}
             style={serif}
-            className="text-lg font-semibold tracking-tight text-[#1F2421] sm:text-xl"
+            className="min-w-0 flex-1 truncate text-left text-base font-semibold tracking-tight text-[#1F2421] sm:flex-initial sm:text-xl"
           >
             {client.nome}
           </button>
@@ -402,19 +402,24 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
             </nav>
           )}
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {session ? (
               <>
                 <button
                   type="button"
                   onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
-                  className="rounded-full border border-[#2E473B]/30 bg-white px-4 py-2 text-xs font-semibold text-[#2E473B] hover:bg-[#2E473B] hover:text-white"
+                  className="whitespace-nowrap rounded-full border border-[#2E473B]/30 bg-white px-3 py-1.5 text-[11px] font-semibold text-[#2E473B] hover:bg-[#2E473B] hover:text-white sm:px-4 sm:py-2 sm:text-xs"
                 >
-                  {activeView === 'portal'
-                    ? 'Ver Site'
-                    : session.role === 'admin'
-                      ? 'Painel Admin'
-                      : 'Meu Portal'}
+                  <span className="sm:hidden">
+                    {activeView === 'portal' ? 'Site' : session.role === 'admin' ? 'Admin' : 'Portal'}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {activeView === 'portal'
+                      ? 'Ver Site'
+                      : session.role === 'admin'
+                        ? 'Painel Admin'
+                        : 'Meu Portal'}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -423,7 +428,7 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
                     setActiveView('public');
                   }}
                   title="Sair"
-                  className="rounded-full border border-stone-300 p-2 text-stone-500 hover:text-rose-600"
+                  className="shrink-0 rounded-full border border-stone-300 p-1.5 text-stone-500 hover:text-rose-600 sm:p-2"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -432,9 +437,9 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:border-[#2E473B] hover:text-[#2E473B]"
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-stone-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-stone-700 hover:border-[#2E473B] hover:text-[#2E473B] sm:gap-1.5 sm:px-4 sm:py-2 sm:text-xs"
               >
-                <LogIn className="h-3.5 w-3.5" />
+                <LogIn className="h-3.5 w-3.5 shrink-0" />
                 <span>Entrar</span>
               </button>
             )}
@@ -443,7 +448,7 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
               <button
                 type="button"
                 onClick={() => setBookingModalOpen(true)}
-                className="rounded-full bg-[#2E473B] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#1F332A]"
+                className="whitespace-nowrap rounded-full bg-[#2E473B] px-3.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#1F332A] sm:px-5 sm:py-2 sm:text-xs"
               >
                 Agendar
               </button>

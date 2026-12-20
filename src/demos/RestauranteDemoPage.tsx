@@ -412,16 +412,16 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
 
       {/* Warm Gastronomic Header */}
       <header className="sticky top-0 z-40 border-b border-[#E8DEC8] bg-[#FAF6F0]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-4 sm:px-8">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#5C1D24] text-[#FAF6F0]">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial sm:gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#5C1D24] text-[#FAF6F0] sm:h-9 sm:w-9">
               <Flame className="h-4 w-4" />
             </div>
-            <div>
-              <div className="font-serif text-base font-bold leading-none text-[#5C1D24] sm:text-lg">
+            <div className="min-w-0">
+              <div className="truncate font-serif text-sm font-bold leading-none text-[#5C1D24] sm:text-lg">
                 {client.nome}
               </div>
-              <div className="mt-0.5 text-[10px] font-semibold tracking-widest text-[#3D5A45] uppercase">
+              <div className="mt-0.5 hidden truncate text-[10px] font-semibold tracking-widest text-[#3D5A45] uppercase sm:block">
                 Restaurante &amp; Delivery
               </div>
             </div>
@@ -441,29 +441,30 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
             </nav>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => {
                 setKdsOpen((v) => !v);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold transition ${
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-bold transition sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs ${
                 kdsOpen
                   ? 'bg-[#5C1D24] text-white'
                   : 'border border-[#5C1D24]/30 bg-white text-[#5C1D24] hover:bg-[#FAF6F0]'
               }`}
             >
-              <ChefHat className="h-3.5 w-3.5" />
-              <span>{kdsOpen ? '← Voltar ao Cardápio' : `Cozinha / Rastreio (${orders.length})`}</span>
+              <ChefHat className="h-3.5 w-3.5 shrink-0" />
+              <span className="sm:hidden">{kdsOpen ? '← Cardápio' : `Cozinha (${orders.length})`}</span>
+              <span className="hidden sm:inline">{kdsOpen ? '← Voltar ao Cardápio' : `Cozinha / Rastreio (${orders.length})`}</span>
             </button>
             {!kdsOpen && (
               <button
                 type="button"
                 onClick={() => setBagOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#5C1D24] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#47151B]"
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#5C1D24] px-2.5 py-1.5 text-[11px] font-bold text-white shadow-sm hover:bg-[#47151B] sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-xs"
               >
-                <ShoppingBag className="h-3.5 w-3.5" />
+                <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
                 <span>({bagCount})</span>
               </button>
             )}

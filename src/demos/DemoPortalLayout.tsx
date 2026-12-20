@@ -297,8 +297,8 @@ export function DemoPortalLayout({
         </div>
       </aside>
 
-      {/* MOBILE STICKY HORIZONTAL TAB RAIL */}
-      <div className={`sticky top-0 z-20 border-b lg:hidden ${s.topbar}`}>
+      {/* MOBILE HORIZONTAL TAB RAIL */}
+      <div className={`relative z-20 border-b lg:hidden ${s.topbar}`}>
         <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
           <div className="flex min-w-0 items-center gap-2.5">
             <div

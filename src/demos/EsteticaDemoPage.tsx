@@ -577,17 +577,17 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
 
       {/* HEADER (Clean Ivory + Burgundy/Gold Accent) */}
       <header className="sticky top-0 z-30 border-b border-[#EAE3DC] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-8">
           <button
             type="button"
             onClick={() => setActiveView('public')}
-            className="flex items-center gap-2.5 text-left"
+            className="flex min-w-0 flex-1 items-center gap-2 text-left sm:flex-initial sm:gap-2.5"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4A1C28] text-[#E3C798]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#4A1C28] text-[#E3C798]">
               <Sparkles className="h-4 w-4" />
             </div>
-            <div>
-              <div style={editorialSerif} className="text-xl font-semibold tracking-tight text-[#231418]">
+            <div className="min-w-0">
+              <div style={editorialSerif} className="truncate text-base font-semibold tracking-tight text-[#231418] sm:text-xl">
                 {client.nome}
               </div>
             </div>
@@ -613,16 +613,17 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
             </nav>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {session ? (
               <>
                 <button
                   type="button"
                   onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E2D4D8] bg-[#FAF4F6] px-3.5 py-1.5 text-xs font-bold text-[#4A1C28] hover:bg-[#F3E6EA]"
+                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#E2D4D8] bg-[#FAF4F6] px-2.5 py-1.5 text-[11px] font-bold text-[#4A1C28] hover:bg-[#F3E6EA] sm:gap-1.5 sm:px-3.5 sm:text-xs"
                 >
-                  <LayoutDashboard className="h-3.5 w-3.5" />
-                  <span>{activeView === 'portal' ? 'Ver Site' : 'Meu Portal'}</span>
+                  <LayoutDashboard className="h-3.5 w-3.5 shrink-0" />
+                  <span className="sm:hidden">{activeView === 'portal' ? 'Site' : 'Portal'}</span>
+                  <span className="hidden sm:inline">{activeView === 'portal' ? 'Ver Site' : 'Meu Portal'}</span>
                 </button>
                 <button
                   type="button"
@@ -631,7 +632,7 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
                     setActiveView('public');
                   }}
                   title="Sair"
-                  className="rounded-full border border-zinc-200 p-1.5 text-zinc-500 hover:text-rose-600"
+                  className="shrink-0 rounded-full border border-zinc-200 p-1.5 text-zinc-500 hover:text-rose-600"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -640,10 +641,11 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 px-3.5 py-1.5 text-xs font-bold text-zinc-800 hover:border-[#6B2A3A] hover:text-[#6B2A3A]"
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-zinc-200 px-2.5 py-1.5 text-[11px] font-bold text-zinc-800 hover:border-[#6B2A3A] hover:text-[#6B2A3A] sm:gap-1.5 sm:px-3.5 sm:text-xs"
               >
-                <LogIn className="h-3.5 w-3.5" />
-                <span>Área da Cliente</span>
+                <LogIn className="h-3.5 w-3.5 shrink-0" />
+                <span className="sm:hidden">Entrar</span>
+                <span className="hidden sm:inline">Área da Cliente</span>
               </button>
             )}
 
@@ -651,9 +653,10 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
               <button
                 type="button"
                 onClick={() => setBookingModal(TREATMENTS[0])}
-                className="rounded-full bg-[#4A1C28] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#6B2A3A]"
+                className="whitespace-nowrap rounded-full bg-[#4A1C28] px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-[#6B2A3A] sm:px-4 sm:py-2 sm:text-xs"
               >
-                Agendar Online
+                <span className="sm:hidden">Agendar</span>
+                <span className="hidden sm:inline">Agendar Online</span>
               </button>
             )}
           </div>

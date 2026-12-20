@@ -576,14 +576,14 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
 
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-4 sm:px-8">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#C2593F] text-white">
-              <Building className="h-5 w-5" />
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:h-16 sm:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial sm:gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#C2593F] text-white sm:h-9 sm:w-9">
+              <Building className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div>
-              <div className="text-sm font-bold tracking-tight text-zinc-950">{client.nome}</div>
-              <div className="text-[10px] font-medium tracking-widest text-zinc-500 uppercase">
+            <div className="min-w-0">
+              <div className="truncate text-sm font-bold tracking-tight text-zinc-950">{client.nome}</div>
+              <div className="hidden truncate text-[10px] font-medium tracking-widest text-zinc-500 uppercase sm:block">
                 Imobiliária &amp; Incorporadora
               </div>
             </div>
@@ -603,14 +603,14 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
             </nav>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {activeView === 'public' && (
               <button
                 type="button"
                 onClick={() => setCompareOpen(true)}
-                className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-2 text-xs font-semibold text-zinc-700 hover:border-[#C2593F]"
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-zinc-200 px-2 py-1.5 text-[11px] font-semibold text-zinc-700 hover:border-[#C2593F] sm:px-2.5 sm:py-2 sm:text-xs"
               >
-                <Heart className="h-3.5 w-3.5 fill-[#C2593F] text-[#C2593F]" />
+                <Heart className="h-3.5 w-3.5 shrink-0 fill-[#C2593F] text-[#C2593F]" />
                 <span>{favorites.length}</span>
               </button>
             )}
@@ -619,13 +619,18 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
                 <button
                   type="button"
                   onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
-                  className="rounded-lg bg-zinc-950 px-3 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
+                  className="whitespace-nowrap rounded-lg bg-zinc-950 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-zinc-800 sm:px-3 sm:py-2 sm:text-xs"
                 >
-                  {activeView === 'portal'
-                    ? '← Ver Vitrine Pública'
-                    : session.role === 'admin'
-                      ? 'Abrir CRM'
-                      : 'Meu Portal'}
+                  <span className="sm:hidden">
+                    {activeView === 'portal' ? '← Vitrine' : session.role === 'admin' ? 'CRM' : 'Portal'}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {activeView === 'portal'
+                      ? '← Ver Vitrine Pública'
+                      : session.role === 'admin'
+                        ? 'Abrir CRM'
+                        : 'Meu Portal'}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -633,7 +638,8 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
                     setSession(null);
                     setActiveView('public');
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-2 text-xs font-semibold text-zinc-700"
+                  title="Sair"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-zinc-200 px-2 py-1.5 text-xs font-semibold text-zinc-700 sm:px-2.5 sm:py-2"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Sair</span>
@@ -643,9 +649,9 @@ export function ImobiliariaDemoPage({ params, onNavigate }: ImobiliariaDemoPageP
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 sm:px-3.5"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-zinc-950 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-zinc-800 sm:px-3.5 sm:py-2 sm:text-xs"
               >
-                <LogIn className="h-3.5 w-3.5" />
+                <LogIn className="h-3.5 w-3.5 shrink-0" />
                 <span className="sm:hidden">Entrar</span>
                 <span className="hidden sm:inline">Entrar (Portal / CRM)</span>
               </button>

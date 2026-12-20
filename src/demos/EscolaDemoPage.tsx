@@ -621,18 +621,18 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
 
       {/* TOP NAVIGATION */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6">
           <button
             type="button"
             onClick={() => setActiveView('public')}
-            className="flex items-center gap-2.5 text-left"
+            className="flex min-w-0 flex-1 items-center gap-2 text-left sm:flex-initial sm:gap-2.5"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-sm">
-              <GraduationCap className="h-5 w-5" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-sm sm:h-9 sm:w-9">
+              <GraduationCap className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div>
-              <div className="text-sm font-extrabold tracking-tight text-slate-950">{client.nome}</div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600">
+            <div className="min-w-0">
+              <div className="truncate text-sm font-extrabold tracking-tight text-slate-950">{client.nome}</div>
+              <div className="hidden truncate text-[10px] font-semibold uppercase tracking-wider text-indigo-600 sm:block">
                 Ensino &amp; Plataforma AVA
               </div>
             </div>
@@ -658,16 +658,17 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
             </nav>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {session ? (
               <>
                 <button
                   type="button"
                   onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100"
+                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 transition hover:bg-indigo-100 sm:gap-1.5 sm:px-3 sm:text-xs"
                 >
-                  <LayoutDashboard className="h-3.5 w-3.5" />
-                  <span>{activeView === 'portal' ? 'Ver Cursos' : 'Meu Portal'}</span>
+                  <LayoutDashboard className="h-3.5 w-3.5 shrink-0" />
+                  <span className="sm:hidden">{activeView === 'portal' ? 'Cursos' : 'Portal'}</span>
+                  <span className="hidden sm:inline">{activeView === 'portal' ? 'Ver Cursos' : 'Meu Portal'}</span>
                 </button>
                 <button
                   type="button"
@@ -676,7 +677,7 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
                     setActiveView('public');
                   }}
                   title="Sair"
-                  className="rounded-xl border border-slate-200 p-1.5 text-slate-500 hover:border-rose-300 hover:text-rose-600"
+                  className="shrink-0 rounded-xl border border-slate-200 p-1.5 text-slate-500 hover:border-rose-300 hover:text-rose-600"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -685,10 +686,11 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-slate-200 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 sm:gap-1.5 sm:px-3 sm:text-xs"
               >
-                <LogIn className="h-3.5 w-3.5" />
-                <span>Portal AVA</span>
+                <LogIn className="h-3.5 w-3.5 shrink-0" />
+                <span className="sm:hidden">Portal</span>
+                <span className="hidden sm:inline">Portal AVA</span>
               </button>
             )}
 
@@ -696,9 +698,10 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
               <button
                 type="button"
                 onClick={() => setEnrollModalCourse(courses[0])}
-                className="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700"
+                className="whitespace-nowrap rounded-xl bg-indigo-600 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-indigo-700 sm:px-3.5 sm:py-2 sm:text-xs"
               >
-                Matrícula Online
+                <span className="sm:hidden">Matrícula</span>
+                <span className="hidden sm:inline">Matrícula Online</span>
               </button>
             )}
           </div>

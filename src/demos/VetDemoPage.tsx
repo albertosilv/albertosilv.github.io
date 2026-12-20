@@ -508,13 +508,18 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                 <button
                   type="button"
                   onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
-                  className="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 sm:px-3.5"
+                  className="whitespace-nowrap rounded-full bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 sm:px-3.5 sm:text-xs"
                 >
-                  {activeView === 'portal'
-                    ? 'Site'
-                    : session.role === 'admin'
-                      ? 'Admin Vet'
-                      : 'Portal Tutor'}
+                  <span className="sm:hidden">
+                    {activeView === 'portal' ? 'Site' : session.role === 'admin' ? 'Admin' : 'Portal'}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {activeView === 'portal'
+                      ? 'Site'
+                      : session.role === 'admin'
+                        ? 'Admin Vet'
+                        : 'Portal Tutor'}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -523,7 +528,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
                     setActiveView('public');
                   }}
                   title="Sair"
-                  className="rounded-full border border-slate-200 p-1.5 text-slate-500 hover:text-rose-600"
+                  className="shrink-0 rounded-full border border-slate-200 p-1.5 text-slate-500 hover:text-rose-600"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -532,9 +537,9 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
-                className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:border-indigo-400 hover:text-indigo-700 sm:px-3.5"
+                className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-slate-200 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:border-indigo-400 hover:text-indigo-700 sm:px-3.5 sm:text-xs"
               >
-                <LogIn className="h-3.5 w-3.5" />
+                <LogIn className="h-3.5 w-3.5 shrink-0" />
                 <span>Entrar</span>
               </button>
             )}
@@ -543,7 +548,7 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
               <button
                 type="button"
                 onClick={() => setBookingModalOpen(true)}
-                className="rounded-full bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700 sm:px-4"
+                className="whitespace-nowrap rounded-full bg-indigo-600 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-indigo-700 sm:px-4 sm:text-xs"
               >
                 Agendar
               </button>

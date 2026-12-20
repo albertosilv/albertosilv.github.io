@@ -443,16 +443,16 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
 
       {/* TOP BAR */}
       <header className="sticky top-0 z-40 border-b border-zinc-800 bg-[#09090B]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center bg-yellow-500 text-zinc-950">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial sm:gap-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-yellow-500 text-zinc-950">
               <Scissors className="h-4 w-4" />
             </span>
             <button
               type="button"
               onClick={() => setActiveView('public')}
               style={displayFont}
-              className="text-lg font-bold uppercase tracking-wider text-white"
+              className="truncate text-base font-bold uppercase tracking-wider text-white sm:text-lg"
             >
               {client.nome}
             </button>
@@ -472,16 +472,19 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
             </div>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {session ? (
               <>
                 <button
                   type="button"
                   onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
-                  className="inline-flex items-center gap-1.5 border border-yellow-500/60 bg-yellow-500/10 px-3 py-1.5 font-mono-tech text-[11px] font-bold uppercase text-yellow-300 transition hover:bg-yellow-500 hover:text-zinc-950"
+                  className="inline-flex items-center gap-1 whitespace-nowrap border border-yellow-500/60 bg-yellow-500/10 px-2.5 py-1.5 font-mono-tech text-[10px] font-bold uppercase text-yellow-300 transition hover:bg-yellow-500 hover:text-zinc-950 sm:gap-1.5 sm:px-3 sm:text-[11px]"
                 >
-                  <LayoutDashboard className="h-3.5 w-3.5" />
-                  <span>
+                  <LayoutDashboard className="h-3.5 w-3.5 shrink-0" />
+                  <span className="sm:hidden">
+                    {activeView === 'portal' ? 'Site' : session.role === 'admin' ? 'Admin' : 'Conta'}
+                  </span>
+                  <span className="hidden sm:inline">
                     {activeView === 'portal'
                       ? 'Ver Site'
                       : session.role === 'admin'
@@ -496,7 +499,7 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
                     setActiveView('public');
                   }}
                   title="Sair"
-                  className="border border-zinc-700 p-1.5 text-zinc-400 hover:border-rose-500 hover:text-rose-400"
+                  className="shrink-0 border border-zinc-700 p-1.5 text-zinc-400 hover:border-rose-500 hover:text-rose-400"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -505,9 +508,9 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
-                className="inline-flex items-center gap-1.5 border border-zinc-700 px-3 py-1.5 font-mono-tech text-[11px] font-bold uppercase text-zinc-200 transition hover:border-yellow-400 hover:text-yellow-400"
+                className="inline-flex items-center gap-1 whitespace-nowrap border border-zinc-700 px-2.5 py-1.5 font-mono-tech text-[10px] font-bold uppercase text-zinc-200 transition hover:border-yellow-400 hover:text-yellow-400 sm:gap-1.5 sm:px-3 sm:text-[11px]"
               >
-                <LogIn className="h-3.5 w-3.5" />
+                <LogIn className="h-3.5 w-3.5 shrink-0" />
                 <span>Entrar</span>
               </button>
             )}
@@ -516,7 +519,7 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
-                className="bg-yellow-500 px-3.5 py-1.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider text-zinc-950 transition hover:bg-yellow-400"
+                className="whitespace-nowrap bg-yellow-500 px-2.5 py-1.5 font-mono-tech text-[10px] font-bold uppercase tracking-wider text-zinc-950 transition hover:bg-yellow-400 sm:px-3.5 sm:text-[11px]"
               >
                 Agendar ({totals.count})
               </button>

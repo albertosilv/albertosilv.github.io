@@ -50,28 +50,28 @@ export function DemoRoleBar({
 
   return (
     <div
-      className={`no-print relative z-50 border-b px-4 py-2 text-xs sm:px-6 ${
+      className={`no-print relative z-50 border-b px-2.5 py-2 text-xs sm:px-6 ${
         dark
           ? 'border-white/[0.08] bg-[#0B0B0D] text-zinc-300'
           : 'border-white/[0.08] bg-[#0F172A] text-slate-200'
       }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="hidden text-[10px] font-semibold tracking-[0.12em] text-slate-400 uppercase md:inline">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <span className="hidden shrink-0 text-[10px] font-semibold tracking-[0.12em] text-slate-400 uppercase md:inline">
             Modo de visualização
           </span>
-          <div className="inline-flex items-center gap-0.5 rounded-lg border border-white/[0.08] bg-white/[0.04] p-0.5">
+          <div className="flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto rounded-lg border border-white/[0.08] bg-white/[0.04] p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
               onClick={() => onSelectView('public')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+              className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[10px] font-semibold transition sm:gap-1.5 sm:px-2.5 sm:text-[11px] ${
                 currentView === 'public'
                   ? 'bg-white text-slate-950 shadow-xs'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              <Eye className="h-3 w-3" />
+              <Eye className="hidden h-3 w-3 sm:inline-block" />
               <span>{publicLabel}</span>
             </button>
 
@@ -79,13 +79,13 @@ export function DemoRoleBar({
               <button
                 type="button"
                 onClick={() => onSelectView('client')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[10px] font-semibold transition sm:gap-1.5 sm:px-2.5 sm:text-[11px] ${
                   currentView === 'client'
                     ? 'bg-emerald-400 text-slate-950 shadow-xs'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
-                <User className="h-3 w-3" />
+                <User className="hidden h-3 w-3 sm:inline-block" />
                 <span>{clientLabel}</span>
               </button>
             )}
@@ -93,26 +93,26 @@ export function DemoRoleBar({
             <button
               type="button"
               onClick={() => onSelectView('admin')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+              className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[10px] font-semibold transition sm:gap-1.5 sm:px-2.5 sm:text-[11px] ${
                 currentView === 'admin'
                   ? 'bg-violet-400 text-slate-950 shadow-xs'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              <Shield className="h-3 w-3" />
+              <Shield className="hidden h-3 w-3 sm:inline-block" />
               <span>{adminLabel}</span>
             </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           {onNotificationClick && (
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setNotifOpen((v) => !v)}
                 aria-label="Central de notificações"
-                className="relative inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition hover:border-white/40 hover:text-white"
+                className="relative inline-flex items-center gap-1 rounded-full border border-white/15 px-2 py-1 text-[11px] font-semibold text-slate-200 transition hover:border-white/40 hover:text-white sm:px-2.5"
               >
                 <Bell className="h-3.5 w-3.5" />
                 {unreadCount > 0 && (
@@ -123,7 +123,7 @@ export function DemoRoleBar({
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-72 overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 text-slate-100 shadow-2xl sm:w-80">
+                <div className="absolute right-0 mt-2 w-[calc(100vw-20px)] max-w-80 overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 text-slate-100 shadow-2xl">
                   <div className="flex items-center justify-between border-b border-slate-800 px-3.5 py-2.5">
                     <span className="text-xs font-bold text-white">
                       Notificações ({unreadCount} não lidas)
