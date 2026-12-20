@@ -2,25 +2,32 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   BookOpen,
+  Building2,
   Calendar,
   Check,
   CheckCircle2,
+  ClipboardList,
+  Compass,
   CreditCard,
   DollarSign,
   FileText,
+  Globe,
   GraduationCap,
   GripVertical,
   Kanban,
   LayoutDashboard,
   LogIn,
   LogOut,
+  MapPin,
   Megaphone,
   MessageSquare,
   PlayCircle,
   Plus,
   Printer,
   Search,
+  Sparkles,
   Star,
+  Trophy,
   X,
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
@@ -248,6 +255,191 @@ const INITIAL_THREADS: ChatThread[] = [
   },
 ];
 
+const SCHOOL_SEGMENTS = [
+  {
+    id: 'Infantil',
+    title: 'Educação Infantil',
+    age: '2 a 5 anos · Infantil II ao V',
+    desc: 'Alfabetização afetiva, psicomotricidade, musicalização e imersão lúdica em inglês todos os dias.',
+    shift: 'Manhã, Tarde ou Integral',
+    img: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    id: 'Fundamental I',
+    title: 'Anos Iniciais',
+    age: '1º ao 5º ano · 6 a 10 anos',
+    desc: 'Base sólida em leitura, matemática aplicada, iniciação científica e aulas práticas no laboratório maker.',
+    shift: 'Manhã, Tarde ou Integral',
+    img: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    id: 'Fundamental II',
+    title: 'Anos Finais',
+    age: '6º ao 9º ano · 11 a 14 anos',
+    desc: 'Pensamento crítico, robótica educacional, olimpíadas de conhecimento (OBMEP/OBA) e autonomia de estudo.',
+    shift: 'Manhã + Contraturno',
+    img: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    id: 'Ensino Médio',
+    title: 'Ensino Médio & ENEM',
+    age: '1ª à 3ª série · Pré-Vestibular',
+    desc: 'Simulados com correção TRI, plantões de redação nota 1000, mentoria individual e foco nas federais.',
+    shift: 'Manhã + Aprofundamento',
+    img: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80',
+  },
+] as const;
+
+const PEDAGOGICAL_PILLARS = [
+  {
+    num: '01',
+    title: 'Imersão Bilíngue Real',
+    subtitle: 'Inglês integrado à rotina escolar desde a infância',
+    desc: 'Em vez de aulas isoladas de gramática, os alunos vivenciam projetos interdisciplinares, leitura e apresentações em inglês com certificação internacional progressiva.',
+    bullets: [
+      'Aulas diárias com foco em conversação e escuta ativa',
+      'Preparação oficial para exames Cambridge (Starters a B2 First)',
+      'Intercâmbio cultural virtual com escolas parceiras',
+    ],
+    img: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    num: '02',
+    title: 'Robótica & Pensamento Crítico',
+    subtitle: 'Cultura Maker, programação e metodologia investigativa',
+    desc: 'Nosso laboratório STEAM estimula o protagonismo estudantil: alunos projetam protótipos, resolvem problemas reais e representam o colégio em olimpíadas nacionais.',
+    bullets: [
+      'Kits de robótica educacional e eletrônica criativa inclusos',
+      'Treinamento dedicado para OBMEP, OBA, OBF e OBR',
+      'Desenvolvimento de raciocínio lógico e trabalho em equipe',
+    ],
+    img: 'https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=900&q=80',
+  },
+  {
+    num: '03',
+    title: 'Alta Performance & Projeto de Vida',
+    subtitle: 'Acompanhamento individualizado da base até o ENEM',
+    desc: 'Unimos rigor acadêmico e acolhimento socioemocional. Cada estudante conta com relatórios de desempenho no AVA, simulados TRI e orientação vocacional.',
+    bullets: [
+      'Simulados nacionais mensais com diagnóstico por competência',
+      'Correção detalhada de redação semanal com devolutiva individual',
+      'Comunicação transparente com as famílias pelo Portal do Aluno',
+    ],
+    img: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=900&q=80',
+  },
+];
+
+const CAMPUS_SPACES = [
+  {
+    id: 'sp-lab',
+    name: 'Laboratório de Ciências & Química',
+    category: 'Acadêmico',
+    desc: 'Bancadas completas para experimentação prática em biologia, física e química com segurança.',
+    img: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    id: 'sp-robot',
+    name: 'Sala de Robótica & Espaço Maker',
+    category: 'Tecnologia',
+    desc: 'Impressoras 3D, kits programáveis e ilhas colaborativas para projetos STEAM.',
+    img: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    id: 'sp-bib',
+    name: 'Biblioteca & Cabines de Estudo',
+    category: 'Acadêmico',
+    desc: 'Mais de 12 mil títulos, acervo digital integrado e ambiente silencioso para preparação ENEM.',
+    img: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    id: 'sp-quadra',
+    name: 'Quadra Poliesportiva Coberta',
+    category: 'Esportes',
+    desc: 'Espaço oficial para futsal, vôlei, basquete, ginástica e escolinhas no contraturno.',
+    img: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    id: 'sp-infantil',
+    name: 'Salas Infantis & Parque Sensorial',
+    category: 'Infantil',
+    desc: 'Mobiliário ergonômico, piso emborrachado e áreas lúdicas planejadas para a primeira infância.',
+    img: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    id: 'sp-audit',
+    name: 'Auditório & Espaço Cultural',
+    category: 'Cultura',
+    desc: 'Palco equipado para apresentações artísticas, feiras científicas, palestras e formaturas.',
+    img: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=800&q=80',
+  },
+] as const;
+
+const SCHOOL_PROJECTS = [
+  {
+    tag: 'Contraturno',
+    title: 'Jornada Integral Bilíngue',
+    desc: 'Acompanhamento de tarefas, alimentação balanceada orientada por nutricionista, oficinas em inglês e descanso monitorado.',
+  },
+  {
+    tag: 'STEAM',
+    title: 'Clube de Robótica & Programação',
+    desc: 'Turmas práticas onde os alunos constroem robôs autônomos e participam da Olimpíada Brasileira de Robótica (OBR).',
+  },
+  {
+    tag: 'Resultados',
+    title: 'Preparação ENEM & Olimpíadas',
+    desc: 'Aulões temáticos, correção TRI, maratona de redação e turmas olímpicas de Matemática, Física e Astronomia.',
+  },
+  {
+    tag: 'Formação Humana',
+    title: 'Escolinhas Esportivas & Arte',
+    desc: 'Futsal, vôlei, xadrez, teatro e música para estimular disciplina, saúde e expressão criativa.',
+  },
+];
+
+const SCHOOL_CALENDAR = [
+  { day: '24', month: 'JAN', title: 'Início do Ano Letivo 2027', tag: 'Todos os segmentos' },
+  { day: '14', month: 'FEV', title: 'Reunião de Pais & Boas-Vindas', tag: 'Auditório · 09h' },
+  { day: '08', month: 'MAR', title: '1º Simulado Nacional ENEM (TRI)', tag: 'Ensino Médio' },
+  { day: '22', month: 'MAR', title: 'Mostra de Robótica & Ciências', tag: 'Aberto às famílias' },
+];
+
+const MATERIAL_LISTS: Record<'Infantil' | 'Fundamental I' | 'Fundamental II' | 'Ensino Médio', string[]> = {
+  Infantil: [
+    'Kit Coleção Bilíngue Infantil (entregue na secretaria)',
+    'Agenda escolar digital integrada ao Portal da Família',
+    'Estojo com giz de cera grosso, massa de modelar atóxica e tinta guache',
+    'Garrafa térmica identificada e muda de uniforme extra',
+  ],
+  'Fundamental I': [
+    'Sistema de Ensino + Livros Paradidáticos em Português e Inglês',
+    'Caderno brochura capa dura (96 folhas) — 4 unidades',
+    'Kit geométrico básico, lápis de cor 24 cores e tesoura sem ponta',
+    'Acesso liberado ao Portal AVA e plataforma de leitura gamificada',
+  ],
+  'Fundamental II': [
+    'Coleção Didática Integrada (6º ao 9º ano) + Caderno de Robótica',
+    'Caderno universitário 10 matérias + pasta catálogo para redações',
+    'Jaleco branco de algodão para aulas no Laboratório de Ciências',
+    'Calculadora simples e kit régua/compasso/transferidor',
+  ],
+  'Ensino Médio': [
+    'Coleção Pré-Vestibular + Banco de Questões ENEM/SISU Digital',
+    'Caderno exclusivo de Redação Nota 1000 (folhas pautadas oficiais)',
+    'Jaleco branco para aulas experimentais de Química e Biologia',
+    'Acesso integral à plataforma de simulados TRI e plantões online',
+  ],
+};
+
+const EDUCATIONAL_PARTNERS = [
+  { name: 'Sistema Bilíngue', detail: 'Imersão Cambridge' },
+  { name: 'Avaliação TRI', detail: 'Simulados ENEM' },
+  { name: 'Robótica STEAM', detail: 'Cultura Maker' },
+  { name: 'Portal AVA Próprio', detail: 'Aulas & Boletim' },
+  { name: 'Agenda Família', detail: 'Comunicados 24h' },
+  { name: 'Clube Olímpico', detail: 'OBMEP · OBA · OBR' },
+];
+
 export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
   const client = getDemoClient(params, {
     nome: 'Instituto Horizonte Educação',
@@ -277,6 +469,16 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
 
   const [category, setCategory] = useState<CourseCategory>('Todos');
   const [search, setSearch] = useState('');
+  const [activePillar, setActivePillar] = useState<number>(0);
+  const [campusFilter, setCampusFilter] = useState<string>('Todos');
+  const [lightboxSpace, setLightboxSpace] = useState<(typeof CAMPUS_SPACES)[number] | null>(null);
+  const [materialSegment, setMaterialSegment] = useState<'Infantil' | 'Fundamental I' | 'Fundamental II' | 'Ensino Médio'>('Infantil');
+  const [visitModalOpen, setVisitModalOpen] = useState(false);
+  const [visitParentName, setVisitParentName] = useState('');
+  const [visitPhone, setVisitPhone] = useState('(83) 99995-7453');
+  const [visitSegment, setVisitSegment] = useState<string>('Educação Infantil');
+  const [visitDate, setVisitDate] = useState('Amanhã');
+  const [visitShift, setVisitShift] = useState('Manhã (08h–11h)');
   const [enrollModalCourse, setEnrollModalCourse] = useState<CourseItem | null>(null);
   const [enrollName, setEnrollName] = useState('Lucas Andrade');
   const [enrollPhone, setEnrollPhone] = useState('(83) 99995-7453');
@@ -460,6 +662,31 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
     handleQuickRole('client');
   }
 
+  function handleVisitSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const parent = visitParentName.trim() || 'Família Interessada';
+    setLeads((prev) => [
+      {
+        id: `vis-${Date.now()}`,
+        studentName: `${parent} (Visita)`,
+        courseTitle: visitSegment,
+        stage: 'Visita / Aula Teste',
+        detail: `Visita presencial · ${visitDate} · ${visitShift} · ${visitPhone}`,
+        valueMonthly: 890,
+      },
+      ...prev,
+    ]);
+    pushNotification(
+      'admin',
+      `Nova visita agendada · ${parent}`,
+      `${visitSegment} — ${visitDate} (${visitShift})`,
+      'funil',
+    );
+    setVisitModalOpen(false);
+    setVisitParentName('');
+    notify('Visita presencial agendada! A coordenação recebeu sua solicitação no Funil de Matrículas.');
+  }
+
   function payInvoice(id: string) {
     const target = invoices.find((i) => i.id === id);
     if (!target || target.status === 'pago') return;
@@ -640,20 +867,20 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
 
           {activeView === 'public' && (
             <nav className="hidden items-center gap-5 text-xs font-semibold text-slate-600 md:flex">
+              <button type="button" onClick={() => scrollToSection('segmentos')} className="hover:text-indigo-600">
+                Segmentos
+              </button>
               <button type="button" onClick={() => scrollToSection('sobre')} className="hover:text-indigo-600">
-                A Instituição
+                Proposta
+              </button>
+              <button type="button" onClick={() => scrollToSection('estrutura')} className="hover:text-indigo-600">
+                Estrutura
               </button>
               <button type="button" onClick={() => scrollToSection('cursos')} className="hover:text-indigo-600">
                 Cursos
               </button>
-              <button type="button" onClick={() => scrollToSection('docentes')} className="hover:text-indigo-600">
-                Docentes
-              </button>
-              <button type="button" onClick={() => scrollToSection('depoimentos')} className="hover:text-indigo-600">
-                Depoimentos
-              </button>
-              <button type="button" onClick={() => scrollToSection('faq')} className="hover:text-indigo-600">
-                Dúvidas
+              <button type="button" onClick={() => scrollToSection('calendario')} className="hover:text-indigo-600">
+                Calendário
               </button>
             </nav>
           )}
@@ -1314,17 +1541,25 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
                 <div className="mt-7 flex flex-wrap gap-3">
                   <button
                     type="button"
-                    onClick={() => scrollToSection('cursos')}
-                    className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition hover:bg-indigo-700"
+                    onClick={() => setVisitModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition hover:bg-indigo-700"
                   >
-                    Conhecer Cursos &amp; Turmas
+                    <Calendar className="h-4 w-4" />
+                    <span>Agendar Visita</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('segmentos')}
+                    className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 transition hover:border-indigo-400 hover:text-indigo-700"
+                  >
+                    Segmentos &amp; Cursos
                   </button>
                   <button
                     type="button"
                     onClick={() => handleQuickRole('client')}
-                    className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 transition hover:border-indigo-400 hover:text-indigo-700"
+                    className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 text-sm font-bold text-indigo-700 transition hover:bg-indigo-100"
                   >
-                    Acessar Portal do Aluno
+                    Portal do Aluno
                   </button>
                 </div>
 
@@ -1377,44 +1612,282 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
             </div>
           </section>
 
-          {/* ABOUT INSTITUTION & INFRASTRUCTURE */}
-          <section id="sobre" className="border-b border-slate-200 bg-[#F8FAFC] py-16">
-            <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-5">
-                <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-                  <img
-                    src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80"
-                    alt="Estrutura de ensino e laboratórios"
-                    loading="lazy"
-                    className="h-72 w-full object-cover"
-                  />
+          {/* 1. SEGMENTOS DE ENSINO POR FAIXA ETÁRIA (Panorama + Maple Bear) */}
+          <section id="segmentos" className="border-b border-slate-200 bg-[#F8FAFC] py-16">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                    Jornada Completa · Da Infância à Universidade
+                  </span>
+                  <h2 className="mt-1 text-2xl font-extrabold text-slate-950 sm:text-3xl">
+                    Nossos Segmentos de Ensino
+                  </h2>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setVisitModalOpen(true)}
+                  className="text-xs font-bold text-indigo-600 hover:underline"
+                >
+                  Agendar visita guiada para conhecer as turmas →
+                </button>
               </div>
-              <div className="lg:col-span-7">
+
+              <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {SCHOOL_SEGMENTS.map((seg) => (
+                  <div
+                    key={seg.id}
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs transition hover:-translate-y-1 hover:border-indigo-300 hover:shadow-md"
+                  >
+                    <div className="relative h-44 overflow-hidden">
+                      <img
+                        src={seg.img}
+                        alt={seg.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent p-4">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">
+                          {seg.age}
+                        </div>
+                        <h3 className="mt-0.5 text-base font-extrabold text-white">{seg.title}</h3>
+                      </div>
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between p-4">
+                      <p className="text-xs leading-relaxed text-slate-600">{seg.desc}</p>
+                      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                          {seg.shift}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setVisitSegment(seg.title);
+                            setVisitModalOpen(true);
+                          }}
+                          className="text-[11px] font-bold text-indigo-600 hover:underline"
+                        >
+                          Conhecer →
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 2. RESULTADOS & PREMIAÇÕES DE AUTORIDADE (Panorama style) */}
+          <section className="bg-gradient-to-r from-[#0F172A] via-[#1E1B4B] to-[#312E81] py-14 text-white">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-indigo-300">
+                    <Trophy className="h-3.5 w-3.5 text-amber-400" />
+                    Excelência Comprovada
+                  </span>
+                  <h2 className="mt-1 text-2xl font-extrabold sm:text-3xl">
+                    Resultados que orgulham nossas famílias
+                  </h2>
+                </div>
+                <span className="rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-[11px] font-semibold text-indigo-100">
+                  Ciclo Acadêmico 2025–2026
+                </span>
+              </div>
+
+              <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  { metric: '+12 anos', label: 'De tradição educacional', sub: 'Formação integral e bilíngue na região' },
+                  { metric: '+320', label: 'Medalhas olímpicas', sub: 'OBMEP, OBA, OBR e Olimpíada de Ciências' },
+                  { metric: 'Top 3', label: 'Ranking ENEM Regional', sub: 'Média acima de 920 em Redação' },
+                  { metric: '94%', label: 'Aprovação em Federais', sub: 'Medicina, Engenharias e Computação' },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-2xl border border-white/12 bg-white/[0.06] p-5 backdrop-blur-sm"
+                  >
+                    <div className="font-mono-tech text-3xl font-extrabold text-amber-300">{stat.metric}</div>
+                    <div className="mt-1.5 text-sm font-bold text-white">{stat.label}</div>
+                    <div className="mt-1 text-[11px] leading-relaxed text-indigo-200/80">{stat.sub}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 3. PROPOSTA PEDAGÓGICA INTERATIVA EM 3 PILARES (Maple Bear style) */}
+          <section id="sobre" className="border-b border-slate-200 bg-white py-16">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="max-w-2xl">
                 <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-                  Sobre a {client.nome}
+                  Proposta Pedagógica · {client.nome}
                 </span>
                 <h2 className="mt-1 text-2xl font-extrabold text-slate-950 sm:text-3xl">
-                  Infraestrutura moderna, acolhimento próximo e tecnologia a favor do aprendizado
+                  Metodologia ativa que prepara para o mundo real
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                  Nascemos com a missão de unir ensino humano e gestão transparente. Aqui, alunos e
-                  responsáveis acompanham frequência, notas, comunicados e financeiro sem filas na
-                  secretaria — enquanto em sala de aula priorizamos projetos reais e turmas reduzidas.
-                </p>
-                <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {[
-                    { title: 'Salas & Laboratórios Modernos', desc: 'Espaços climatizados, coworking de estudos e equipamentos atualizados.' },
-                    { title: 'Acompanhamento Próximo', desc: 'Plantões de dúvidas semanais e retorno rápido da coordenação pedagógica.' },
-                    { title: 'Portal da Família & Aluno', desc: 'Boletim, frequência, boletos/Pix e chat direto com a secretaria.' },
-                    { title: 'Certificação Reconhecida', desc: 'Emissão digital automática com código verificável ao concluir o curso.' },
-                  ].map((item) => (
-                    <div key={item.title} className="rounded-2xl border border-slate-200/80 bg-white p-4">
-                      <div className="text-xs font-extrabold text-slate-950">{item.title}</div>
-                      <div className="mt-1 text-[11px] leading-relaxed text-slate-600">{item.desc}</div>
+              </div>
+
+              {/* Numbered interactive tabs */}
+              <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                {PEDAGOGICAL_PILLARS.map((pillar, idx) => (
+                  <button
+                    key={pillar.num}
+                    type="button"
+                    onClick={() => setActivePillar(idx)}
+                    className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${
+                      activePillar === idx
+                        ? 'border-indigo-600 bg-indigo-50/70 shadow-xs'
+                        : 'border-slate-200 bg-white hover:border-indigo-300'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-mono-tech text-xs font-extrabold ${
+                        activePillar === idx ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {pillar.num}
+                    </span>
+                    <div>
+                      <div className="text-xs font-extrabold text-slate-950">{pillar.title}</div>
+                      <div className="mt-0.5 text-[11px] text-slate-500">{pillar.subtitle}</div>
                     </div>
+                  </button>
+                ))}
+              </div>
+
+              {/* Active Pillar Content */}
+              {(() => {
+                const current = PEDAGOGICAL_PILLARS[activePillar];
+                return (
+                  <div className="mt-6 grid gap-8 rounded-3xl border border-slate-200 bg-[#F8FAFC] p-5 sm:p-8 lg:grid-cols-12 lg:items-center">
+                    <div className="lg:col-span-5">
+                      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        <img
+                          src={current.img}
+                          alt={current.title}
+                          loading="lazy"
+                          className="h-64 w-full object-cover sm:h-72"
+                        />
+                      </div>
+                    </div>
+                    <div className="lg:col-span-7">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-[11px] font-bold text-indigo-700">
+                        <Globe className="h-3.5 w-3.5" />
+                        Pilar {current.num}
+                      </span>
+                      <h3 className="mt-3 text-xl font-extrabold text-slate-950 sm:text-2xl">{current.title}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-slate-600">{current.desc}</p>
+                      <ul className="mt-4 space-y-2">
+                        {current.bullets.map((b) => (
+                          <li key={b} className="flex items-start gap-2 text-xs font-medium text-slate-700">
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          </section>
+
+          {/* 4. NOSSA ESTRUTURA / DEPENDÊNCIAS (Panorama style photo mosaic + Lightbox) */}
+          <section id="estrutura" className="border-b border-slate-200 bg-[#F8FAFC] py-16">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600">
+                    <Building2 className="h-3.5 w-3.5" />
+                    Nossas Dependências
+                  </span>
+                  <h2 className="mt-1 text-2xl font-extrabold text-slate-950 sm:text-3xl">
+                    Infraestrutura completa, segura e inspiradora
+                  </h2>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {['Todos', 'Acadêmico', 'Tecnologia', 'Esportes', 'Infantil', 'Cultura'].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCampusFilter(cat)}
+                      className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                        campusFilter === cat
+                          ? 'bg-indigo-600 text-white'
+                          : 'border border-slate-200 bg-white text-slate-600 hover:border-indigo-300'
+                      }`}
+                    >
+                      {cat}
+                    </button>
                   ))}
                 </div>
+              </div>
+
+              <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {CAMPUS_SPACES.filter((s) => campusFilter === 'Todos' || s.category === campusFilter).map((space) => (
+                  <button
+                    key={space.id}
+                    type="button"
+                    onClick={() => setLightboxSpace(space)}
+                    className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-xs transition hover:border-indigo-400 hover:shadow-md"
+                  >
+                    <div className="h-48 overflow-hidden">
+                      <img
+                        src={space.img}
+                        alt={space.name}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold uppercase text-indigo-700">
+                          {space.category}
+                        </span>
+                        <span className="text-[10px] font-semibold text-slate-400 group-hover:text-indigo-600">
+                          Ampliar foto →
+                        </span>
+                      </div>
+                      <h3 className="mt-2 text-sm font-extrabold text-slate-950">{space.name}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600">{space.desc}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 5. PROJETOS & EXPERIÊNCIAS EDUCACIONAIS (Panorama style) */}
+          <section className="border-b border-slate-200 bg-white py-16">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600">
+                    <Compass className="h-3.5 w-3.5" />
+                    Além da Sala de Aula
+                  </span>
+                  <h2 className="mt-1 text-2xl font-extrabold text-slate-950 sm:text-3xl">
+                    Projetos &amp; Experiências Educacionais
+                  </h2>
+                </div>
+              </div>
+
+              <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {SCHOOL_PROJECTS.map((proj) => (
+                  <div
+                    key={proj.title}
+                    className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-5 transition hover:border-indigo-300 hover:bg-white"
+                  >
+                    <div>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100/80 px-2.5 py-0.5 text-[10px] font-bold uppercase text-indigo-700">
+                        <Sparkles className="h-3 w-3" />
+                        {proj.tag}
+                      </span>
+                      <h3 className="mt-3 text-sm font-extrabold text-slate-950">{proj.title}</h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{proj.desc}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </section>
@@ -1505,6 +1978,150 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
                   </div>
                 </div>
               ))}
+            </div>
+          </section>
+
+          {/* 6. CALENDÁRIO ESCOLAR & LISTA DE MATERIAIS (Diferencial prático para famílias) */}
+          <section id="calendario" className="border-t border-slate-200 bg-[#F8FAFC] py-16">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="max-w-2xl">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600">
+                  <ClipboardList className="h-3.5 w-3.5" />
+                  Rotina &amp; Utilidade para Famílias
+                </span>
+                <h2 className="mt-1 text-2xl font-extrabold text-slate-950 sm:text-3xl">
+                  Calendário Escolar &amp; Lista de Materiais
+                </h2>
+              </div>
+
+              <div className="mt-7 grid gap-6 lg:grid-cols-12">
+                {/* Calendar Card */}
+                <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-5">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                      <h3 className="text-sm font-extrabold text-slate-950">Próximos Eventos Letivos</h3>
+                      <p className="text-[11px] text-slate-500">Atualizado em tempo real pela coordenação</p>
+                    </div>
+                    <Calendar className="h-4 w-4 text-indigo-600" />
+                  </div>
+                  <div className="mt-4 space-y-3">
+                    {SCHOOL_CALENDAR.map((ev) => (
+                      <div key={ev.title} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3">
+                        <div className="flex h-11 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-indigo-600 text-white">
+                          <span className="font-mono-tech text-sm font-extrabold leading-none">{ev.day}</span>
+                          <span className="text-[9px] font-bold uppercase text-indigo-200">{ev.month}</span>
+                        </div>
+                        <div className="min-w-0">
+                          <div className="truncate text-xs font-extrabold text-slate-950">{ev.title}</div>
+                          <div className="mt-0.5 text-[11px] text-slate-500">{ev.tag}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Material List by Segment */}
+                <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-7">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                      <h3 className="text-sm font-extrabold text-slate-950">Lista de Materiais 2027 por Segmento</h3>
+                      <p className="text-[11px] text-slate-500">Consulte os itens essenciais sem precisar baixar PDFs</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => notify(`Lista de materiais (${materialSegment}) copiada/pronta para impressão!`)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
+                    >
+                      <Printer className="h-3.5 w-3.5" />
+                      <span>Imprimir</span>
+                    </button>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {(['Infantil', 'Fundamental I', 'Fundamental II', 'Ensino Médio'] as const).map((seg) => (
+                      <button
+                        key={seg}
+                        type="button"
+                        onClick={() => setMaterialSegment(seg)}
+                        className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition ${
+                          materialSegment === seg
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {seg}
+                      </button>
+                    ))}
+                  </div>
+
+                  <ul className="mt-4 space-y-2.5">
+                    {MATERIAL_LISTS[materialSegment].map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs text-slate-700"
+                      >
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 7. BANNER CTA AGENDE UMA VISITA (Maple Bear style) */}
+          <section className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 py-14 text-white">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 sm:px-6">
+              <div className="max-w-xl">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-100">
+                  <MapPin className="h-3.5 w-3.5" />
+                  {client.endereco}
+                </span>
+                <h2 className="mt-3 text-2xl font-extrabold sm:text-3xl">
+                  Venha conhecer nossa escola de perto com sua família
+                </h2>
+                <p className="mt-2 text-xs leading-relaxed text-indigo-100 sm:text-sm">
+                  Agende uma visita guiada pela nossa coordenação pedagógica, conheça os laboratórios,
+                  salas bilíngues e tire todas as dúvidas sobre bolsas e matrículas 2027.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => setVisitModalOpen(true)}
+                  className="rounded-xl bg-white px-6 py-3.5 text-xs font-extrabold uppercase tracking-wider text-indigo-700 shadow-lg transition hover:bg-indigo-50"
+                >
+                  Agendar Visita Agora
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickRole('admin')}
+                  className="rounded-xl border border-white/30 px-5 py-3.5 text-xs font-bold text-white transition hover:bg-white/10"
+                >
+                  Ver no Funil da Gestão
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* 8. PARCEIROS & ECOSSISTEMA EDUCACIONAL (Panorama style) */}
+          <section className="border-b border-slate-200 bg-white py-10">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="text-center text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                Ecossistema &amp; Parceiros Educacionais
+              </div>
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                {EDUCATIONAL_PARTNERS.map((p) => (
+                  <div
+                    key={p.name}
+                    className="flex flex-col items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-3 text-center"
+                  >
+                    <div className="text-xs font-extrabold text-slate-800">{p.name}</div>
+                    <div className="mt-0.5 text-[10px] font-medium text-slate-500">{p.detail}</div>
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
 
@@ -1742,6 +2359,146 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
                 Confirmar Matrícula via Pix &amp; Acessar AVA
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* AGENDAR VISITA PRESENCIAL MODAL (Integrado ao Funil da Gestão) */}
+      {visitModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
+                  Visita Guiada · {client.nome}
+                </span>
+                <h3 className="mt-0.5 text-lg font-extrabold text-slate-950">
+                  Agende sua visita presencial
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setVisitModalOpen(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleVisitSubmit} className="mt-4 space-y-3">
+              <div>
+                <label className="text-[11px] font-bold text-slate-700">Nome do Responsável / Aluno</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Ex.: Fernanda Cavalcanti"
+                  value={visitParentName}
+                  onChange={(e) => setVisitParentName(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-slate-700">WhatsApp para confirmação</label>
+                <input
+                  type="text"
+                  required
+                  value={visitPhone}
+                  onChange={(e) => setVisitPhone(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-slate-700">Segmento de Interesse</label>
+                <select
+                  value={visitSegment}
+                  onChange={(e) => setVisitSegment(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-indigo-500"
+                >
+                  <option value="Educação Infantil">Educação Infantil (2 a 5 anos)</option>
+                  <option value="Anos Iniciais">Anos Iniciais (1º ao 5º ano)</option>
+                  <option value="Anos Finais">Anos Finais (6º ao 9º ano)</option>
+                  <option value="Ensino Médio & ENEM">Ensino Médio &amp; Pré-ENEM</option>
+                  <option value="Cursos Livres & Tecnologia">Cursos Livres &amp; Tecnologia</option>
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[11px] font-bold text-slate-700">Dia preferido</label>
+                  <select
+                    value={visitDate}
+                    onChange={(e) => setVisitDate(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-indigo-500"
+                  >
+                    <option value="Amanhã">Amanhã</option>
+                    <option value="Esta Semana">Esta Semana</option>
+                    <option value="Sábado (09h–12h)">Sábado (09h–12h)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[11px] font-bold text-slate-700">Turno</label>
+                  <select
+                    value={visitShift}
+                    onChange={(e) => setVisitShift(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-indigo-500"
+                  >
+                    <option value="Manhã (08h–11h)">Manhã (08h–11h)</option>
+                    <option value="Tarde (14h–17h)">Tarde (14h–17h)</option>
+                  </select>
+                </div>
+              </div>
+              <p className="rounded-xl bg-indigo-50/80 p-3 text-[11px] text-indigo-800">
+                Sua visita é enviada automaticamente para o <strong>Funil de Matrículas</strong> na Gestão Escolar.
+              </p>
+              <button
+                type="submit"
+                className="w-full rounded-xl bg-indigo-600 py-3 text-xs font-bold text-white hover:bg-indigo-700"
+              >
+                Confirmar Agendamento da Visita
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* CAMPUS LIGHTBOX MODAL */}
+      {lightboxSpace && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs"
+          onClick={() => setLightboxSpace(null)}
+        >
+          <div
+            className="w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative h-72 sm:h-96">
+              <img src={lightboxSpace.img} alt={lightboxSpace.name} className="h-full w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => setLightboxSpace(null)}
+                className="absolute top-3 right-3 rounded-full bg-slate-950/75 p-2 text-white hover:bg-slate-950"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+              <div>
+                <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold uppercase text-indigo-700">
+                  {lightboxSpace.category}
+                </span>
+                <h3 className="mt-1.5 text-lg font-extrabold text-slate-950">{lightboxSpace.name}</h3>
+                <p className="mt-1 text-xs text-slate-600">{lightboxSpace.desc}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setLightboxSpace(null);
+                  setVisitModalOpen(true);
+                }}
+                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
+              >
+                Agendar Visita
+              </button>
+            </div>
           </div>
         </div>
       )}
