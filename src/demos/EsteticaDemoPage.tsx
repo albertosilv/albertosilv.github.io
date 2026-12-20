@@ -268,8 +268,12 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
 
   const [clientTab, setClientTab] = useState<'pacotes' | 'agenda' | 'anamnese' | 'chat'>('pacotes');
   const [adminTab, setAdminTab] = useState<'agenda' | 'comissoes' | 'estoque' | 'chat'>('agenda');
+  const [adminStatusFilter, setAdminStatusFilter] = useState<'todos' | SessionStatus>('todos');
+  const [clientAgendaFilter, setClientAgendaFilter] = useState<'proximas' | 'historico'>('proximas');
 
   const [catFilter, setCatFilter] = useState<TreatmentCategory>('Todos');
+  const [finderRegion, setFinderRegion] = useState<'Todas' | 'Rosto' | 'Corpo' | 'Pelos'>('Todas');
+  const [finderGoal, setFinderGoal] = useState<'Todos' | 'Rejuvenescimento' | 'Depilação' | 'Contorno'>('Todos');
   const [beforeAfterPct, setBeforeAfterPct] = useState(55);
   const [bookingModal, setBookingModal] = useState<TreatmentItem | null>(null);
   const [bookingTime, setBookingTime] = useState('14:00');
@@ -521,8 +525,10 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
   const currentQuickView: QuickRoleView =
     activeView === 'public' ? 'public' : session?.role === 'admin' ? 'admin' : 'client';
 
+  const editorialSerif = { fontFamily: '"Cormorant Garamond", Georgia, serif' };
+
   return (
-    <div className="min-h-screen bg-white text-zinc-900">
+    <div className="min-h-screen bg-[#F9F8F6] text-[#1C1B1A]">
       <DemoPreviewBanner
         clientName={client.nome}
         isProspectMode={client.isProspectMode}
@@ -562,43 +568,47 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
         theme="orange"
       />
 
-      {/* MODERN MEDSPA HEADER */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      {/* TOP ANNOUNCEMENT BAR (Laser & Co style) */}
+      {activeView === 'public' && (
+        <div className="bg-[#3A1219] px-4 py-2 text-center text-[11px] font-medium tracking-wider text-[#F5E6E8]">
+          ✦ Protocolos a Laser, Facial &amp; Harmonização em até <strong>12x sem juros</strong> · Avaliação personalizada em {client.bairro}
+        </div>
+      )}
+
+      {/* HEADER (Clean Ivory + Burgundy/Gold Accent) */}
+      <header className="sticky top-0 z-30 border-b border-[#EAE3DC] bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <button
             type="button"
             onClick={() => setActiveView('public')}
             className="flex items-center gap-2.5 text-left"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-sm shadow-rose-500/25">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4A1C28] text-[#E3C798]">
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
-              <div className="text-sm font-extrabold tracking-tight text-zinc-950">
+              <div style={editorialSerif} className="text-xl font-semibold tracking-tight text-[#231418]">
                 {client.nome}
-              </div>
-              <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-rose-600">
-                Biomedicina Estética &amp; Laser
               </div>
             </div>
           </button>
 
           {activeView === 'public' && (
-            <nav className="hidden items-center gap-5 text-xs font-semibold text-zinc-600 md:flex">
-              <button type="button" onClick={() => scrollToSection('clinica')} className="transition hover:text-rose-600">
-                A Clínica
+            <nav className="hidden items-center gap-6 text-xs font-semibold text-zinc-600 md:flex">
+              <button type="button" onClick={() => scrollToSection('categorias')} className="transition hover:text-[#6B2A3A]">
+                Tratamentos
               </button>
-              <button type="button" onClick={() => scrollToSection('protocolos')} className="transition hover:text-rose-600">
-                Protocolos
+              <button type="button" onClick={() => scrollToSection('queridinhos')} className="transition hover:text-[#6B2A3A]">
+                Mais Procurados
               </button>
-              <button type="button" onClick={() => scrollToSection('especialistas')} className="transition hover:text-rose-600">
+              <button type="button" onClick={() => scrollToSection('tecnologias')} className="transition hover:text-[#6B2A3A]">
+                Tecnologias
+              </button>
+              <button type="button" onClick={() => scrollToSection('jornada')} className="transition hover:text-[#6B2A3A]">
+                Como Funciona
+              </button>
+              <button type="button" onClick={() => scrollToSection('especialistas')} className="transition hover:text-[#6B2A3A]">
                 Especialistas
-              </button>
-              <button type="button" onClick={() => scrollToSection('resultados')} className="transition hover:text-rose-600">
-                Resultados
-              </button>
-              <button type="button" onClick={() => scrollToSection('depoimentos-est')} className="transition hover:text-rose-600">
-                Depoimentos
               </button>
             </nav>
           )}
@@ -609,7 +619,7 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
                 <button
                   type="button"
                   onClick={() => setActiveView(activeView === 'portal' ? 'public' : 'portal')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-50 px-3.5 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E2D4D8] bg-[#FAF4F6] px-3.5 py-1.5 text-xs font-bold text-[#4A1C28] hover:bg-[#F3E6EA]"
                 >
                   <LayoutDashboard className="h-3.5 w-3.5" />
                   <span>{activeView === 'portal' ? 'Ver Site' : 'Meu Portal'}</span>
@@ -621,7 +631,7 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
                     setActiveView('public');
                   }}
                   title="Sair"
-                  className="rounded-xl border border-zinc-200 p-1.5 text-zinc-500 hover:text-rose-600"
+                  className="rounded-full border border-zinc-200 p-1.5 text-zinc-500 hover:text-rose-600"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -630,10 +640,10 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3.5 py-1.5 text-xs font-bold text-zinc-800 hover:border-rose-300 hover:text-rose-700"
+                className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 px-3.5 py-1.5 text-xs font-bold text-zinc-800 hover:border-[#6B2A3A] hover:text-[#6B2A3A]"
               >
                 <LogIn className="h-3.5 w-3.5" />
-                <span>Entrar</span>
+                <span>Área da Cliente</span>
               </button>
             )}
 
@@ -641,9 +651,9 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
               <button
                 type="button"
                 onClick={() => setBookingModal(TREATMENTS[0])}
-                className="rounded-xl bg-zinc-950 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-rose-600"
+                className="rounded-full bg-[#4A1C28] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#6B2A3A]"
               >
-                Agendar Avaliação
+                Agendar Online
               </button>
             )}
           </div>
@@ -654,10 +664,10 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
       {session && activeView === 'portal' ? (
         session.role === 'admin' ? (
           <DemoPortalLayout
-            variant="warm"
-            badge="Gestão Clínica · Belle/Trinks"
+            variant="burgundy"
+            badge="Gestão Clínica · Painel Executivo"
             title={client.nome}
-            subtitle="Agenda por sala e equipamento, baixa automática de pacotes, comissões, alertas de retorno e estoque."
+            subtitle="Agenda inteligente por sala e equipamento, baixa automática de pacotes, comissões, CRM de retorno e controle de insumos."
             activeId={adminTab}
             onSelect={(id) => setAdminTab(id as typeof adminTab)}
             onBackToSite={() => setActiveView('public')}
@@ -684,182 +694,484 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
               },
             ]}
           >
-            {adminTab === 'agenda' && (
-              <div className="space-y-5">
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {['Sala Laser 01', 'Cabine Facial 02', 'Consultório Biomédico'].map((room) => {
-                    const count = appointments.filter((a) => a.room === room && a.status !== 'cancelada').length;
-                    return (
-                      <div key={room} className="rounded-2xl border border-[#E4DFD3] bg-white p-4">
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-[#9A7432]">{room}</div>
-                        <div className="mt-1 text-xl font-extrabold text-[#0F1E36]">{count} sessão(ões)</div>
-                        <div className="text-[11px] text-slate-500">Equipamento reservado sem conflito</div>
+            {adminTab === 'agenda' && (() => {
+              const activeAppts = appointments.filter((a) => a.status !== 'cancelada');
+              const expectedRevenue = activeAppts.reduce((sum, a) => sum + a.price, 0);
+              const filteredAppts =
+                adminStatusFilter === 'todos'
+                  ? appointments
+                  : appointments.filter((a) => a.status === adminStatusFilter);
+              const roomsMeta = [
+                { name: 'Sala Laser 01', equip: 'Soprano Ice Titanium', cap: 6 },
+                { name: 'Cabine Facial 02', equip: 'LED Terapia & Peeling Diamante', cap: 6 },
+                { name: 'Consultório Biomédico', equip: 'Injetáveis & Harmonização', cap: 5 },
+              ];
+              return (
+                <div className="space-y-6">
+                  {/* Executive KPI Strip */}
+                  <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="rounded-2xl bg-gradient-to-br from-[#231217] via-[#3A1620] to-[#4A1C28] p-4 text-white shadow-sm">
+                      <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#E3C798]">
+                        Receita Prevista
                       </div>
-                    );
-                  })}
-                </div>
-
-                <div className="rounded-2xl border border-[#E4DFD3] bg-white p-5">
-                  <div className="flex items-center justify-between border-b border-[#EAE5DA] pb-3">
-                    <div>
-                      <h2 className="text-sm font-bold text-[#0F1E36]">Agenda de Procedimentos</h2>
-                      <p className="text-xs text-slate-500">
-                        Ao clicar em &ldquo;Concluir&rdquo; em uma sessão de pacote, o saldo da cliente é abatido na hora.
-                      </p>
+                      <div style={editorialSerif} className="mt-1.5 text-3xl font-semibold text-white">
+                        R$ {expectedRevenue.toLocaleString('pt-BR')}
+                      </div>
+                      <div className="mt-1 text-[11px] text-[#D8C7CC]">
+                        {activeAppts.length} procedimento(s) ativo(s)
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border border-[#ECE1E4] bg-white p-4">
+                      <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8E4352]">
+                        Sessões Pendentes
+                      </div>
+                      <div style={editorialSerif} className="mt-1.5 text-3xl font-semibold text-[#231217]">
+                        {appointments.filter((a) => a.status === 'agendada' || a.status === 'confirmada').length}
+                      </div>
+                      <div className="mt-1 text-[11px] text-[#7A686E]">Aguardando atendimento</div>
+                    </div>
+                    <div className="rounded-2xl border border-[#ECE1E4] bg-white p-4">
+                      <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8E4352]">
+                        Sessões Concluídas
+                      </div>
+                      <div style={editorialSerif} className="mt-1.5 text-3xl font-semibold text-emerald-700">
+                        {appointments.filter((a) => a.status === 'concluida').length}
+                      </div>
+                      <div className="mt-1 text-[11px] text-[#7A686E]">Baixa automática nos pacotes</div>
+                    </div>
+                    <div className="rounded-2xl border border-[#ECE1E4] bg-white p-4">
+                      <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8E4352]">
+                        Pacotes Ativos
+                      </div>
+                      <div style={editorialSerif} className="mt-1.5 text-3xl font-semibold text-[#231217]">
+                        {packages.length}
+                      </div>
+                      <div className="mt-1 text-[11px] text-[#7A686E]">
+                        {packages.reduce((s, p) => s + (p.totalSessions - p.usedSessions), 0)} sessões de saldo
+                      </div>
                     </div>
                   </div>
-                  <div className="mt-3 divide-y divide-[#F0ECE3]">
-                    {appointments.map((a) => (
-                      <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-xs">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono-tech font-bold text-[#9A7432]">{a.date} · {a.time}</span>
-                            <span className="font-bold text-[#0F1E36]">{a.clientName}</span>
-                            <span className="rounded-full bg-[#F7F5F0] px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600">
-                              {a.status}
+
+                  {/* Rooms & Equipment Occupancy */}
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    {roomsMeta.map((room) => {
+                      const count = appointments.filter((a) => a.room === room.name && a.status !== 'cancelada').length;
+                      const pct = Math.min(100, Math.round((count / room.cap) * 100));
+                      return (
+                        <div key={room.name} className="rounded-2xl border border-[#ECE1E4] bg-white p-4 shadow-sm">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#8E4352]">
+                                {room.name}
+                              </div>
+                              <div className="mt-0.5 text-xs font-semibold text-[#231217]">{room.equip}</div>
+                            </div>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                              Livre conflitos
                             </span>
                           </div>
-                          <div className="mt-0.5 text-slate-600">{a.treatment}</div>
-                          <div className="text-[11px] text-slate-500">{a.professional} · {a.room}</div>
+                          <div className="mt-3 flex items-end justify-between">
+                            <div className="text-xl font-extrabold text-[#231217]">{count} sessão(ões)</div>
+                            <div className="text-[11px] font-semibold text-[#7A686E]">{pct}% ocupação</div>
+                          </div>
+                          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#F4EAED]">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-[#4A1C28] to-[#D4B483] transition-all"
+                              style={{ width: `${Math.max(12, pct)}%` }}
+                            />
+                          </div>
                         </div>
-                        <div className="flex gap-1.5">
-                          {a.status === 'agendada' && (
-                            <button
-                              type="button"
-                              onClick={() => updateApptStatus(a.id, 'confirmada')}
-                              className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 font-bold text-sky-700 hover:bg-sky-100"
+                      );
+                    })}
+                  </div>
+
+                  {/* Main Schedule Card */}
+                  <div className="rounded-2xl border border-[#ECE1E4] bg-white p-5 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1E6E9] pb-4">
+                      <div>
+                        <h2 style={editorialSerif} className="text-xl font-semibold text-[#231217]">
+                          Agenda de Procedimentos
+                        </h2>
+                        <p className="text-xs text-[#7A686E]">
+                          Ao clicar em &ldquo;Concluir Sessão&rdquo; em um pacote, o saldo da cliente é abatido na hora.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setBookingModal(TREATMENTS[0])}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#4A1C28] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#6B2A3A]"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Novo Encaixe</span>
+                      </button>
+                    </div>
+
+                    {/* Status Filter Pills */}
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          { id: 'todos', label: 'Todas' },
+                          { id: 'agendada', label: 'Agendadas' },
+                          { id: 'confirmada', label: 'Confirmadas' },
+                          { id: 'concluida', label: 'Concluídas' },
+                          { id: 'cancelada', label: 'Canceladas' },
+                        ] as const
+                      ).map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setAdminStatusFilter(f.id)}
+                          className={`rounded-full px-3.5 py-1.5 text-[11px] font-bold transition ${
+                            adminStatusFilter === f.id
+                              ? 'bg-[#4A1C28] text-[#E3C798]'
+                              : 'bg-[#FAF4F6] text-[#6B5B60] hover:bg-[#F3E6EA]'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="mt-4 space-y-2.5">
+                      {filteredAppts.length === 0 ? (
+                        <div className="rounded-xl border border-dashed border-[#E6D6DA] bg-[#FAF6F7] p-8 text-center text-xs text-[#7A686E]">
+                          Nenhuma sessão encontrada com o filtro selecionado.
+                        </div>
+                      ) : (
+                        filteredAppts.map((a) => {
+                          const statusStyle =
+                            a.status === 'concluida'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : a.status === 'confirmada'
+                                ? 'bg-sky-50 text-sky-700 border-sky-200'
+                                : a.status === 'cancelada'
+                                  ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                  : 'bg-amber-50 text-amber-800 border-amber-200';
+                          return (
+                            <div
+                              key={a.id}
+                              className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#F1E6E9] bg-[#FDFBFC] p-3.5 text-xs transition hover:border-[#DEC9CF]"
                             >
-                              Confirmar
-                            </button>
-                          )}
-                          {a.status !== 'concluida' && a.status !== 'cancelada' && (
-                            <button
-                              type="button"
-                              onClick={() => updateApptStatus(a.id, 'concluida')}
-                              className="rounded-xl bg-[#0F1E36] px-3 py-1.5 font-bold text-white hover:bg-[#1E3559]"
-                            >
-                              Concluir Sessão
-                            </button>
-                          )}
+                              <div className="flex items-center gap-3.5">
+                                <div className="flex h-12 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-[#4A1C28] text-white">
+                                  <span className="font-mono-tech text-[10px] font-semibold text-[#E3C798]">{a.date}</span>
+                                  <span className="font-mono-tech text-xs font-extrabold">{a.time}</span>
+                                </div>
+                                <div>
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="text-sm font-bold text-[#231217]">{a.clientName}</span>
+                                    <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase ${statusStyle}`}>
+                                      {a.status}
+                                    </span>
+                                    <span className="font-mono-tech text-[11px] font-bold text-[#8E4352]">
+                                      R$ {a.price}
+                                    </span>
+                                  </div>
+                                  <div className="mt-0.5 font-medium text-[#4A3B40]">{a.treatment}</div>
+                                  <div className="mt-0.5 text-[11px] text-[#7A686E]">
+                                    {a.professional} · <span className="font-semibold text-[#6B2A3A]">{a.room}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2">
+                                {a.status === 'agendada' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => updateApptStatus(a.id, 'confirmada')}
+                                    className="rounded-full border border-[#DEC9CF] bg-white px-3.5 py-1.5 font-bold text-[#4A1C28] transition hover:bg-[#FAF4F6]"
+                                  >
+                                    Confirmar
+                                  </button>
+                                )}
+                                {a.status !== 'concluida' && a.status !== 'cancelada' && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => updateApptStatus(a.id, 'concluida')}
+                                      className="rounded-full bg-[#4A1C28] px-4 py-1.5 font-bold text-[#FAF6F0] transition hover:bg-[#6B2A3A]"
+                                    >
+                                      Concluir Sessão
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => updateApptStatus(a.id, 'cancelada')}
+                                      className="rounded-full px-2.5 py-1.5 font-semibold text-rose-600 hover:bg-rose-50"
+                                    >
+                                      Cancelar
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {adminTab === 'comissoes' && (() => {
+              const profs = [
+                { name: 'Dra. Larissa Monteiro', role: 'Biomédica Esteta · Laser & Toxina', initials: 'LM' },
+                { name: 'Est. Camila Duarte', role: 'Especialista Facial & LED', initials: 'CD' },
+                { name: 'Est. Juliana Paiva', role: 'Corporal & Método Renata França', initials: 'JP' },
+              ];
+              const totalRepasse = profs.reduce((acc, prof) => {
+                const gross = appointments
+                  .filter((a) => a.professional === prof.name && a.status !== 'cancelada')
+                  .reduce((s, a) => s + a.price, 0);
+                return acc + Math.round(gross * 0.4);
+              }, 0);
+
+              return (
+                <div className="space-y-6">
+                  {/* Dark Executive Banner */}
+                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#231217] via-[#3E1823] to-[#5A2231] p-6 text-white shadow-sm">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#E3C798]">
+                        Repasses &amp; Retenção CRM
+                      </div>
+                      <h2 style={editorialSerif} className="mt-1 text-2xl font-semibold text-white">
+                        Comissões da Equipe &amp; Reativação de Clientes
+                      </h2>
+                      <p className="mt-1 text-xs text-[#D8C7CC]">
+                        Cálculo automático de 40% sobre sessões ativas e lembretes de manutenção preventiva.
+                      </p>
+                    </div>
+                    <div className="flex gap-4">
+                      <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-right backdrop-blur-sm">
+                        <div className="text-[10px] uppercase tracking-wider text-[#E3C798]">Repasse Previsto</div>
+                        <div className="font-mono-tech text-lg font-extrabold text-white">
+                          R$ {totalRepasse.toLocaleString('pt-BR')}
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {adminTab === 'comissoes' && (
-              <div className="space-y-5">
-                <div className="rounded-2xl border border-[#E4DFD3] bg-white p-5">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-bold text-[#0F1E36]">Comissões por Profissional (40%)</h2>
-                    <Users className="h-4 w-4 text-[#9A7432]" />
-                  </div>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                    {['Dra. Larissa Monteiro', 'Est. Camila Duarte', 'Est. Juliana Paiva'].map((prof) => {
-                      const list = appointments.filter((a) => a.professional === prof && a.status !== 'cancelada');
-                      const gross = list.reduce((s, a) => s + a.price, 0);
-                      return (
-                        <div key={prof} className="rounded-xl border border-[#EAE5DA] bg-[#FAF8F4] p-4 text-xs">
-                          <div className="font-bold text-[#0F1E36]">{prof}</div>
-                          <div className="mt-2 flex justify-between text-slate-500">
-                            <span>Sessões:</span>
-                            <span className="font-bold text-slate-900">{list.length}</span>
-                          </div>
-                          <div className="mt-1 flex justify-between text-emerald-700">
-                            <span>Repasse (40%):</span>
-                            <span className="font-mono-tech font-bold">R$ {Math.round(gross * 0.4)}</span>
-                          </div>
+                      <div className="rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-right backdrop-blur-sm">
+                        <div className="text-[10px] uppercase tracking-wider text-[#E3C798]">Retornos Pendentes</div>
+                        <div className="font-mono-tech text-lg font-extrabold text-white">
+                          {RETURN_ALERTS.length - sentReturns.length}
                         </div>
-                      );
-                    })}
+                      </div>
+                    </div>
                   </div>
-                </div>
 
-                <div className="rounded-2xl border border-[#E4DFD3] bg-white p-5">
-                  <h2 className="text-sm font-bold text-[#0F1E36]">CRM — Alertas de Retorno e Manutenção</h2>
-                  <p className="text-xs text-slate-500">
-                    Reative clientes na janela ideal (Botox 4–6 meses, Limpeza 30 dias) com 1 clique.
-                  </p>
-                  <div className="mt-4 divide-y divide-[#F0ECE3]">
-                    {RETURN_ALERTS.map((r) => {
-                      const sent = sentReturns.includes(r.id);
-                      return (
-                        <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
-                          <div>
-                            <div className="font-bold text-[#0F1E36]">
-                              {r.client} · <span className="text-[#9A7432]">{r.procedure}</span>
+                  {/* Specialists Commission Cards */}
+                  <div className="rounded-2xl border border-[#ECE1E4] bg-white p-5 shadow-sm">
+                    <div className="flex items-center justify-between border-b border-[#F1E6E9] pb-3">
+                      <div>
+                        <h3 style={editorialSerif} className="text-lg font-semibold text-[#231217]">
+                          Comissões por Profissional (40%)
+                        </h3>
+                        <p className="text-xs text-[#7A686E]">Baseado nos atendimentos confirmados e concluídos.</p>
+                      </div>
+                      <Users className="h-5 w-5 text-[#8E4352]" />
+                    </div>
+                    <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                      {profs.map((prof) => {
+                        const list = appointments.filter((a) => a.professional === prof.name && a.status !== 'cancelada');
+                        const gross = list.reduce((s, a) => s + a.price, 0);
+                        const repasse = Math.round(gross * 0.4);
+                        return (
+                          <div key={prof.name} className="rounded-2xl border border-[#ECE1E4] bg-[#FDFBFC] p-4">
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#4A1C28] to-[#7A3244] text-xs font-extrabold text-[#E3C798]">
+                                {prof.initials}
+                              </div>
+                              <div>
+                                <div className="text-xs font-bold text-[#231217]">{prof.name}</div>
+                                <div className="text-[10px] text-[#7A686E]">{prof.role}</div>
+                              </div>
                             </div>
-                            <div className="text-slate-500">{r.lastDate} — {r.suggestion}</div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => sendReturnReminder(r)}
-                            disabled={sent}
-                            className={`rounded-xl px-3.5 py-1.5 font-bold transition ${
-                              sent
-                                ? 'bg-emerald-50 text-emerald-700'
-                                : 'bg-[#0F1E36] text-white hover:bg-[#1E3559]'
-                            }`}
-                          >
-                            {sent ? 'Lembrete Enviado ✓' : 'Enviar Lembrete'}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {adminTab === 'estoque' && (
-              <div className="space-y-5">
-                <DemoMiniChart
-                  title="Faturamento Semanal da Clínica"
-                  subtitle="Protocolos avulsos + venda de pacotes de sessões (R$)"
-                  accentBarClass="bg-[#B5836D]"
-                  data={[
-                    { label: 'Seg', value: 2100, display: '2.1k' },
-                    { label: 'Ter', value: 3450, display: '3.4k' },
-                    { label: 'Qua', value: 2890, display: '2.9k' },
-                    { label: 'Qui', value: 4620, display: '4.6k' },
-                    { label: 'Sex', value: 5890, display: '5.9k' },
-                    { label: 'Sáb', value: 4950, display: '4.9k' },
-                  ]}
-                />
-
-                <div className="rounded-2xl border border-[#E4DFD3] bg-white p-5">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-bold text-[#0F1E36]">Estoque de Insumos Clínicos</h2>
-                    <DollarSign className="h-4 w-4 text-[#9A7432]" />
-                  </div>
-                  <div className="mt-4 divide-y divide-[#F0ECE3]">
-                    {supplies.map((s) => {
-                      const low = s.qty <= s.minQty;
-                      return (
-                        <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
-                          <div>
-                            <div className="font-bold text-[#0F1E36]">{s.name}</div>
-                            <div className={`text-[11px] font-semibold ${low ? 'text-rose-600' : 'text-slate-500'}`}>
-                              {s.qty} {s.unit} em estoque {low ? '· Abaixo do mínimo!' : ''}
+                            <div className="mt-4 space-y-1.5 border-t border-[#F1E6E9] pt-3 text-xs">
+                              <div className="flex justify-between text-[#7A686E]">
+                                <span>Sessões</span>
+                                <span className="font-bold text-[#231217]">{list.length}</span>
+                              </div>
+                              <div className="flex justify-between text-[#7A686E]">
+                                <span>Produção Bruta</span>
+                                <span className="font-mono-tech font-semibold text-[#231217]">R$ {gross}</span>
+                              </div>
+                              <div className="flex justify-between pt-1 text-emerald-700">
+                                <span className="font-semibold">Repasse (40%)</span>
+                                <span className="font-mono-tech text-sm font-extrabold">R$ {repasse}</span>
+                              </div>
                             </div>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => restockSupply(s.id)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-[#E4DFD3] bg-[#FAF8F4] px-3 py-1.5 font-bold text-[#0F1E36] hover:bg-[#F0ECE3]"
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* CRM Return Alerts */}
+                  <div className="rounded-2xl border border-[#ECE1E4] bg-white p-5 shadow-sm">
+                    <div className="border-b border-[#F1E6E9] pb-3">
+                      <h3 style={editorialSerif} className="text-lg font-semibold text-[#231217]">
+                        CRM — Alertas de Retorno e Manutenção
+                      </h3>
+                      <p className="text-xs text-[#7A686E]">
+                        Reative clientes na janela clínica ideal (Botox 4–6 meses, Limpeza 30 dias) com 1 clique.
+                      </p>
+                    </div>
+                    <div className="mt-4 space-y-2.5">
+                      {RETURN_ALERTS.map((r) => {
+                        const sent = sentReturns.includes(r.id);
+                        return (
+                          <div
+                            key={r.id}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F1E6E9] bg-[#FDFBFC] p-3.5 text-xs"
                           >
-                            <Plus className="h-3.5 w-3.5" />
-                            <span>Repor +5</span>
-                          </button>
-                        </div>
-                      );
-                    })}
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F4EAED] text-[11px] font-extrabold text-[#4A1C28]">
+                                {r.client.slice(0, 2).toUpperCase()}
+                              </div>
+                              <div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-bold text-[#231217]">{r.client}</span>
+                                  <span className="rounded-full bg-[#FAF4F6] px-2.5 py-0.5 text-[10px] font-bold text-[#6B2A3A]">
+                                    {r.procedure}
+                                  </span>
+                                </div>
+                                <div className="mt-0.5 text-[#7A686E]">
+                                  {r.lastDate} — {r.suggestion}
+                                </div>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => sendReturnReminder(r)}
+                              disabled={sent}
+                              className={`rounded-full px-4 py-2 font-bold transition ${
+                                sent
+                                  ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+                                  : 'bg-[#4A1C28] text-white hover:bg-[#6B2A3A]'
+                              }`}
+                            >
+                              {sent ? 'Lembrete Enviado ✓' : 'Enviar Lembrete'}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
+
+            {adminTab === 'estoque' && (() => {
+              const lowCount = supplies.filter((s) => s.qty <= s.minQty).length;
+              return (
+                <div className="space-y-6">
+                  {/* Financial Summary Cards */}
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    <div className="rounded-2xl bg-gradient-to-br from-[#231217] to-[#4A1C28] p-4 text-white shadow-sm">
+                      <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#E3C798]">
+                        Faturamento Semanal
+                      </div>
+                      <div style={editorialSerif} className="mt-1.5 text-3xl font-semibold">
+                        R$ 23.900
+                      </div>
+                      <div className="mt-1 text-[11px] text-[#D8C7CC]">+14% em relação à semana anterior</div>
+                    </div>
+                    <div className="rounded-2xl border border-[#ECE1E4] bg-white p-4">
+                      <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8E4352]">
+                        Ticket Médio
+                      </div>
+                      <div style={editorialSerif} className="mt-1.5 text-3xl font-semibold text-[#231217]">
+                        R$ 485
+                      </div>
+                      <div className="mt-1 text-[11px] text-[#7A686E]">Protocolos + pacotes 10x</div>
+                    </div>
+                    <div className="rounded-2xl border border-[#ECE1E4] bg-white p-4">
+                      <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8E4352]">
+                        Alertas de Insumos
+                      </div>
+                      <div
+                        style={editorialSerif}
+                        className={`mt-1.5 text-3xl font-semibold ${lowCount > 0 ? 'text-rose-600' : 'text-emerald-700'}`}
+                      >
+                        {lowCount} item(ns)
+                      </div>
+                      <div className="mt-1 text-[11px] text-[#7A686E]">
+                        {lowCount > 0 ? 'Abaixo do estoque mínimo' : 'Todos os níveis saudáveis'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <DemoMiniChart
+                    title="Faturamento Semanal da Clínica"
+                    subtitle="Protocolos avulsos + venda de pacotes de sessões (R$)"
+                    accentBarClass="bg-gradient-to-t from-[#4A1C28] to-[#8E4352]"
+                    data={[
+                      { label: 'Seg', value: 2100, display: '2.1k' },
+                      { label: 'Ter', value: 3450, display: '3.4k' },
+                      { label: 'Qua', value: 2890, display: '2.9k' },
+                      { label: 'Qui', value: 4620, display: '4.6k' },
+                      { label: 'Sex', value: 5890, display: '5.9k' },
+                      { label: 'Sáb', value: 4950, display: '4.9k' },
+                    ]}
+                  />
+
+                  <div className="rounded-2xl border border-[#ECE1E4] bg-white p-5 shadow-sm">
+                    <div className="flex items-center justify-between border-b border-[#F1E6E9] pb-3">
+                      <div>
+                        <h2 style={editorialSerif} className="text-lg font-semibold text-[#231217]">
+                          Estoque de Insumos Clínicos
+                        </h2>
+                        <p className="text-xs text-[#7A686E]">Monitoramento de dermocosméticos, toxinas e descartáveis.</p>
+                      </div>
+                      <DollarSign className="h-5 w-5 text-[#8E4352]" />
+                    </div>
+                    <div className="mt-4 space-y-3">
+                      {supplies.map((s) => {
+                        const low = s.qty <= s.minQty;
+                        const pct = Math.min(100, Math.round((s.qty / (s.minQty * 3)) * 100));
+                        return (
+                          <div
+                            key={s.id}
+                            className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#F1E6E9] bg-[#FDFBFC] p-3.5 text-xs"
+                          >
+                            <div className="min-w-[200px] flex-1">
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-[#231217]">{s.name}</span>
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                    low ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'
+                                  }`}
+                                >
+                                  {low ? 'Repor Urgente' : 'Adequado'}
+                                </span>
+                              </div>
+                              <div className="mt-1.5 flex items-center gap-3">
+                                <div className="h-1.5 w-36 overflow-hidden rounded-full bg-[#F1E6E9]">
+                                  <div
+                                    className={`h-full rounded-full transition-all ${low ? 'bg-rose-500' : 'bg-[#4A1C28]'}`}
+                                    style={{ width: `${Math.max(10, pct)}%` }}
+                                  />
+                                </div>
+                                <span className={`text-[11px] font-semibold ${low ? 'text-rose-600' : 'text-[#7A686E]'}`}>
+                                  {s.qty} {s.unit} (mín. {s.minQty})
+                                </span>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => restockSupply(s.id)}
+                              className="inline-flex items-center gap-1 rounded-full border border-[#DEC9CF] bg-white px-4 py-1.5 font-bold text-[#4A1C28] transition hover:bg-[#4A1C28] hover:text-white"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                              <span>Repor +5</span>
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
             {adminTab === 'chat' && (
               <DemoChatPanel
@@ -869,23 +1181,23 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
                 onSelectThread={selectThread}
                 onSendToThread={sendChatMessage}
                 title="Atendimento Recepção & Biomédica"
-                subtitle="Sincronizado com a Área da Cliente"
+                subtitle="Sincronizado em tempo real com a Área da Cliente"
                 quickReplies={[
                   'Sua sessão está confirmada na Sala Laser 01!',
                   'Recomendamos uso de protetor solar FPS 50+ nas próximas 48h.',
                   'Temos horário disponível amanhã às 10h30 ou 15h.',
                 ]}
-                accentBg="bg-[#0F1E36]"
-                surfaceBg="bg-[#FAF8F5]"
+                accentBg="bg-[#4A1C28]"
+                surfaceBg="bg-[#FAF6F7]"
               />
             )}
           </DemoPortalLayout>
         ) : (
           <DemoPortalLayout
-            variant="warm"
-            badge="Área da Cliente"
+            variant="burgundy"
+            badge="Área da Cliente · Lumière Club"
             title="Mariana Alencar"
-            subtitle={`Controle de saldo dos seus pacotes, agenda de sessões, ficha de anamnese e chat com ${client.nome}.`}
+            subtitle={`Acompanhe o saldo dos seus pacotes, próximas sessões, ficha de anamnese digital e concierge ${client.nome}.`}
             activeId={clientTab}
             onSelect={(id) => setClientTab(id as typeof clientTab)}
             onBackToSite={() => setBookingModal(TREATMENTS[0])}
@@ -907,132 +1219,317 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
               },
             ]}
           >
-            {clientTab === 'pacotes' && (
-              <div className="grid gap-4 md:grid-cols-2">
-                {packages.map((pkg) => {
-                  const remaining = pkg.totalSessions - pkg.usedSessions;
-                  const pct = Math.round((pkg.usedSessions / pkg.totalSessions) * 100);
-                  return (
-                    <div key={pkg.id} className="rounded-2xl border border-[#E4DFD3] bg-white p-5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#9A7432]">
-                            Pacote Ativo · Validade {pkg.expiresAt}
-                          </div>
-                          <h3 className="mt-1 text-sm font-bold text-[#0F1E36]">{pkg.name}</h3>
-                        </div>
-                        <span className="rounded-full bg-[#F7F5F0] px-2.5 py-1 font-mono-tech text-xs font-bold text-[#0F1E36]">
-                          {pkg.usedSessions}/{pkg.totalSessions}
+            {clientTab === 'pacotes' && (() => {
+              const totalRemaining = packages.reduce((s, p) => s + (p.totalSessions - p.usedSessions), 0);
+              const nextAppt = appointments.find(
+                (a) => a.clientName === 'Mariana Alencar' && (a.status === 'agendada' || a.status === 'confirmada'),
+              );
+              return (
+                <div className="space-y-6">
+                  {/* Luxury Client Welcome Banner */}
+                  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#231217] via-[#3E1823] to-[#5E2434] p-6 text-white shadow-md">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4B483]/40 bg-[#D4B483]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#E3C798]">
+                          <Sparkles className="h-3 w-3" />
+                          Lumière Club · Membro VIP
                         </span>
+                        <h2 style={editorialSerif} className="mt-3 text-3xl font-semibold text-[#FAF6F0]">
+                          Olá, Mariana Alencar
+                        </h2>
+                        <p className="mt-1 text-xs text-[#DDD0D4]">
+                          Seus pacotes ativos e o histórico de sessões estão sincronizados com a recepção.
+                        </p>
                       </div>
-                      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#F0ECE3]">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#B5836D] to-[#0F1E36] transition-all"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                      <div className="mt-3 flex items-center justify-between text-xs">
-                        <span className="text-slate-500">
-                          Restam <strong className="text-[#0F1E36]">{remaining} sessão(ões)</strong>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => scheduleFromPackage(pkg)}
-                          className="rounded-xl bg-[#0F1E36] px-3 py-1.5 font-bold text-white hover:bg-[#1E3559]"
-                        >
-                          Agendar Próxima
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setBookingModal(TREATMENTS[0])}
+                        className="rounded-full bg-[#D4B483] px-5 py-2.5 text-xs font-extrabold uppercase tracking-[0.1em] text-[#231217] shadow-sm transition hover:bg-[#E5CBA0]"
+                      >
+                        + Agendar Sessão
+                      </button>
                     </div>
-                  );
-                })}
-              </div>
-            )}
 
-            {clientTab === 'agenda' && (
-              <div className="rounded-2xl border border-[#E4DFD3] bg-white p-5">
-                <h2 className="text-sm font-bold text-[#0F1E36]">Minhas Sessões Agendadas</h2>
-                <div className="mt-3 divide-y divide-[#F0ECE3]">
-                  {appointments
-                    .filter((a) => a.clientName === 'Mariana Alencar')
-                    .map((a) => (
-                      <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-xs">
-                        <div>
-                          <div className="font-bold text-[#0F1E36]">{a.treatment}</div>
-                          <div className="mt-0.5 text-slate-500">
-                            {a.date} às {a.time} · {a.professional} · {a.room}
-                          </div>
+                    <div className="mt-6 grid gap-3 border-t border-white/15 pt-5 sm:grid-cols-3">
+                      <div className="rounded-2xl bg-white/[0.07] p-3.5 backdrop-blur-sm">
+                        <div className="text-[10px] uppercase tracking-wider text-[#E3C798]">Saldo Disponível</div>
+                        <div className="mt-1 text-lg font-extrabold text-white">{totalRemaining} sessões</div>
+                      </div>
+                      <div className="rounded-2xl bg-white/[0.07] p-3.5 backdrop-blur-sm">
+                        <div className="text-[10px] uppercase tracking-wider text-[#E3C798]">Próximo Horário</div>
+                        <div className="mt-1 truncate text-sm font-bold text-white">
+                          {nextAppt ? `${nextAppt.date} às ${nextAppt.time}` : 'Nenhum agendado'}
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="rounded-full bg-[#F7F5F0] px-2.5 py-1 text-[10px] font-bold uppercase text-[#9A7432]">
-                            {a.status}
-                          </span>
-                          {a.status !== 'concluida' && a.status !== 'cancelada' && (
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setClientTab('anamnese')}
+                        className="rounded-2xl bg-white/[0.07] p-3.5 text-left backdrop-blur-sm transition hover:bg-white/[0.12]"
+                      >
+                        <div className="text-[10px] uppercase tracking-wider text-[#E3C798]">Ficha de Anamnese</div>
+                        <div className="mt-1 text-sm font-bold text-white">
+                          {anamnese.termSigned ? 'Assinada ✓' : 'Pendente · Assinar →'}
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Active Packages Grid */}
+                  <div className="grid gap-5 md:grid-cols-2">
+                    {packages.map((pkg) => {
+                      const remaining = pkg.totalSessions - pkg.usedSessions;
+                      const pct = Math.round((pkg.usedSessions / pkg.totalSessions) * 100);
+                      return (
+                        <div
+                          key={pkg.id}
+                          className="flex flex-col justify-between rounded-2xl border border-[#ECE1E4] bg-white p-5 shadow-sm transition hover:border-[#D4B483]"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8E4352]">
+                                  Pacote Ativo · Validade {pkg.expiresAt}
+                                </div>
+                                <h3 style={editorialSerif} className="mt-1 text-xl font-semibold text-[#231217]">
+                                  {pkg.name}
+                                </h3>
+                              </div>
+                              <span className="rounded-full bg-[#FAF4F6] px-3 py-1 font-mono-tech text-xs font-extrabold text-[#4A1C28]">
+                                {pkg.usedSessions}/{pkg.totalSessions}
+                              </span>
+                            </div>
+
+                            {/* Visual Progress Bar */}
+                            <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[#F4EAED]">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-[#4A1C28] via-[#8E4352] to-[#D4B483] transition-all"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+
+                            {/* Session Tracker Dots */}
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                              {Array.from({ length: pkg.totalSessions }).map((_, i) => (
+                                <span
+                                  key={i}
+                                  title={i < pkg.usedSessions ? `Sessão ${i + 1} concluída` : `Sessão ${i + 1} disponível`}
+                                  className={`h-2.5 w-2.5 rounded-full ${
+                                    i < pkg.usedSessions ? 'bg-[#4A1C28]' : 'border border-[#D5BFC5] bg-[#FAF6F7]'
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="mt-5 flex items-center justify-between border-t border-[#F1E6E9] pt-4 text-xs">
+                            <span className="text-[#7A686E]">
+                              Restam <strong className="text-[#231217]">{remaining} sessão(ões)</strong>
+                            </span>
                             <button
                               type="button"
-                              onClick={() => updateApptStatus(a.id, 'cancelada')}
-                              className="text-[11px] font-semibold text-rose-600 hover:underline"
+                              onClick={() => scheduleFromPackage(pkg)}
+                              disabled={remaining <= 0}
+                              className="rounded-full bg-[#4A1C28] px-4 py-2 font-bold text-white transition hover:bg-[#6B2A3A] disabled:opacity-50"
                             >
-                              Cancelar
+                              Agendar Próxima
                             </button>
-                          )}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
+
+            {clientTab === 'agenda' && (() => {
+              const myAppts = appointments.filter((a) => a.clientName === 'Mariana Alencar');
+              const shown = myAppts.filter((a) =>
+                clientAgendaFilter === 'proximas'
+                  ? a.status === 'agendada' || a.status === 'confirmada'
+                  : a.status === 'concluida' || a.status === 'cancelada',
+              );
+              return (
+                <div className="rounded-2xl border border-[#ECE1E4] bg-white p-5 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1E6E9] pb-4">
+                    <div>
+                      <h2 style={editorialSerif} className="text-xl font-semibold text-[#231217]">
+                        Minhas Sessões Agendadas
+                      </h2>
+                      <p className="text-xs text-[#7A686E]">
+                        Confirme presença ou gerencie seus horários sem precisar ligar na recepção.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setClientAgendaFilter('proximas')}
+                        className={`rounded-full px-3.5 py-1.5 text-[11px] font-bold transition ${
+                          clientAgendaFilter === 'proximas'
+                            ? 'bg-[#4A1C28] text-[#E3C798]'
+                            : 'bg-[#FAF4F6] text-[#6B5B60]'
+                        }`}
+                      >
+                        Próximas
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setClientAgendaFilter('historico')}
+                        className={`rounded-full px-3.5 py-1.5 text-[11px] font-bold transition ${
+                          clientAgendaFilter === 'historico'
+                            ? 'bg-[#4A1C28] text-[#E3C798]'
+                            : 'bg-[#FAF4F6] text-[#6B5B60]'
+                        }`}
+                      >
+                        Histórico
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 space-y-3">
+                    {shown.length === 0 ? (
+                      <div className="rounded-xl border border-dashed border-[#E6D6DA] bg-[#FAF6F7] p-8 text-center">
+                        <p className="text-xs text-[#7A686E]">Nenhuma sessão nesta aba no momento.</p>
+                        <button
+                          type="button"
+                          onClick={() => setBookingModal(TREATMENTS[0])}
+                          className="mt-3 rounded-full bg-[#4A1C28] px-4 py-2 text-xs font-bold text-white hover:bg-[#6B2A3A]"
+                        >
+                          Agendar Nova Sessão
+                        </button>
+                      </div>
+                    ) : (
+                      shown.map((a) => (
+                        <div
+                          key={a.id}
+                          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#F1E6E9] bg-[#FDFBFC] p-4 text-xs"
+                        >
+                          <div className="flex items-center gap-3.5">
+                            <div className="flex h-12 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-[#4A1C28] text-white">
+                              <span className="font-mono-tech text-[10px] text-[#E3C798]">{a.date}</span>
+                              <span className="font-mono-tech text-xs font-extrabold">{a.time}</span>
+                            </div>
+                            <div>
+                              <div className="text-sm font-bold text-[#231217]">{a.treatment}</div>
+                              <div className="mt-0.5 text-[#7A686E]">
+                                {a.professional} · <span className="font-semibold text-[#6B2A3A]">{a.room}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase ${
+                                a.status === 'confirmada'
+                                  ? 'bg-emerald-50 text-emerald-700'
+                                  : a.status === 'cancelada'
+                                    ? 'bg-rose-50 text-rose-600'
+                                    : 'bg-[#FAF4F6] text-[#6B2A3A]'
+                              }`}
+                            >
+                              {a.status}
+                            </span>
+                            {a.status === 'agendada' && (
+                              <button
+                                type="button"
+                                onClick={() => updateApptStatus(a.id, 'confirmada')}
+                                className="rounded-full bg-[#4A1C28] px-3.5 py-1.5 font-bold text-white hover:bg-[#6B2A3A]"
+                              >
+                                Confirmar
+                              </button>
+                            )}
+                            {a.status !== 'concluida' && a.status !== 'cancelada' && (
+                              <button
+                                type="button"
+                                onClick={() => updateApptStatus(a.id, 'cancelada')}
+                                className="rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50"
+                              >
+                                Cancelar
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
 
             {clientTab === 'anamnese' && (
-              <div className="rounded-2xl border border-[#E4DFD3] bg-white p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE5DA] pb-3">
+              <div className="rounded-2xl border border-[#ECE1E4] bg-white p-6 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1E6E9] pb-4">
                   <div>
-                    <h2 className="text-sm font-bold text-[#0F1E36]">Ficha de Anamnese Digital &amp; Consentimento</h2>
-                    <p className="text-xs text-slate-500">Preenchida uma única vez e acessível para sua biomédica.</p>
+                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8E4352]">
+                      Prontuário &amp; Segurança Clínica
+                    </div>
+                    <h2 style={editorialSerif} className="mt-0.5 text-xl font-semibold text-[#231217]">
+                      Ficha de Anamnese Digital &amp; Termo de Consentimento
+                    </h2>
+                    <p className="text-xs text-[#7A686E]">
+                      Preenchida uma única vez e acessível exclusivamente para sua biomédica.
+                    </p>
                   </div>
-                  {anamnese.termSigned && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
+                  {anamnese.termSigned ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-700">
+                      <CheckCircle2 className="h-4 w-4" />
                       <span>Termo Assinado</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-800">
+                      <Clock className="h-3.5 w-3.5" />
+                      <span>Assinatura Pendente</span>
                     </span>
                   )}
                 </div>
 
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="text-[11px] font-bold text-slate-600">Tipo de Pele / Fototipo</label>
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#6B2A3A]">
+                      Tipo de Pele / Fototipo
+                    </label>
                     <input
                       type="text"
                       value={anamnese.skinType}
                       onChange={(e) => setAnamnese((p) => ({ ...p, skinType: e.target.value }))}
-                      className="mt-1 w-full rounded-xl border border-[#E4DFD3] px-3 py-2 text-xs outline-none focus:border-[#0F1E36]"
+                      className="mt-1.5 w-full rounded-xl border border-[#E6D6DA] bg-[#FDFBFC] px-3.5 py-2.5 text-xs text-[#231217] outline-none focus:border-[#6B2A3A]"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-bold text-slate-600">Gestante ou Lactante?</label>
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#6B2A3A]">
+                      Gestante ou Lactante?
+                    </label>
                     <select
                       value={anamnese.pregnant}
                       onChange={(e) => setAnamnese((p) => ({ ...p, pregnant: e.target.value }))}
-                      className="mt-1 w-full rounded-xl border border-[#E4DFD3] px-3 py-2 text-xs outline-none focus:border-[#0F1E36]"
+                      className="mt-1.5 w-full rounded-xl border border-[#E6D6DA] bg-[#FDFBFC] px-3.5 py-2.5 text-xs text-[#231217] outline-none focus:border-[#6B2A3A]"
                     >
                       <option value="Não">Não</option>
                       <option value="Sim">Sim</option>
                     </select>
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="text-[11px] font-bold text-slate-600">Alergias / Medicações em uso</label>
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#6B2A3A]">
+                      Alergias, Sensibilidades ou Medicações em Uso
+                    </label>
                     <textarea
-                      rows={2}
+                      rows={3}
                       value={anamnese.allergies}
                       onChange={(e) => setAnamnese((p) => ({ ...p, allergies: e.target.value }))}
-                      className="mt-1 w-full rounded-xl border border-[#E4DFD3] px-3 py-2 text-xs outline-none focus:border-[#0F1E36]"
+                      className="mt-1.5 w-full rounded-xl border border-[#E6D6DA] bg-[#FDFBFC] px-3.5 py-2.5 text-xs text-[#231217] outline-none focus:border-[#6B2A3A]"
                     />
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FAF8F4] p-4">
-                  <div className="text-xs text-slate-600">
-                    Declaro que as informações acima são verdadeiras e autorizo o acompanhamento fotográfico clínico sigiloso.
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#ECE1E4] bg-[#FAF6F7] p-4">
+                  <div className="max-w-xl text-xs leading-relaxed text-[#5C4C51]">
+                    Declaro que as informações clínicas acima são verdadeiras e autorizo o acompanhamento fotográfico
+                    sigiloso para registro de evolução dos meus protocolos.
+                    {anamnese.termSigned && (
+                      <div style={editorialSerif} className="mt-2 text-lg italic text-[#4A1C28]">
+                        Mariana Alencar <span className="font-sans text-[10px] not-italic text-[#7A686E]">· Assinado eletronicamente</span>
+                      </div>
+                    )}
                   </div>
                   <button
                     type="button"
@@ -1041,9 +1538,9 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
                       pushNotification('admin', 'Anamnese e termo assinados', 'Mariana Alencar assinou eletronicamente.', 'agenda');
                       notify('Ficha salva e termo assinado eletronicamente!');
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F1E36] px-4 py-2 text-xs font-bold text-white hover:bg-[#1E3559]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#4A1C28] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#6B2A3A]"
                   >
-                    <FileSignature className="h-3.5 w-3.5" />
+                    <FileSignature className="h-4 w-4 text-[#E3C798]" />
                     <span>{anamnese.termSigned ? 'Atualizar Assinatura' : 'Assinar Termo Digital'}</span>
                   </button>
                 </div>
@@ -1058,358 +1555,495 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
                 onSelectThread={selectThread}
                 onSendToThread={sendChatMessage}
                 title={`Concierge — ${client.nome}`}
-                subtitle="Fale com a recepção ou com sua biomédica"
+                subtitle="Fale diretamente com a recepção ou com sua biomédica"
                 quickReplies={[
                   'Posso remarcar minha sessão de hoje?',
                   'Quais cuidados devo ter após o Laser?',
                   'Quero renovar meu pacote de drenagem.',
                 ]}
-                accentBg="bg-[#0F1E36]"
-                surfaceBg="bg-[#FAF8F5]"
+                accentBg="bg-[#4A1C28]"
+                surfaceBg="bg-[#FAF6F7]"
               />
             )}
           </DemoPortalLayout>
         )
       ) : (
-        /* ==================== MODERN 2026 MEDSPA PUBLIC SITE ==================== */
+        /* ==================== HIGH-CONTRAST LUXURY CLINIC (LASER&CO + ONODERA + VITTA + DIAZER) ==================== */
         <>
-          {/* LUMINOUS MODERN HERO */}
-          <section className="relative overflow-hidden border-b border-zinc-200/80 bg-gradient-to-b from-[#FFF8F6] via-white to-white py-14 sm:py-22">
-            {/* Soft vibrant ambient rose & peach glow */}
-            <div
-              className="pointer-events-none absolute -top-24 right-0 h-[420px] w-[420px] rounded-full bg-rose-400/15 blur-[110px]"
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute bottom-0 -left-20 h-[340px] w-[340px] rounded-full bg-amber-300/15 blur-[100px]"
-              aria-hidden="true"
-            />
+          {/* 1. DRAMATIC 50/50 SPLIT HERO (Onodera + Vitta + Diazer inspired) */}
+          <section className="relative overflow-hidden bg-[#231217] text-white">
+            <div className="mx-auto grid max-w-7xl lg:grid-cols-12">
+              {/* Left Full-Bleed Editorial Photo */}
+              <div className="relative min-h-[340px] lg:col-span-6 lg:min-h-[540px]">
+                <img
+                  src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1100&q=85"
+                  alt="Estética avançada e cuidado facial"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#231217] via-transparent to-black/20 lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[#231217]" />
+              </div>
 
-            <div className="relative z-10 mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-6">
-                <div className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50/90 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-rose-700">
-                  <Sparkles className="h-3.5 w-3.5 text-rose-500" />
-                  <span>Biomedicina Estética &amp; Laser · {client.bairro}</span>
+              {/* Right Deep Espresso-Burgundy Panel with Champagne Gold Details */}
+              <div className="relative flex flex-col justify-center px-6 py-12 sm:px-12 lg:col-span-6 lg:py-20">
+                <div className="inline-flex w-fit items-center gap-2 border-b border-[#D4B483]/50 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E3C798]">
+                  <span>{client.bairro} · Estética Avançada &amp; Laser</span>
                 </div>
 
-                <h1 className="mt-5 text-4xl font-extrabold leading-[1.06] tracking-tight text-zinc-950 sm:text-5xl lg:text-[52px]">
-                  Beleza real, ciência de precisão e{' '}
-                  <span className="bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 bg-clip-text text-transparent">
-                    resultados naturais.
-                  </span>
+                <h1
+                  style={editorialSerif}
+                  className="mt-6 text-4xl font-medium leading-[1.06] tracking-tight text-[#FAF6F0] sm:text-5xl lg:text-[56px]"
+                >
+                  Estética avançada com{' '}
+                  <em className="font-normal italic text-[#E3C798]">tecnologia</em> e cuidado individual.
                 </h1>
 
-                <p className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base">
-                  Protocolos personalizados com equipamentos certificados pela ANVISA, biomédicas
-                  especialistas e um <strong>Portal da Cliente</strong> para agendar online e
-                  acompanhar o saldo das suas sessões em <strong>{client.nome}</strong>.
+                <p className="mt-5 max-w-lg text-sm leading-relaxed text-[#DDD2D5] sm:text-base">
+                  Protocolos faciais, corporais e depilação a laser Soprano Ice com biomédicas
+                  especialistas, agendamento online 24h e controle de sessões direto no Portal da Cliente.
                 </p>
 
-                <div className="mt-7 flex flex-wrap gap-3">
+                <div className="mt-8 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={() => setBookingModal(TREATMENTS[0])}
-                    className="rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 px-6 py-3.5 text-xs font-bold text-white shadow-lg shadow-rose-600/25 transition hover:-translate-y-0.5 hover:brightness-105"
+                    className="rounded-full bg-[#D4B483] px-7 py-3.5 text-xs font-extrabold uppercase tracking-[0.12em] text-[#231217] shadow-lg shadow-black/25 transition hover:bg-[#E5CBA0]"
                   >
-                    Agendar Avaliação Online
+                    Agendar Avaliação
                   </button>
                   <button
                     type="button"
-                    onClick={() => scrollToSection('protocolos')}
-                    className="rounded-xl border border-zinc-200 bg-white px-6 py-3.5 text-xs font-bold text-zinc-900 shadow-xs transition hover:-translate-y-0.5 hover:border-rose-300 hover:text-rose-700"
+                    onClick={() => scrollToSection('queridinhos')}
+                    className="rounded-full border border-white/25 px-6 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:border-[#D4B483] hover:text-[#E3C798]"
                   >
-                    Ver Protocolos &amp; Pacotes
+                    Ver Procedimentos
                   </button>
                 </div>
 
-                <div className="mt-9 grid grid-cols-3 gap-4 border-t border-zinc-200/80 pt-6">
+                {/* Heritage / Credibility Bar (Onodera + Laser & Co style) */}
+                <div className="mt-10 grid grid-cols-3 gap-4 border-t border-white/15 pt-6">
                   <div>
-                    <div className="font-mono-tech text-2xl font-extrabold text-zinc-950">+3.500</div>
-                    <div className="text-[11px] font-medium text-zinc-500">Protocolos realizados</div>
-                  </div>
-                  <div>
-                    <div className="font-mono-tech text-2xl font-extrabold text-rose-600">ANVISA</div>
-                    <div className="text-[11px] font-medium text-zinc-500">Laser &amp; insumos originais</div>
-                  </div>
-                  <div>
-                    <div className="font-mono-tech text-2xl font-extrabold text-zinc-950">CRBM</div>
-                    <div className="text-[11px] font-medium text-zinc-500">Equipe especializada</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="relative lg:col-span-6">
-                <div className="overflow-hidden rounded-[2rem] border border-rose-100 bg-rose-50 shadow-2xl shadow-rose-900/10">
-                  <img
-                    src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1000&q=80"
-                    alt="Tratamento facial moderno em clínica de estética"
-                    loading="lazy"
-                    className="h-[360px] w-full object-cover sm:h-[460px]"
-                  />
-                </div>
-
-                {/* Live Floating Glass Availability Card */}
-                <div className="mt-3 grid grid-cols-2 gap-3 sm:absolute sm:right-4 sm:-bottom-5 sm:left-4 sm:mt-0">
-                  <div className="flex items-center gap-2.5 rounded-2xl border border-white/60 bg-white/95 p-3.5 shadow-xl backdrop-blur-md">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                      <Calendar className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <div className="text-xs font-extrabold text-zinc-950">Agenda Online 24h</div>
-                      <div className="text-[10px] font-medium text-emerald-700">● Horários livres hoje</div>
+                    <div style={editorialSerif} className="text-2xl font-semibold text-[#E3C798] sm:text-3xl">
+                      +3.500
                     </div>
+                    <div className="mt-0.5 text-[11px] text-[#C8B9BD]">Protocolos realizados</div>
                   </div>
-                  <div className="flex items-center gap-2.5 rounded-2xl border border-white/60 bg-white/95 p-3.5 shadow-xl backdrop-blur-md">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
-                      <Sparkles className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <div className="text-xs font-extrabold text-zinc-950">Saldo de Pacotes</div>
-                      <div className="text-[10px] text-zinc-500">Acompanhe sessões no app</div>
+                  <div>
+                    <div style={editorialSerif} className="text-2xl font-semibold text-white sm:text-3xl">
+                      12x
                     </div>
+                    <div className="mt-0.5 text-[11px] text-[#C8B9BD]">Sem juros nos pacotes</div>
+                  </div>
+                  <div>
+                    <div style={editorialSerif} className="text-2xl font-semibold text-[#E3C798] sm:text-3xl">
+                      ANVISA
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-[#C8B9BD]">Tecnologias originais</div>
                   </div>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* MODERN BENTO GRID — CLINIC & TECHNOLOGIES */}
-          <section id="clinica" className="border-b border-zinc-200/80 bg-[#FCF9F8] py-16">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          {/* 2. 3-COLUMN PHOTOGRAPHIC CATEGORY TILES (Laser & Company signature) */}
+          <section id="categorias" className="bg-white py-16">
+            <div className="mx-auto max-w-6xl px-5 sm:px-8">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-[0.16em] text-rose-600">
-                    Por que escolher a {client.nome}
+                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#8E4352]">
+                    Nossas Especialidades
                   </span>
-                  <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-zinc-950 sm:text-3xl">
-                    Tecnologia de ponta com atendimento acolhedor
+                  <h2 style={editorialSerif} className="mt-1 text-3xl font-semibold text-[#231217] sm:text-4xl">
+                    Escolha a área que você deseja cuidar
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleQuickRole('client')}
-                  className="text-xs font-bold text-rose-600 hover:underline"
+                  className="text-xs font-bold text-[#6B2A3A] hover:underline"
                 >
-                  Testar Portal da Cliente →
+                  Já é cliente? Ver saldo dos pacotes →
                 </button>
               </div>
 
-              <div className="mt-7 grid gap-4 lg:grid-cols-12">
-                <div className="overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-xs lg:col-span-5">
-                  <img
-                    src="https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&fit=crop&w=900&q=80"
-                    alt="Cabines privativas e ambiente moderno da clínica"
-                    loading="lazy"
-                    className="h-56 w-full object-cover"
-                  />
-                  <div className="p-5">
-                    <div className="text-sm font-extrabold text-zinc-950">Cabines Privativas &amp; Conforto</div>
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-600">
-                      Cada sala é reservada exclusivamente para o seu horário, garantindo privacidade,
-                      pontualidade e zero espera na recepção.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-                  {[
-                    {
-                      tag: 'TECNOLOGIA LASER',
-                      title: 'Soprano Ice com Resfriamento',
-                      desc: 'Sessões rápidas e confortáveis com controle de potência para todos os fototipos de pele.',
-                    },
-                    {
-                      tag: 'BIOSSEGURANÇA',
-                      title: 'Insumos Originais Rastreáveis',
-                      desc: 'Toxina botulínica e bioestimuladores de marcas líderes abertos na sua frente com registro de lote.',
-                    },
-                    {
-                      tag: 'DIGITAL & TRANSPARENTE',
-                      title: 'Saldo de Pacotes no Celular',
-                      desc: 'Visualize quantas sessões restam, assine sua anamnese digital e remarque com 1 clique.',
-                    },
-                    {
-                      tag: 'PÓS-PROCEDIMENTO',
-                      title: 'Acompanhamento Contínuo',
-                      desc: 'Chat direto com sua biomédica e lembretes automáticos na janela ideal de manutenção.',
-                    },
-                  ].map((card) => (
-                    <div
-                      key={card.title}
-                      className="flex flex-col justify-between rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-rose-200"
-                    >
-                      <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600">
-                          {card.tag}
-                        </span>
-                        <h3 className="mt-1.5 text-sm font-extrabold text-zinc-950">{card.title}</h3>
-                        <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">{card.desc}</p>
+              <div className="mt-8 grid gap-5 md:grid-cols-3">
+                {[
+                  {
+                    cat: 'Laser' as TreatmentCategory,
+                    title: 'Depilação a Laser',
+                    sub: '+40 ÁREAS · SOPRANO ICE',
+                    img: 'https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=800&q=80',
+                  },
+                  {
+                    cat: 'Faciais' as TreatmentCategory,
+                    title: 'Estética Facial & LED',
+                    sub: 'MELASMA · PEELING · HARMONIZAÇÃO',
+                    img: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80',
+                  },
+                  {
+                    cat: 'Corporais' as TreatmentCategory,
+                    title: 'Corporal & Drenagem',
+                    sub: 'CONTORNO · MÉTODO RENATA FRANÇA',
+                    img: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=800&q=80',
+                  },
+                ].map((tile) => (
+                  <button
+                    key={tile.title}
+                    type="button"
+                    onClick={() => {
+                      setCatFilter(tile.cat);
+                      scrollToSection('queridinhos');
+                    }}
+                    className="group relative h-80 overflow-hidden rounded-3xl text-left shadow-md"
+                  >
+                    <img
+                      src={tile.img}
+                      alt={tile.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#231217]/90 via-[#231217]/25 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+                      <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E3C798]">
+                        {tile.sub}
+                      </div>
+                      <div style={editorialSerif} className="mt-1 text-3xl font-medium">
+                        {tile.title}
+                      </div>
+                      <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 group-hover:text-[#E3C798]">
+                        <span>Ver protocolos</span>
+                        <span>→</span>
                       </div>
                     </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* PROTOCOLS & PACKAGES WITH REAL PHOTOGRAPHY */}
-          <section id="protocolos" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-[0.16em] text-rose-600">
-                  Menu de Protocolos
-                </span>
-                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-zinc-950 sm:text-3xl">
-                  Tratamentos faciais, corporais e a laser
-                </h2>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {(['Todos', 'Faciais', 'Corporais', 'Laser', 'Harmonização'] as TreatmentCategory[]).map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setCatFilter(cat)}
-                    className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
-                      catFilter === cat
-                        ? 'bg-zinc-950 text-white'
-                        : 'border border-zinc-200 bg-white text-zinc-600 hover:border-rose-300 hover:text-rose-700'
-                    }`}
-                  >
-                    {cat}
                   </button>
                 ))}
               </div>
             </div>
+          </section>
 
-            <div className="mt-7 grid gap-6 md:grid-cols-2">
-              {visibleTreatments.map((t) => (
-                <div
-                  key={t.id}
-                  className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-xs transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-lg hover:shadow-rose-900/5"
-                >
-                  <div className="relative h-48 overflow-hidden bg-zinc-100">
-                    <img
-                      src={t.imageUrl}
-                      alt={t.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-                    <div className="absolute top-3 left-3 flex items-center gap-2">
-                      <span className="rounded-full bg-white/95 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-rose-700 shadow-xs">
-                        {t.category}
-                      </span>
-                    </div>
-                    <div className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-                      <Clock className="h-3 w-3 text-rose-300" />
-                      <span>{t.duration}</span>
-                    </div>
+          {/* 3. INTERACTIVE TREATMENT FINDER BAR (Onodera signature) */}
+          <section className="border-y border-[#F0E2E6] bg-[#FDF5F7] py-10">
+            <div className="mx-auto max-w-5xl px-5 sm:px-8">
+              <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8E4352]">
+                    Buscador Inteligente
                   </div>
-
-                  <div className="flex flex-1 flex-col justify-between p-6">
-                    <div>
-                      <h3 className="text-lg font-extrabold tracking-tight text-zinc-950">{t.name}</h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">{t.desc}</p>
-                      <div className="mt-2.5 text-[11px] font-semibold text-rose-600">
-                        {t.professional} · {t.room}
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="mt-5 grid grid-cols-2 gap-2.5">
-                        <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50 p-3">
-                          <div className="text-[10px] font-semibold uppercase text-zinc-500">Sessão Avulsa</div>
-                          <div className="font-mono-tech text-base font-extrabold text-zinc-950">R$ {t.singlePrice}</div>
-                        </div>
-                        <div className="rounded-2xl border border-rose-200/80 bg-rose-50/70 p-3">
-                          <div className="text-[10px] font-bold uppercase text-rose-700">
-                            Pacote {t.packageSessions}x
-                          </div>
-                          <div className="font-mono-tech text-base font-extrabold text-zinc-950">R$ {t.packagePrice}</div>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setBookingModal(t);
-                          setBookingMode('pacote');
-                        }}
-                        className="mt-4 w-full rounded-xl bg-zinc-950 py-3 text-xs font-bold text-white transition hover:bg-rose-600"
-                      >
-                        Agendar Sessão ou Contratar Pacote
-                      </button>
-                    </div>
-                  </div>
+                  <h3 className="mt-0.5 text-lg font-extrabold text-[#231217]">
+                    Encontre o protocolo ideal para o seu objetivo
+                  </h3>
                 </div>
-              ))}
+                <div className="grid flex-1 gap-2.5 sm:grid-cols-3 md:max-w-2xl">
+                  <select
+                    value={finderRegion}
+                    onChange={(e) => {
+                      const val = e.target.value as typeof finderRegion;
+                      setFinderRegion(val);
+                      if (val === 'Rosto') setCatFilter('Faciais');
+                      else if (val === 'Corpo') setCatFilter('Corporais');
+                      else if (val === 'Pelos') setCatFilter('Laser');
+                      else setCatFilter('Todos');
+                    }}
+                    className="rounded-full border border-[#E5D3D8] bg-white px-4 py-2.5 text-xs font-semibold text-[#231217] outline-none focus:border-[#6B2A3A]"
+                  >
+                    <option value="Todas">Região: Todas</option>
+                    <option value="Rosto">Região: Rosto</option>
+                    <option value="Corpo">Região: Corpo</option>
+                    <option value="Pelos">Região: Pelos / Laser</option>
+                  </select>
+
+                  <select
+                    value={finderGoal}
+                    onChange={(e) => {
+                      const val = e.target.value as typeof finderGoal;
+                      setFinderGoal(val);
+                      if (val === 'Rejuvenescimento') setCatFilter('Harmonização');
+                      else if (val === 'Depilação') setCatFilter('Laser');
+                      else if (val === 'Contorno') setCatFilter('Corporais');
+                      else setCatFilter('Todos');
+                    }}
+                    className="rounded-full border border-[#E5D3D8] bg-white px-4 py-2.5 text-xs font-semibold text-[#231217] outline-none focus:border-[#6B2A3A]"
+                  >
+                    <option value="Todos">Objetivo: Todos</option>
+                    <option value="Rejuvenescimento">Rejuvenescimento &amp; Botox</option>
+                    <option value="Depilação">Depilação Definitiva</option>
+                    <option value="Contorno">Contorno &amp; Drenagem</option>
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('queridinhos')}
+                    className="rounded-full bg-[#6B2A3A] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#4A1C28]"
+                  >
+                    Ver Recomendados
+                  </button>
+                </div>
+              </div>
             </div>
           </section>
 
-          {/* SPECIALISTS TEAM */}
-          <section id="especialistas" className="border-t border-zinc-200/80 bg-[#FCF9F8] py-16">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6">
-              <span className="text-xs font-bold uppercase tracking-[0.16em] text-rose-600">
-                Corpo Clínico
-              </span>
-              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-zinc-950 sm:text-3xl">
-                Especialistas dedicadas à sua segurança e naturalidade
-              </h2>
-              <div className="mt-7 grid gap-5 md:grid-cols-3">
+          {/* 4. "OS QUERIDINHOS" — ROSE-BURGUNDY GRADIENT BAND WITH FROSTED GLASS CARDS (Laser & Co + Onodera pricing) */}
+          <section
+            id="queridinhos"
+            className="bg-gradient-to-br from-[#4A1C28] via-[#6B2A3A] to-[#8E4352] py-20 text-white"
+          >
+            <div className="mx-auto max-w-6xl px-5 sm:px-8">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#E3C798]">
+                    Os Queridinhos da Clínica
+                  </span>
+                  <h2 style={editorialSerif} className="mt-1 text-3xl font-medium sm:text-5xl">
+                    Procedimentos mais procurados
+                  </h2>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {(['Todos', 'Faciais', 'Corporais', 'Laser', 'Harmonização'] as TreatmentCategory[]).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCatFilter(cat)}
+                      className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                        catFilter === cat
+                          ? 'bg-white text-[#4A1C28]'
+                          : 'border border-white/25 bg-white/10 text-white hover:bg-white/20'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-10 grid gap-6 md:grid-cols-2">
+                {visibleTreatments.map((t) => {
+                  const installment = Math.round(t.packagePrice / 10);
+                  return (
+                    <article
+                      key={t.id}
+                      className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-white/15 bg-white/10 backdrop-blur-md transition hover:-translate-y-1 hover:bg-white/15"
+                    >
+                      <div className="relative h-48 overflow-hidden">
+                        <img
+                          src={t.imageUrl}
+                          alt={t.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#3A1219]/85 via-transparent to-transparent" />
+                        <div className="absolute top-3 left-3 rounded-full bg-[#231217]/80 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#E3C798] backdrop-blur-xs">
+                          {t.category}
+                        </div>
+                        <div className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
+                          <Clock className="h-3 w-3 text-[#E3C798]" />
+                          <span>{t.duration}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-1 flex-col justify-between p-6">
+                        <div>
+                          <div className="text-[11px] font-medium text-[#F1D5DA]">
+                            {t.professional} · {t.room}
+                          </div>
+                          <h3 style={editorialSerif} className="mt-1 text-2xl font-medium text-white">
+                            {t.name}
+                          </h3>
+                          <p className="mt-2 text-xs leading-relaxed text-white/80">{t.desc}</p>
+                        </div>
+
+                        <div className="mt-5 flex flex-wrap items-end justify-between gap-4 border-t border-white/15 pt-4">
+                          <div>
+                            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#E3C798]">
+                              Pacote {t.packageSessions} sessões
+                            </div>
+                            <div className="font-mono-tech text-lg font-extrabold text-white">
+                              10x de R$ {installment}{' '}
+                              <span className="text-[11px] font-normal text-white/75">sem juros</span>
+                            </div>
+                            <div className="text-[11px] text-white/70">
+                              ou sessão avulsa R$ {t.singlePrice}
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setBookingModal(t);
+                              setBookingMode('pacote');
+                            }}
+                            className="rounded-full bg-white px-5 py-2.5 text-xs font-extrabold text-[#4A1C28] transition hover:bg-[#E3C798]"
+                          >
+                            Agendar Avaliação →
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* 5. DARK CLINICAL TECHNOLOGY SPOTLIGHT (Diazer + Laser & Co signature) */}
+          <section id="tecnologias" className="bg-[#141312] py-20 text-white">
+            <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-5">
+                <div className="overflow-hidden rounded-3xl border border-[#D4B483]/30">
+                  <img
+                    src="https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&fit=crop&w=900&q=85"
+                    alt="Tecnologia clínica de última geração"
+                    loading="lazy"
+                    className="h-80 w-full object-cover sm:h-96"
+                  />
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#D4B483]">
+                  Tecnologia de Ponta
+                </span>
+                <h2 style={editorialSerif} className="mt-2 text-3xl font-medium leading-tight sm:text-5xl">
+                  Beleza natural, equipamentos de alta precisão e <em className="italic text-[#D4B483]">segurança clínica</em>.
+                </h2>
+                <p className="mt-4 text-sm leading-relaxed text-zinc-400">
+                  Trabalhamos exclusivamente com plataformas certificadas pela ANVISA — como{' '}
+                  <strong className="text-white">Soprano Ice Titanium</strong>,{' '}
+                  <strong className="text-white">Ultrassom Microfocado</strong> e{' '}
+                  <strong className="text-white">Fotobiomodulação LED</strong> — operadas por
+                  biomédicas habilitadas em cabines individuais.
+                </p>
+
+                <div className="mt-6 grid grid-cols-3 gap-4 border-y border-white/10 py-5">
+                  <div>
+                    <div className="font-mono-tech text-2xl font-extrabold text-[#D4B483]">3</div>
+                    <div className="text-[11px] text-zinc-400">Salas equipadas</div>
+                  </div>
+                  <div>
+                    <div className="font-mono-tech text-2xl font-extrabold text-white">100%</div>
+                    <div className="text-[11px] text-zinc-400">Insumos rastreados</div>
+                  </div>
+                  <div>
+                    <div className="font-mono-tech text-2xl font-extrabold text-[#2A9D8F]">24h</div>
+                    <div className="text-[11px] text-zinc-400">Agendamento online</div>
+                  </div>
+                </div>
+
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setBookingModal(TREATMENTS[0])}
+                    className="rounded-full bg-[#2A8B82] px-7 py-3.5 text-xs font-extrabold uppercase tracking-wider text-white transition hover:bg-[#23756D]"
+                  >
+                    Agendar Avaliação Gratuita
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleQuickRole('client')}
+                    className="rounded-full border border-white/25 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition hover:border-[#D4B483] hover:text-[#D4B483]"
+                  >
+                    Testar Área da Cliente
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 6. 4-STEP CONSULTATION JOURNEY (Vitta Estética signature) */}
+          <section id="jornada" className="border-b border-zinc-200 bg-white py-20">
+            <div className="mx-auto max-w-6xl px-5 sm:px-8">
+              <div className="text-center">
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#8E4352]">
+                  Atendimento Personalizado
+                </span>
+                <h2 style={editorialSerif} className="mt-1 text-3xl font-semibold text-[#231217] sm:text-4xl">
+                  Como funciona a sua jornada na {client.nome}
+                </h2>
+              </div>
+
+              <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {[
-                  { name: 'Dra. Larissa Monteiro', reg: 'CRBM-2 4812 · Biomédica Esteta', bio: 'Especialista em harmonização facial natural, toxina preventiva e protocolos a laser.', initials: 'LM' },
-                  { name: 'Est. Camila Duarte', reg: 'Esteticista & Cosmetóloga', bio: 'Foco em tratamento de melasma, revitalização cutânea e limpeza de pele com LED.', initials: 'CD' },
-                  { name: 'Est. Juliana Paiva', reg: 'Especialista Corporal', bio: 'Habilitada no método Renata França, pós-operatório e modelagem corporal segura.', initials: 'JP' },
-                ].map((sp) => (
-                  <div key={sp.name} className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-xs">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-sm font-extrabold text-white shadow-sm">
-                      {sp.initials}
+                  { step: '01', title: 'Agendamento Online', desc: 'Escolha o procedimento e o melhor horário sem precisar esperar retorno.' },
+                  { step: '02', title: 'Avaliação & Anamnese', desc: 'Mapeamento facial/corporal e ficha digital sigilosa antes do início.' },
+                  { step: '03', title: 'Protocolo sob Medida', desc: 'Sessões em cabines privativas com abate automático do seu pacote.' },
+                  { step: '04', title: 'Acompanhamento', desc: 'Pós-procedimento pelo chat da clínica e lembrete na janela de manutenção.' },
+                ].map((s) => (
+                  <div key={s.step} className="rounded-3xl border border-[#EAE0E3] bg-[#FDF9FA] p-6">
+                    <div className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#4A1C28] font-mono-tech text-xs font-bold text-[#E3C798]">
+                      {s.step}
                     </div>
-                    <div className="mt-3.5 text-base font-extrabold text-zinc-950">{sp.name}</div>
-                    <div className="text-[11px] font-bold text-rose-600">{sp.reg}</div>
-                    <p className="mt-2 text-xs leading-relaxed text-zinc-600">{sp.bio}</p>
+                    <h3 className="mt-4 text-sm font-extrabold text-[#231217]">{s.title}</h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">{s.desc}</p>
                   </div>
                 ))}
               </div>
             </div>
           </section>
 
-          {/* INTERACTIVE BEFORE & AFTER PROTOCOL COMPARATOR */}
-          <section id="resultados" className="border-t border-zinc-200/80 bg-white py-16">
-            <div className="mx-auto max-w-4xl px-4 sm:px-6">
-              <div className="text-center">
-                <span className="text-xs font-bold uppercase tracking-[0.16em] text-rose-600">
-                  Evolução Clínica
+          {/* 7. BEFORE & AFTER + SPECIALISTS + PATIENT REVIEWS */}
+          <section id="especialistas" className="bg-[#FAF7F5] py-20">
+            <div className="mx-auto max-w-6xl space-y-16 px-5 sm:px-8">
+              {/* Specialists */}
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#8E4352]">
+                  Corpo Clínico
                 </span>
-                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-zinc-950 sm:text-3xl">
-                  Comparador Interativo de Protocolo (Antes &amp; Depois)
+                <h2 style={editorialSerif} className="mt-1 text-3xl font-semibold text-[#231217] sm:text-4xl">
+                  Especialistas habilitadas em estética avançada
                 </h2>
-                <p className="mt-1 text-xs text-zinc-500">
-                  Arraste o controle para visualizar o acompanhamento registrado no prontuário digital.
-                </p>
+                <div className="mt-7 grid gap-5 md:grid-cols-3">
+                  {[
+                    { name: 'Dra. Larissa Monteiro', reg: 'CRBM-2 4812 · Biomédica Esteta', bio: 'Harmonização facial natural, toxina preventiva e protocolos a laser Soprano Ice.', initials: 'LM' },
+                    { name: 'Est. Camila Duarte', reg: 'Esteticista & Cosmetóloga', bio: 'Tratamento de melasma, revitalização cutânea e limpeza de pele com LED.', initials: 'CD' },
+                    { name: 'Est. Juliana Paiva', reg: 'Especialista Corporal', bio: 'Método Renata França, pós-operatório e protocolos de contorno corporal.', initials: 'JP' },
+                  ].map((sp) => (
+                    <div key={sp.name} className="rounded-3xl border border-[#EAE3DC] bg-white p-6 shadow-xs">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#4A1C28] text-sm font-bold text-[#E3C798]">
+                        {sp.initials}
+                      </div>
+                      <div style={editorialSerif} className="mt-4 text-2xl font-semibold text-[#231217]">
+                        {sp.name}
+                      </div>
+                      <div className="text-[11px] font-bold text-[#8E4352]">{sp.reg}</div>
+                      <p className="mt-2 text-xs leading-relaxed text-zinc-600">{sp.bio}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              <div className="mt-6 rounded-3xl border border-zinc-200/80 bg-[#FCF9F8] p-6 shadow-xs">
-                <div className="relative h-48 overflow-hidden rounded-2xl border border-rose-200/60">
-                  <div className="absolute inset-0 flex items-center justify-end bg-gradient-to-r from-rose-100 via-pink-100 to-amber-100 px-6 text-right">
+              {/* Interactive Before/After Comparator */}
+              <div className="rounded-3xl border border-[#EAE3DC] bg-white p-6 shadow-xs sm:p-8">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#8E4352]">
+                      Evolução Clínica
+                    </span>
+                    <h3 style={editorialSerif} className="mt-1 text-2xl font-semibold text-[#231217] sm:text-3xl">
+                      Comparador de Protocolo (Antes &amp; Depois)
+                    </h3>
+                  </div>
+                  <span className="text-xs font-semibold text-[#6B2A3A]">Arraste o controle abaixo</span>
+                </div>
+
+                <div className="relative mt-5 h-44 overflow-hidden rounded-2xl border border-[#E5D3D8]">
+                  <div className="absolute inset-0 flex items-center justify-end bg-gradient-to-r from-[#F6E6EA] to-[#E8C5CE] px-6 text-right">
                     <div>
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-rose-700">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B2A3A]">
                         Após 4 Sessões · Protocolo Melasma &amp; LED
                       </div>
-                      <div className="mt-1 text-lg font-extrabold text-zinc-950">
-                        Uniformização + Luminosidade
+                      <div style={editorialSerif} className="mt-1 text-2xl font-semibold text-[#231217]">
+                        Uniformização &amp; Luminosidade
                       </div>
                     </div>
                   </div>
                   <div
-                    className="absolute inset-y-0 left-0 flex items-center overflow-hidden bg-gradient-to-r from-zinc-900 to-zinc-700 px-6 text-white"
+                    className="absolute inset-y-0 left-0 flex items-center overflow-hidden bg-gradient-to-r from-[#231217] to-[#4A1C28] px-6 text-white"
                     style={{ width: `${beforeAfterPct}%` }}
                   >
                     <div className="min-w-[200px]">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-rose-300">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#E3C798]">
                         Avaliação Inicial · Dia 01
                       </div>
-                      <div className="mt-1 text-lg font-extrabold">
+                      <div style={editorialSerif} className="mt-1 text-2xl font-medium">
                         Mapeamento Facial Digital
                       </div>
                     </div>
@@ -1424,56 +2058,41 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
                     max={85}
                     value={beforeAfterPct}
                     onChange={(e) => setBeforeAfterPct(Number(e.target.value))}
-                    className="flex-1 accent-rose-600"
+                    className="flex-1 accent-[#6B2A3A]"
                   />
-                  <span className="text-[11px] font-bold text-rose-600">Depois ({beforeAfterPct}%)</span>
+                  <span className="text-[11px] font-bold text-[#6B2A3A]">Depois ({beforeAfterPct}%)</span>
                 </div>
-                <p className="mt-3 text-center text-[10px] text-zinc-500">
-                  Aviso ético: os resultados variam conforme biotipo, fototipo e adesão ao protocolo prescrito em avaliação clínica.
-                </p>
               </div>
-            </div>
-          </section>
 
-          {/* TESTIMONIALS */}
-          <section id="depoimentos-est" className="border-t border-zinc-200/80 bg-[#FCF9F8] py-16">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6">
-              <div className="text-center">
-                <span className="text-xs font-bold uppercase tracking-[0.16em] text-rose-600">
-                  Histórias de Pacientes
-                </span>
-                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-zinc-950 sm:text-3xl">
-                  Confiança construída em cada atendimento
-                </h2>
-              </div>
-              <div className="mt-7 grid gap-5 md:grid-cols-3">
+              {/* Reviews */}
+              <div className="grid gap-5 md:grid-cols-3">
                 {[
                   {
-                    quote: 'Ambiente impecável e atendimento super humano. Amo poder acompanhar quantas sessões faltam no meu pacote de laser e remarcar pelo portal sem burocracia.',
+                    quote: 'Ambiente impecável e atendimento super humano. Acompanho o saldo do meu pacote de laser e remarco pelo portal sem burocracia.',
                     author: 'Mariana Alencar',
-                    proc: 'Pacote Depilação a Laser',
+                    proc: 'Pacote Soprano Ice',
                   },
                   {
-                    quote: 'Fiz toxina preventiva com a Dra. Larissa e o resultado ficou extremamente natural. O lembrete de retorno e o pós-procedimento pelo chat fazem toda a diferença.',
+                    quote: 'Fiz toxina preventiva com a Dra. Larissa e o resultado ficou extremamente natural. O cuidado no pós-procedimento faz toda diferença.',
                     author: 'Fernanda Nóbrega',
                     proc: 'Harmonização Preventiva',
                   },
                   {
-                    quote: 'A limpeza de pele com LED transformou a textura do meu rosto. A ficha de anamnese digital já estava preenchida quando cheguei — atendimento pontualíssimo.',
+                    quote: 'A limpeza de pele com LED transformou minha pele. Ficha de anamnese digital pronta antes da chegada e zero espera.',
                     author: 'Carolina Medeiros',
                     proc: 'Protocolo Facial LED',
                   },
                 ].map((dep) => (
-                  <div key={dep.author} className="rounded-3xl border border-zinc-200/80 bg-white p-6 shadow-xs">
-                    <div className="flex gap-0.5 text-amber-400">
+                  <div key={dep.author} className="rounded-3xl border border-[#EAE3DC] bg-white p-6">
+                    <div className="flex gap-0.5 text-[#D4B483]">
                       {[1, 2, 3, 4, 5].map((s) => (
-                        <Star key={s} className="h-3.5 w-3.5 fill-amber-400" />
+                        <Star key={s} className="h-3.5 w-3.5 fill-[#D4B483]" />
                       ))}
                     </div>
                     <p className="mt-3 text-xs leading-relaxed text-zinc-600">&ldquo;{dep.quote}&rdquo;</p>
                     <div className="mt-4 border-t border-zinc-100 pt-3">
-                      <div className="text-xs font-extrabold text-zinc-950">{dep.author}</div>
-                      <div className="text-[11px] font-semibold text-rose-600">{dep.proc}</div>
+                      <div className="text-xs font-extrabold text-[#231217]">{dep.author}</div>
+                      <div className="text-[11px] font-semibold text-[#8E4352]">{dep.proc}</div>
                     </div>
                   </div>
                 ))}
@@ -1481,35 +2100,38 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
             </div>
           </section>
 
-          {/* MODERN OBSIDIAN FOOTER */}
-          <footer className="border-t border-zinc-800 bg-zinc-950 py-12 text-zinc-300">
-            <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 md:grid-cols-4">
+          {/* 8. STRUCTURED DARK FOOTER */}
+          <footer className="bg-[#141312] py-14 text-zinc-300">
+            <div className="mx-auto grid max-w-6xl gap-8 px-5 sm:px-8 md:grid-cols-4">
               <div className="md:col-span-2">
-                <div className="flex items-center gap-2 text-white">
-                  <Sparkles className="h-4 w-4 text-rose-400" />
-                  <span className="text-sm font-extrabold">{client.nome}</span>
+                <div style={editorialSerif} className="text-2xl font-semibold text-white">
+                  {client.nome}
                 </div>
                 <p className="mt-2 max-w-sm text-xs leading-relaxed text-zinc-400">
-                  Clínica de estética avançada, harmonização natural e protocolos a laser com
-                  agendamento online e acompanhamento digital personalizado.
+                  Clínica de estética avançada, depilação a laser e harmonização facial com
+                  agendamento online, saldo de pacotes e gestão clínica integrada.
                 </p>
               </div>
               <div className="text-xs">
-                <div className="font-bold text-white">Horários</div>
-                <div className="mt-2 space-y-1 text-zinc-400">
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4B483]">
+                  Atendimento
+                </div>
+                <div className="mt-3 space-y-1.5 text-zinc-400">
                   <div>Seg a Sex · 09h às 19h</div>
                   <div>Sábado · 09h às 14h</div>
                   <div>WhatsApp: {client.telFormatted}</div>
                 </div>
               </div>
               <div className="text-xs">
-                <div className="font-bold text-white">Endereço</div>
-                <div className="mt-2 space-y-1 text-zinc-400">
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4B483]">
+                  Localização
+                </div>
+                <div className="mt-3 space-y-1.5 text-zinc-400">
                   <div>{client.endereco}</div>
                   <button
                     type="button"
                     onClick={() => handleQuickRole('admin')}
-                    className="mt-2 inline-block font-semibold text-rose-400 hover:underline"
+                    className="mt-2 inline-block font-semibold text-[#E3C798] hover:underline"
                   >
                     Acesso Gestão Clínica →
                   </button>
@@ -1522,66 +2144,72 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
 
       {/* BOOKING / PACKAGE MODAL */}
       {bookingModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-3xl border border-[#ECE1E4] bg-white p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600">
+                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8E4352]">
                   Agendamento Online · {bookingModal.room}
                 </span>
-                <h3 className="mt-0.5 text-lg font-extrabold text-zinc-950">
+                <h3 style={editorialSerif} className="mt-1 text-2xl font-semibold text-[#231217]">
                   {bookingModal.name}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setBookingModal(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+                className="rounded-full p-1.5 text-[#7A686E] hover:bg-[#FAF4F6] hover:text-[#231217]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={confirmBooking} className="mt-4 space-y-4">
-              <div className="grid grid-cols-2 gap-2">
+            <form onSubmit={confirmBooking} className="mt-5 space-y-4">
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setBookingMode('avulso')}
-                  className={`rounded-2xl border p-3 text-left text-xs ${
+                  className={`rounded-2xl border p-3.5 text-left text-xs transition ${
                     bookingMode === 'avulso'
-                      ? 'border-[#2B211E] bg-[#FAF8F5] font-bold text-[#2B211E]'
-                      : 'border-[#E6DACB] text-[#6B5A53]'
+                      ? 'border-[#4A1C28] bg-[#FAF4F6] font-bold text-[#231217]'
+                      : 'border-[#ECE1E4] text-[#7A686E] hover:border-[#D5BFC5]'
                   }`}
                 >
                   <div>Sessão Avulsa</div>
-                  <div className="mt-0.5 font-mono-tech">R$ {bookingModal.singlePrice}</div>
+                  <div className="mt-1 font-mono-tech text-sm font-extrabold text-[#4A1C28]">
+                    R$ {bookingModal.singlePrice}
+                  </div>
                 </button>
                 <button
                   type="button"
                   onClick={() => setBookingMode('pacote')}
-                  className={`rounded-2xl border p-3 text-left text-xs ${
+                  className={`rounded-2xl border p-3.5 text-left text-xs transition ${
                     bookingMode === 'pacote'
-                      ? 'border-[#8C5B47] bg-[#F5EDE4] font-bold text-[#2B211E]'
-                      : 'border-[#E6DACB] text-[#6B5A53]'
+                      ? 'border-[#4A1C28] bg-[#FAF4F6] font-bold text-[#231217]'
+                      : 'border-[#ECE1E4] text-[#7A686E] hover:border-[#D5BFC5]'
                   }`}
                 >
                   <div>Pacote {bookingModal.packageSessions} sessões</div>
-                  <div className="mt-0.5 font-mono-tech">R$ {bookingModal.packagePrice}</div>
+                  <div className="mt-1 font-mono-tech text-sm font-extrabold text-[#4A1C28]">
+                    R$ {bookingModal.packagePrice}
+                  </div>
                 </button>
               </div>
 
               <div>
-                <div className="text-[11px] font-bold text-[#6B5A53]">Horário disponível (Amanhã)</div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#6B2A3A]">
+                  Horário disponível (Amanhã)
+                </div>
                 <div className="mt-2 grid grid-cols-4 gap-2">
                   {['09:30', '11:00', '14:00', '16:30'].map((h) => (
                     <button
                       key={h}
                       type="button"
                       onClick={() => setBookingTime(h)}
-                      className={`rounded-xl border py-2 font-mono-tech text-xs font-bold ${
+                      className={`rounded-xl border py-2 font-mono-tech text-xs font-bold transition ${
                         bookingTime === h
-                          ? 'border-[#2B211E] bg-[#2B211E] text-white'
-                          : 'border-[#E6DACB] text-[#2B211E]'
+                          ? 'border-[#4A1C28] bg-[#4A1C28] text-[#E3C798]'
+                          : 'border-[#ECE1E4] text-[#231217] hover:border-[#8E4352]'
                       }`}
                     >
                       {h}
@@ -1592,7 +2220,7 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
 
               <button
                 type="submit"
-                className="w-full rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 py-3 text-xs font-bold text-white shadow-md shadow-rose-600/20 hover:brightness-105"
+                className="w-full rounded-full bg-[#4A1C28] py-3.5 text-xs font-extrabold uppercase tracking-[0.1em] text-[#FAF6F0] shadow-md transition hover:bg-[#6B2A3A]"
               >
                 {bookingMode === 'pacote'
                   ? `Fechar Pacote (R$ ${bookingModal.packagePrice}) & Agendar 1ª Sessão`

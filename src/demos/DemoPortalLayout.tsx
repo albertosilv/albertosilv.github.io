@@ -8,7 +8,7 @@ export interface PortalMenuItem {
   badge?: string | number;
 }
 
-export type PortalVariant = 'light' | 'warm' | 'dark' | 'wine' | 'sage' | 'indigo';
+export type PortalVariant = 'light' | 'warm' | 'dark' | 'wine' | 'sage' | 'indigo' | 'burgundy';
 
 interface DemoPortalLayoutProps {
   badge: string;
@@ -81,6 +81,25 @@ const VARIANT_STYLES: Record<
     backBtn: 'border-[#E4DFD3] bg-[#FAF8F4] text-[#0F1E36] hover:bg-[#F0ECE3]',
     mobileTabActive: 'bg-[#0F1E36]/10 text-[#0F1E36] ring-1 ring-[#0F1E36]/20 font-semibold',
     mobileTabInactive: 'text-slate-600 hover:bg-[#F0ECE3]',
+    liveChip: 'border-emerald-200/80 bg-emerald-50 text-emerald-700',
+  },
+  burgundy: {
+    page: 'bg-[#FAF6F7] text-[#231217]',
+    sidebar: 'bg-white border-[#ECE1E4]',
+    topbar: 'bg-white/90 border-[#ECE1E4] backdrop-blur-md',
+    divider: 'border-[#F1E6E9]',
+    avatar: 'bg-gradient-to-br from-[#4A1C28] to-[#7A3244] text-[#E3C798] shadow-sm shadow-[#4A1C28]/25',
+    badgeText: 'text-[#8E4352]',
+    activeItem: 'bg-[#4A1C28]/[0.07] text-[#4A1C28] font-semibold',
+    activeIndicator: 'bg-[#D4B483]',
+    activeIcon: 'text-[#4A1C28]',
+    inactiveItem: 'text-[#6B5B60] hover:bg-[#FAF4F6] hover:text-[#231217]',
+    badgePillActive: 'bg-[#4A1C28] text-[#E3C798]',
+    badgePillInactive: 'bg-[#F4EAED] text-[#6B2A3A]',
+    muted: 'text-[#7A686E]',
+    backBtn: 'border-[#E6D6DA] bg-[#FAF4F6] text-[#4A1C28] hover:bg-[#F3E6EA]',
+    mobileTabActive: 'bg-[#4A1C28]/10 text-[#4A1C28] ring-1 ring-[#4A1C28]/20 font-semibold',
+    mobileTabInactive: 'text-[#6B5B60] hover:bg-[#F4EAED]',
     liveChip: 'border-emerald-200/80 bg-emerald-50 text-emerald-700',
   },
   dark: {
