@@ -20,9 +20,7 @@ import {
   Plus,
   Printer,
   Search,
-  Sparkles,
   Star,
-  Users,
   X,
 } from 'lucide-react';
 import type { RoutePath } from '../hooks/useHashRoute';
@@ -641,15 +639,21 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
           </button>
 
           {activeView === 'public' && (
-            <nav className="hidden items-center gap-6 text-xs font-semibold text-slate-600 md:flex">
+            <nav className="hidden items-center gap-5 text-xs font-semibold text-slate-600 md:flex">
+              <button type="button" onClick={() => scrollToSection('sobre')} className="hover:text-indigo-600">
+                A Instituição
+              </button>
               <button type="button" onClick={() => scrollToSection('cursos')} className="hover:text-indigo-600">
-                Cursos &amp; Trilhas
+                Cursos
               </button>
-              <button type="button" onClick={() => scrollToSection('metodologia')} className="hover:text-indigo-600">
-                Metodologia &amp; AVA
+              <button type="button" onClick={() => scrollToSection('docentes')} className="hover:text-indigo-600">
+                Docentes
               </button>
-              <button type="button" onClick={() => handleQuickRole('client')} className="hover:text-indigo-600">
-                Área do Aluno
+              <button type="button" onClick={() => scrollToSection('depoimentos')} className="hover:text-indigo-600">
+                Depoimentos
+              </button>
+              <button type="button" onClick={() => scrollToSection('faq')} className="hover:text-indigo-600">
+                Dúvidas
               </button>
             </nav>
           )}
@@ -1283,70 +1287,137 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
           </DemoPortalLayout>
         )
       ) : (
-        /* ==================== PUBLIC SCHOOL / COURSES SITE ==================== */
+        /* ==================== INSTITUTIONAL SCHOOL / COURSES SITE ==================== */
         <>
-          <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 py-16 text-white sm:py-24">
+          {/* INSTITUTIONAL HERO WITH REAL PHOTOGRAPHY */}
+          <section className="relative overflow-hidden border-b border-slate-200 bg-white py-14 sm:py-20">
             <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-7">
-                <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3.5 py-1 text-xs font-semibold text-indigo-200">
+              <div className="lg:col-span-6">
+                <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1 text-xs font-bold text-indigo-700">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                   <span>
                     {client.nota} Google ({client.aval} avaliações) · Matrículas Abertas 2027
                   </span>
                 </div>
-                <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-                  Ensino presencial e online com{' '}
-                  <span className="text-indigo-400">plataforma própria e certificado.</span>
+                <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl">
+                  Formação de excelência, do presencial ao{' '}
+                  <span className="text-indigo-600">ensino digital.</span>
                 </h1>
-                <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                  Matrícula 100% digital em 2 minutos, Portal do Aluno com vídeo-aulas, boletim,
-                  boletos/Pix e acompanhamento direto com professores em <strong>{client.nome}</strong>.
+                <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
+                  Há mais de 12 anos formando alunos com metodologia prática, professores atuantes no
+                  mercado e um <strong>Portal do Aluno (AVA) próprio</strong> para aulas, boletim,
+                  certificados e atendimento direto às famílias em <strong>{client.nome}</strong>.
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <button
                     type="button"
                     onClick={() => scrollToSection('cursos')}
-                    className="rounded-xl bg-indigo-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-indigo-400"
+                    className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition hover:bg-indigo-700"
                   >
-                    Explorar Cursos
+                    Conhecer Cursos &amp; Turmas
                   </button>
                   <button
                     type="button"
                     onClick={() => handleQuickRole('client')}
-                    className="rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/15"
+                    className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 transition hover:border-indigo-400 hover:text-indigo-700"
                   >
-                    Testar Portal do Aluno (AVA)
+                    Acessar Portal do Aluno
                   </button>
+                </div>
+
+                <div className="mt-8 grid grid-cols-3 gap-4 border-t border-slate-200 pt-6">
+                  <div>
+                    <div className="font-mono-tech text-2xl font-extrabold text-slate-950">4.200+</div>
+                    <div className="text-[11px] font-medium text-slate-500">Alunos formados</div>
+                  </div>
+                  <div>
+                    <div className="font-mono-tech text-2xl font-extrabold text-indigo-600">94%</div>
+                    <div className="text-[11px] font-medium text-slate-500">Aprovação &amp; empregabilidade</div>
+                  </div>
+                  <div>
+                    <div className="font-mono-tech text-2xl font-extrabold text-slate-950">12 anos</div>
+                    <div className="text-[11px] font-medium text-slate-500">De tradição na região</div>
+                  </div>
                 </div>
               </div>
 
-              <div className="lg:col-span-5">
-                <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-md">
-                  <div className="flex items-center justify-between text-xs text-indigo-200">
-                    <span className="font-bold uppercase tracking-wider">Resumo da Plataforma</span>
-                    <Sparkles className="h-4 w-4 text-amber-400" />
+              <div className="relative lg:col-span-6">
+                <div className="overflow-hidden rounded-[2rem] border border-slate-200 shadow-xl shadow-slate-900/10">
+                  <img
+                    src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=80"
+                    alt="Estudantes em sala de aula colaborativa"
+                    loading="lazy"
+                    className="h-[340px] w-full object-cover sm:h-[420px]"
+                  />
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:absolute sm:right-4 sm:-bottom-5 sm:left-4 sm:mt-0">
+                  <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                      <PlayCircle className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-extrabold text-slate-950">AVA Integrado</div>
+                      <div className="text-[10px] text-slate-500">Aulas gravadas + certificado</div>
+                    </div>
                   </div>
-                  <div className="mt-4 grid grid-cols-2 gap-3">
-                    {[
-                      { icon: PlayCircle, label: 'AVA Próprio', val: 'Sem taxas de terceiros' },
-                      { icon: CreditCard, label: 'Pix & Boletos', val: 'Baixa automática' },
-                      { icon: Award, label: 'Certificado', val: 'Emissão ao concluir' },
-                      { icon: Users, label: 'CRM Secretaria', val: 'Funil de matrículas' },
-                    ].map((item) => (
-                      <div key={item.label} className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
-                        <item.icon className="h-4 w-4 text-indigo-300" />
-                        <div className="mt-2 text-xs font-bold text-white">{item.label}</div>
-                        <div className="text-[11px] text-slate-300">{item.val}</div>
-                      </div>
-                    ))}
+                  <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                      <CheckCircle2 className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-extrabold text-slate-950">Matrícula Digital</div>
+                      <div className="text-[10px] text-slate-500">Contrato + Pix em 2 min</div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </section>
 
+          {/* ABOUT INSTITUTION & INFRASTRUCTURE */}
+          <section id="sobre" className="border-b border-slate-200 bg-[#F8FAFC] py-16">
+            <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-5">
+                <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+                  <img
+                    src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80"
+                    alt="Estrutura de ensino e laboratórios"
+                    loading="lazy"
+                    className="h-72 w-full object-cover"
+                  />
+                </div>
+              </div>
+              <div className="lg:col-span-7">
+                <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                  Sobre a {client.nome}
+                </span>
+                <h2 className="mt-1 text-2xl font-extrabold text-slate-950 sm:text-3xl">
+                  Infraestrutura moderna, acolhimento próximo e tecnologia a favor do aprendizado
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                  Nascemos com a missão de unir ensino humano e gestão transparente. Aqui, alunos e
+                  responsáveis acompanham frequência, notas, comunicados e financeiro sem filas na
+                  secretaria — enquanto em sala de aula priorizamos projetos reais e turmas reduzidas.
+                </p>
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {[
+                    { title: 'Salas & Laboratórios Modernos', desc: 'Espaços climatizados, coworking de estudos e equipamentos atualizados.' },
+                    { title: 'Acompanhamento Próximo', desc: 'Plantões de dúvidas semanais e retorno rápido da coordenação pedagógica.' },
+                    { title: 'Portal da Família & Aluno', desc: 'Boletim, frequência, boletos/Pix e chat direto com a secretaria.' },
+                    { title: 'Certificação Reconhecida', desc: 'Emissão digital automática com código verificável ao concluir o curso.' },
+                  ].map((item) => (
+                    <div key={item.title} className="rounded-2xl border border-slate-200/80 bg-white p-4">
+                      <div className="text-xs font-extrabold text-slate-950">{item.title}</div>
+                      <div className="mt-1 text-[11px] leading-relaxed text-slate-600">{item.desc}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
           {/* COURSES CATALOG */}
-          <section id="cursos" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <section id="cursos" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
@@ -1434,35 +1505,149 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
             </div>
           </section>
 
-          {/* METHODOLOGY STRIP */}
-          <section id="metodologia" className="border-t border-slate-200 bg-white py-14">
+          {/* FACULTY / CORPO DOCENTE */}
+          <section id="docentes" className="border-t border-slate-200 bg-white py-16">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
-              <div className="grid gap-6 md:grid-cols-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                Corpo Docente
+              </span>
+              <h2 className="mt-1 text-2xl font-extrabold text-slate-950 sm:text-3xl">
+                Professores com experiência prática de mercado e sala de aula
+              </h2>
+              <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[
-                  {
-                    title: 'Matrícula sem Burocracia',
-                    desc: 'Escolha o curso, assine o contrato digital e libere o acesso ao Portal do Aluno na hora via Pix.',
-                  },
-                  {
-                    title: 'AVA + Boletim Integrado',
-                    desc: 'Aulas gravadas, progresso automático, notas, frequência e emissão de certificado em um só lugar.',
-                  },
-                  {
-                    title: 'Gestão Escolar Completa',
-                    desc: 'Secretaria com funil de matrículas Kanban, controle de inadimplência e comunicados em massa.',
-                  },
-                ].map((b) => (
-                  <div key={b.title} className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-6">
-                    <h3 className="text-sm font-extrabold text-slate-950">{b.title}</h3>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-600">{b.desc}</p>
+                  { name: 'Prof. Ricardo Nóbrega', role: 'Coord. Tecnologia', bio: 'Mestre em Computação e arquiteto de software com 11 anos de mercado.', initials: 'RN' },
+                  { name: 'Profª. Amanda Cordeiro', role: 'Língua Inglesa', bio: 'Certificação Cambridge CELTA e especialista em inglês para carreiras.', initials: 'AC' },
+                  { name: 'Prof. Marcelo Tavares', role: 'Redação & ENEM', bio: 'Corretor especialista há 14 anos com centenas de alunos em medicina/engenharia.', initials: 'MT' },
+                  { name: 'Profª. Camila Queiroz', role: 'Gestão & Negócios', bio: 'MBA em Finanças e consultora de pequenas e médias empresas na PB.', initials: 'CQ' },
+                ].map((doc) => (
+                  <div key={doc.name} className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-5">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-sm font-extrabold text-white">
+                      {doc.initials}
+                    </div>
+                    <div className="mt-3 text-sm font-extrabold text-slate-950">{doc.name}</div>
+                    <div className="text-[11px] font-bold text-indigo-600">{doc.role}</div>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-600">{doc.bio}</p>
                   </div>
                 ))}
               </div>
             </div>
           </section>
 
-          <footer className="border-t border-slate-200 bg-slate-950 py-8 text-center text-xs text-slate-400">
-            {client.nome} · {client.endereco} · Atendimento {client.telFormatted}
+          {/* TESTIMONIALS */}
+          <section id="depoimentos" className="border-t border-slate-200 bg-[#F8FAFC] py-16">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                Quem estuda aprova
+              </span>
+              <h2 className="mt-1 text-2xl font-extrabold text-slate-950 sm:text-3xl">
+                Histórias de alunos e famílias
+              </h2>
+              <div className="mt-7 grid gap-5 md:grid-cols-3">
+                {[
+                  {
+                    quote: 'A plataforma própria facilitou demais minha rotina. Assisto às revisões gravadas no celular, acompanho minhas notas e consegui minha primeira vaga júnior antes de concluir o curso.',
+                    author: 'Lucas Andrade',
+                    role: 'Aluno · Formação Full Stack',
+                  },
+                  {
+                    quote: 'Como mãe, adoro receber os comunicados e acompanhar a frequência e os boletos direto pelo portal, sem precisar ficar ligando para a secretaria.',
+                    author: 'Patrícia Menezes',
+                    role: 'Responsável · Intensivo ENEM',
+                  },
+                  {
+                    quote: 'Fiz a matrícula online em dois minutos pelo Pix e no mesmo dia já estava assistindo às aulas de inglês técnico. Metodologia muito direta.',
+                    author: 'Felipe Vasconcelos',
+                    role: 'Aluno · Inglês para Carreira',
+                  },
+                ].map((dep) => (
+                  <div key={dep.author} className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+                    <div className="flex gap-0.5 text-amber-400">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star key={s} className="h-3.5 w-3.5 fill-amber-400" />
+                      ))}
+                    </div>
+                    <p className="mt-3 text-xs leading-relaxed text-slate-600">&ldquo;{dep.quote}&rdquo;</p>
+                    <div className="mt-4 border-t border-slate-100 pt-3">
+                      <div className="text-xs font-extrabold text-slate-950">{dep.author}</div>
+                      <div className="text-[11px] text-slate-500">{dep.role}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* FAQ */}
+          <section id="faq" className="border-t border-slate-200 bg-white py-16">
+            <div className="mx-auto max-w-3xl px-4 sm:px-6">
+              <div className="text-center">
+                <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                  Perguntas Frequentes
+                </span>
+                <h2 className="mt-1 text-2xl font-extrabold text-slate-950">Dúvidas sobre matrículas e aulas</h2>
+              </div>
+              <div className="mt-7 space-y-3">
+                {[
+                  {
+                    q: 'Como funciona a matrícula online e o acesso ao Portal do Aluno?',
+                    a: 'Basta escolher o curso, preencher seus dados e confirmar o pagamento via Pix ou cartão. Seu acesso ao AVA (aulas, boletim e secretaria) é liberado na mesma hora.',
+                  },
+                  {
+                    q: 'Os cursos oferecem certificado válido?',
+                    a: 'Sim! Ao atingir 100% de conclusão das aulas e atividades no Portal do Aluno, o certificado digital com carga horária e código de validação fica disponível para impressão imediatamente.',
+                  },
+                  {
+                    q: 'Posso acompanhar as aulas pelo celular?',
+                    a: 'Sim, todo o site institucional e o Portal do Aluno são 100% responsivos para smartphone, tablet e computador.',
+                  },
+                ].map((item) => (
+                  <details key={item.q} className="group rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                    <summary className="cursor-pointer list-none text-xs font-extrabold text-slate-950">
+                      {item.q}
+                    </summary>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-600">{item.a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* INSTITUTIONAL FOOTER */}
+          <footer className="border-t border-slate-800 bg-slate-950 py-12 text-slate-300">
+            <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 md:grid-cols-4">
+              <div className="md:col-span-2">
+                <div className="flex items-center gap-2 text-white">
+                  <GraduationCap className="h-5 w-5 text-indigo-400" />
+                  <span className="text-sm font-extrabold">{client.nome}</span>
+                </div>
+                <p className="mt-2 max-w-sm text-xs leading-relaxed text-slate-400">
+                  Instituição de ensino presencial e digital com foco em resultados, acolhimento e
+                  tecnologia educacional própria.
+                </p>
+              </div>
+              <div className="text-xs">
+                <div className="font-bold text-white">Atendimento</div>
+                <div className="mt-2 space-y-1 text-slate-400">
+                  <div>Seg a Sex · 08h às 20h</div>
+                  <div>Sábado · 08h às 13h</div>
+                  <div>WhatsApp: {client.telFormatted}</div>
+                </div>
+              </div>
+              <div className="text-xs">
+                <div className="font-bold text-white">Localização</div>
+                <div className="mt-2 space-y-1 text-slate-400">
+                  <div>{client.endereco}</div>
+                  <button
+                    type="button"
+                    onClick={() => handleQuickRole('admin')}
+                    className="mt-2 inline-block font-semibold text-indigo-400 hover:underline"
+                  >
+                    Acesso Secretaria / Gestão →
+                  </button>
+                </div>
+              </div>
+            </div>
           </footer>
         </>
       )}

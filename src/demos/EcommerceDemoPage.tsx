@@ -54,6 +54,7 @@ interface StoreProduct {
   color: string;
   badge?: string;
   accentGradient: string;
+  imageUrl?: string;
 }
 
 interface CartItem {
@@ -93,6 +94,7 @@ const INITIAL_PRODUCTS: StoreProduct[] = [
     color: 'Grafite / Off-White',
     badge: 'MAIS VENDIDO',
     accentGradient: 'from-zinc-900 via-zinc-800 to-zinc-700',
+    imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80',
   },
   {
     id: 'p-oversized',
@@ -105,6 +107,7 @@ const INITIAL_PRODUCTS: StoreProduct[] = [
     color: 'Preto Estonado',
     badge: 'NOVO',
     accentGradient: 'from-stone-800 via-stone-700 to-amber-900/70',
+    imageUrl: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80',
   },
   {
     id: 'p-backpack',
@@ -117,6 +120,7 @@ const INITIAL_PRODUCTS: StoreProduct[] = [
     sizes: ['Único'],
     color: 'Preto Matte',
     accentGradient: 'from-slate-900 via-slate-800 to-emerald-900/80',
+    imageUrl: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80',
   },
   {
     id: 'p-bottle',
@@ -128,6 +132,7 @@ const INITIAL_PRODUCTS: StoreProduct[] = [
     sizes: ['750ml'],
     color: 'Terracota',
     accentGradient: 'from-[#8C3D2B] via-[#C2593F] to-amber-700',
+    imageUrl: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=700&q=80',
   },
   {
     id: 'p-hoodie',
@@ -139,6 +144,7 @@ const INITIAL_PRODUCTS: StoreProduct[] = [
     sizes: ['P', 'M', 'G', 'GG'],
     color: 'Areia',
     accentGradient: 'from-stone-600 via-stone-500 to-stone-400',
+    imageUrl: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=80',
   },
   {
     id: 'p-earbuds',
@@ -152,6 +158,7 @@ const INITIAL_PRODUCTS: StoreProduct[] = [
     color: 'Titânio',
     badge: 'FRETE GRÁTIS',
     accentGradient: 'from-indigo-950 via-slate-900 to-zinc-800',
+    imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80',
   },
 ];
 
@@ -1028,29 +1035,74 @@ export function EcommerceDemoPage({ params, onNavigate }: EcommerceDemoPageProps
           </DemoPortalLayout>
         )
       ) : (
-        /* ==================== PUBLIC D2C STOREFRONT ==================== */
+        /* ==================== INSTITUTIONAL D2C STOREFRONT ==================== */
         <>
           <section className="border-b border-zinc-200 bg-zinc-950 py-14 text-white sm:py-20">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6">
-              <div className="max-w-2xl">
+            <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-6">
                 <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-zinc-200">
                   <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
                   <span>{client.nota} ({client.aval} avaliações verificadas) · Cupom: BEMVINDO10</span>
                 </div>
-                <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">
-                  Essenciais minimalistas com{' '}
+                <h1 className="mt-4 text-4xl font-black leading-[1.06] tracking-tight sm:text-5xl">
+                  Design essencial feito para durar, com{' '}
                   <span className="text-[#E07A5F]">entrega rápida e Pix transparente.</span>
                 </h1>
-                <p className="mt-3 text-sm text-zinc-400 sm:text-base">
-                  Escolha tamanho, calcule o frete na sacola e acompanhe cada etapa do seu pedido
-                  em tempo real. Frete grátis acima de R$ {FREE_SHIPPING_THRESHOLD}.
+                <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
+                  Na <strong>{client.nome}</strong>, criamos peças e acessórios minimalistas de
+                  produção própria, vendidos direto ao consumidor sem intermediários. Frete grátis
+                  acima de R$ {FREE_SHIPPING_THRESHOLD}.
                 </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById('catalogo-loja')?.scrollIntoView({ behavior: 'smooth' })}
+                    className="rounded-xl bg-white px-5 py-3 text-xs font-extrabold text-zinc-950 transition hover:bg-[#E07A5F] hover:text-white"
+                  >
+                    Ver Coleção 2027
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById('sobre-marca')?.scrollIntoView({ behavior: 'smooth' })}
+                    className="rounded-xl border border-white/20 px-5 py-3 text-xs font-bold text-white transition hover:border-white/50"
+                  >
+                    Sobre a Marca
+                  </button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6">
+                <div className="overflow-hidden rounded-[2rem] border border-white/10 shadow-2xl">
+                  <img
+                    src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=80"
+                    alt="Coleção editorial D2C"
+                    loading="lazy"
+                    className="h-[300px] w-full object-cover sm:h-[380px]"
+                  />
+                </div>
               </div>
             </div>
           </section>
 
+          {/* TRUST BAR */}
+          <section className="border-b border-zinc-200 bg-white py-5">
+            <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 text-xs sm:px-6 lg:grid-cols-4">
+              {[
+                { title: 'Envio em até 24h', desc: 'Para todo o Brasil com rastreio' },
+                { title: '1ª Troca Grátis (30d)', desc: 'Sem burocracia pelo seu portal' },
+                { title: 'Frete Grátis R$ 350+', desc: 'Ou cupom FRETEGRATIS' },
+                { title: 'Pix Transparente', desc: 'Aprovação instantânea e segura' },
+              ].map((b) => (
+                <div key={b.title}>
+                  <div className="font-extrabold text-zinc-950">{b.title}</div>
+                  <div className="text-[11px] text-zinc-500">{b.desc}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+
           {/* SEARCH + CATEGORY FILTERS + PRODUCT GRID */}
-          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <section id="catalogo-loja" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap gap-1.5">
                 {(['Todos', 'Tênis', 'Vestuário', 'Acessórios', 'Tech'] as ProductCategory[]).map((cat) => (
@@ -1090,11 +1142,20 @@ export function EcommerceDemoPage({ params, onNavigate }: EcommerceDemoPageProps
                     key={p.id}
                     className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-zinc-300"
                   >
-                    {/* Product Visual Tile */}
-                    <div className={`relative flex h-44 flex-col justify-between bg-gradient-to-br p-4 text-white ${p.accentGradient}`}>
-                      <div className="flex items-center justify-between">
+                    {/* Product Visual Photo + Overlay */}
+                    <div className={`relative flex h-52 flex-col justify-between overflow-hidden bg-gradient-to-br p-4 text-white ${p.accentGradient}`}>
+                      {p.imageUrl && (
+                        <img
+                          src={p.imageUrl}
+                          alt={p.name}
+                          loading="lazy"
+                          className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      )}
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/30" />
+                      <div className="relative z-10 flex items-center justify-between">
                         {p.badge ? (
-                          <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider backdrop-blur-xs">
+                          <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[10px] font-bold tracking-wider backdrop-blur-xs">
                             {p.badge}
                           </span>
                         ) : (
@@ -1104,14 +1165,14 @@ export function EcommerceDemoPage({ params, onNavigate }: EcommerceDemoPageProps
                           type="button"
                           onClick={() => toggleFavorite(p.id)}
                           aria-label="Favoritar"
-                          className="flex h-8 w-8 items-center justify-center rounded-full bg-black/25 backdrop-blur-xs transition hover:bg-black/45"
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-black/40 backdrop-blur-xs transition hover:bg-black/65"
                         >
                           <Heart className={`h-4 w-4 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-white'}`} />
                         </button>
                       </div>
-                      <div className="flex items-end justify-between">
-                        <span className="text-[11px] font-medium text-white/80">{p.color}</span>
-                        <span className="rounded-md bg-black/30 px-2 py-0.5 font-mono-tech text-[10px]">
+                      <div className="relative z-10 flex items-end justify-between">
+                        <span className="text-[11px] font-semibold text-white/95">{p.color}</span>
+                        <span className="rounded-md bg-black/50 px-2 py-0.5 font-mono-tech text-[10px] backdrop-blur-xs">
                           {p.stock} em estoque
                         </span>
                       </div>
@@ -1171,8 +1232,99 @@ export function EcommerceDemoPage({ params, onNavigate }: EcommerceDemoPageProps
             </div>
           </section>
 
-          <footer className="border-t border-zinc-200 bg-zinc-950 py-8 text-center text-xs text-zinc-400">
-            {client.nome} · {client.endereco} · {client.telFormatted}
+          {/* ABOUT BRAND / MANIFESTO */}
+          <section id="sobre-marca" className="border-t border-zinc-200 bg-white py-16">
+            <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-6">
+                <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#C2593F]">
+                  Nossa História
+                </span>
+                <h2 className="mt-1 text-2xl font-black text-zinc-950 sm:text-3xl">
+                  Menos excesso, mais qualidade em cada detalhe
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+                  A <strong>{client.nome}</strong> nasceu para oferecer básicos atemporais e
+                  acessórios funcionais com acabamento de alto padrão e preço justo — vendendo
+                  direto do nosso estoque para a sua casa, com atendimento humano e logística rápida.
+                </p>
+                <div className="mt-6 grid grid-cols-3 gap-4 border-t border-zinc-200 pt-5">
+                  <div>
+                    <div className="font-mono-tech text-xl font-black text-zinc-950">12k+</div>
+                    <div className="text-[11px] text-zinc-500">Pedidos entregues</div>
+                  </div>
+                  <div>
+                    <div className="font-mono-tech text-xl font-black text-[#C2593F]">4.9★</div>
+                    <div className="text-[11px] text-zinc-500">Nota média clientes</div>
+                  </div>
+                  <div>
+                    <div className="font-mono-tech text-xl font-black text-zinc-950">30 dias</div>
+                    <div className="text-[11px] text-zinc-500">1ª troca garantida</div>
+                  </div>
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
+                {[
+                  {
+                    quote: 'O tênis chegou em 2 dias com rastreio atualizado em cada etapa. Acabamento impecável!',
+                    author: 'Lucas Andrade',
+                    item: 'Tênis Urban Runner Knit',
+                  },
+                  {
+                    quote: 'Comprei a mochila impermeável usando o cupom BEMVINDO10 e paguei no Pix na hora. Recomendo muito.',
+                    author: 'Camila Freitas',
+                    item: 'Mochila Tech 16"',
+                  },
+                ].map((rev) => (
+                  <div key={rev.author} className="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-5">
+                    <div className="flex gap-0.5 text-amber-400">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star key={s} className="h-3.5 w-3.5 fill-amber-400" />
+                      ))}
+                    </div>
+                    <p className="mt-2.5 text-xs leading-relaxed text-zinc-600">&ldquo;{rev.quote}&rdquo;</p>
+                    <div className="mt-3 text-xs font-extrabold text-zinc-950">{rev.author}</div>
+                    <div className="text-[10px] font-semibold text-[#C2593F]">{rev.item}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* INSTITUTIONAL FOOTER */}
+          <footer className="border-t border-zinc-800 bg-zinc-950 py-12 text-zinc-300">
+            <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 md:grid-cols-4">
+              <div className="md:col-span-2">
+                <div className="flex items-center gap-2 text-white">
+                  <ShoppingBag className="h-4 w-4 text-[#E07A5F]" />
+                  <span className="text-sm font-black">{client.nome}</span>
+                </div>
+                <p className="mt-2 max-w-sm text-xs leading-relaxed text-zinc-400">
+                  Loja oficial D2C com estoque próprio, checkout Pix transparente, 1ª troca grátis
+                  e acompanhamento de pedidos em tempo real.
+                </p>
+              </div>
+              <div className="text-xs">
+                <div className="font-bold text-white">Atendimento &amp; Trocas</div>
+                <div className="mt-2 space-y-1 text-zinc-400">
+                  <div>Seg a Sex · 09h às 18h</div>
+                  <div>WhatsApp: {client.telFormatted}</div>
+                  <div>1ª troca grátis em até 30 dias</div>
+                </div>
+              </div>
+              <div className="text-xs">
+                <div className="font-bold text-white">Loja &amp; Operação</div>
+                <div className="mt-2 space-y-1 text-zinc-400">
+                  <div>{client.endereco}</div>
+                  <button
+                    type="button"
+                    onClick={() => handleQuickRole('admin')}
+                    className="mt-2 inline-block font-semibold text-[#E07A5F] hover:underline"
+                  >
+                    Acesso Painel Lojista →
+                  </button>
+                </div>
+              </div>
+            </div>
           </footer>
         </>
       )}

@@ -581,15 +581,21 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
           </button>
 
           {activeView === 'public' && (
-            <nav className="hidden items-center gap-6 text-xs font-semibold text-[#6B5A53] md:flex">
+            <nav className="hidden items-center gap-5 text-xs font-semibold text-[#6B5A53] md:flex">
+              <button type="button" onClick={() => scrollToSection('clinica')} className="hover:text-[#9E6B55]">
+                A Clínica
+              </button>
               <button type="button" onClick={() => scrollToSection('protocolos')} className="hover:text-[#9E6B55]">
-                Protocolos &amp; Pacotes
+                Protocolos
+              </button>
+              <button type="button" onClick={() => scrollToSection('especialistas')} className="hover:text-[#9E6B55]">
+                Especialistas
               </button>
               <button type="button" onClick={() => scrollToSection('resultados')} className="hover:text-[#9E6B55]">
-                Antes &amp; Depois
+                Resultados
               </button>
-              <button type="button" onClick={() => handleQuickRole('client')} className="hover:text-[#9E6B55]">
-                Meus Pacotes
+              <button type="button" onClick={() => scrollToSection('depoimentos-est')} className="hover:text-[#9E6B55]">
+                Depoimentos
               </button>
             </nav>
           )}
@@ -1062,23 +1068,24 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
           </DemoPortalLayout>
         )
       ) : (
-        /* ==================== PUBLIC AESTHETIC CLINIC SITE ==================== */
+        /* ==================== INSTITUTIONAL AESTHETIC CLINIC SITE ==================== */
         <>
-          <section className="border-b border-[#EAE2D6] py-16 sm:py-24">
+          <section className="border-b border-[#EAE2D6] py-14 sm:py-20">
             <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-7">
+              <div className="lg:col-span-6">
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#E2D6C8] bg-white px-3.5 py-1 text-xs font-semibold text-[#8C5B47]">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                   <span>
                     {client.nota} no Google ({client.aval} avaliações) · {client.bairro}
                   </span>
                 </div>
-                <h1 style={serif} className="mt-5 text-4xl font-bold leading-[1.1] tracking-tight text-[#2B211E] sm:text-5xl">
+                <h1 style={serif} className="mt-5 text-4xl font-bold leading-[1.08] tracking-tight text-[#2B211E] sm:text-5xl">
                   Estética baseada em ciência, <span className="italic text-[#9E6B55]">naturalidade</span> e cuidado.
                 </h1>
                 <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#6B5A53] sm:text-base">
-                  Agende sua avaliação ou protocolo online 24h, acompanhe o saldo de sessões dos seus
-                  pacotes e acesse sua ficha digital direto no portal da <strong>{client.nome}</strong>.
+                  Um espaço pensado para o seu bem-estar, unindo biomedicina estética de precisão,
+                  tecnologia de ponta e a praticidade de agendar sessões e acompanhar seus pacotes online
+                  em <strong>{client.nome}</strong>.
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <button
@@ -1086,42 +1093,107 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
                     onClick={() => scrollToSection('protocolos')}
                     className="rounded-full bg-[#2B211E] px-6 py-3 text-xs font-bold text-[#FAF8F5] transition hover:bg-[#8C5B47]"
                   >
-                    Ver Protocolos &amp; Pacotes
+                    Conhecer Protocolos &amp; Pacotes
                   </button>
                   <button
                     type="button"
                     onClick={() => handleQuickRole('client')}
                     className="rounded-full border border-[#D8C8B8] bg-white px-6 py-3 text-xs font-bold text-[#2B211E] transition hover:border-[#9E6B55]"
                   >
-                    Ver Meus Pacotes (7/10)
+                    Acessar Área da Cliente
                   </button>
+                </div>
+
+                <div className="mt-8 grid grid-cols-3 gap-4 border-t border-[#EAE2D6] pt-5">
+                  <div>
+                    <div style={serif} className="text-2xl font-bold text-[#2B211E]">+3.500</div>
+                    <div className="text-[11px] text-[#6B5A53]">Protocolos realizados</div>
+                  </div>
+                  <div>
+                    <div style={serif} className="text-2xl font-bold text-[#9E6B55]">ANVISA</div>
+                    <div className="text-[11px] text-[#6B5A53]">Tecnologias certificadas</div>
+                  </div>
+                  <div>
+                    <div style={serif} className="text-2xl font-bold text-[#2B211E]">8 anos</div>
+                    <div className="text-[11px] text-[#6B5A53]">Cuidando da autoestima</div>
+                  </div>
                 </div>
               </div>
 
-              <div className="lg:col-span-5">
-                <div className="rounded-[2rem] border border-[#E6DACB] bg-gradient-to-br from-[#F3EAE0] to-white p-6 shadow-lg shadow-[#8C5B47]/5">
-                  <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9E6B55]">
-                    Experiência Integrada
-                  </div>
-                  <div className="mt-4 space-y-3">
-                    {[
-                      { title: 'Agendamento Online por Sala', desc: 'Reserva sem conflito de laser, cabines e biomédicas.' },
-                      { title: 'Saldo de Pacotes Automático', desc: 'Acompanhe quantas sessões restam direto no celular.' },
-                      { title: 'Anamnese & Retorno Inteligente', desc: 'Ficha assinada e lembrete na janela ideal de manutenção.' },
-                    ].map((item) => (
-                      <div key={item.title} className="rounded-2xl bg-white/90 p-3.5 ring-1 ring-[#EAE2D6]">
-                        <div className="text-xs font-bold text-[#2B211E]">{item.title}</div>
-                        <div className="mt-0.5 text-[11px] text-[#6B5A53]">{item.desc}</div>
+              <div className="relative lg:col-span-6">
+                <div className="overflow-hidden rounded-[2.2rem] border border-[#E6DACB] shadow-xl shadow-[#8C5B47]/10">
+                  <img
+                    src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1000&q=80"
+                    alt="Cuidado facial em clínica de estética"
+                    loading="lazy"
+                    className="h-[340px] w-full object-cover sm:h-[430px]"
+                  />
+                </div>
+                <div className="mt-3 rounded-2xl border border-[#E6DACB] bg-white/95 p-4 shadow-lg backdrop-blur-md sm:absolute sm:right-5 sm:-bottom-5 sm:left-5 sm:mt-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                      <div className="font-bold text-[#2B211E]">Agendamento 24h &amp; Saldo de Pacotes</div>
+                      <div className="text-[11px] text-[#6B5A53]">
+                        Controle suas sessões de Laser, Drenagem e Harmonização direto pelo celular.
                       </div>
-                    ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setBookingModal(TREATMENTS[0])}
+                      className="rounded-full bg-[#8C5B47] px-4 py-1.5 text-[11px] font-bold text-white hover:bg-[#2B211E]"
+                    >
+                      Agendar Avaliação
+                    </button>
                   </div>
                 </div>
               </div>
             </div>
           </section>
 
+          {/* ABOUT CLINIC & TECHNOLOGIES */}
+          <section id="clinica" className="border-b border-[#EAE2D6] bg-white py-16">
+            <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-5">
+                <div className="overflow-hidden rounded-3xl border border-[#EAE2D6]">
+                  <img
+                    src="https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&fit=crop&w=900&q=80"
+                    alt="Ambiente acolhedor da clínica de estética"
+                    loading="lazy"
+                    className="h-72 w-full object-cover"
+                  />
+                </div>
+              </div>
+              <div className="lg:col-span-7">
+                <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#9E6B55]">
+                  Sobre a {client.nome}
+                </span>
+                <h2 style={serif} className="mt-1 text-2xl font-bold text-[#2B211E] sm:text-3xl">
+                  Acolhimento de spa com rigor científico e protocolos individualizados
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#6B5A53]">
+                  Cada pele tem uma história. Antes de qualquer procedimento, realizamos uma
+                  avaliação completa com ficha de anamnese digital e mapeamento facial para indicar
+                  exatamente o que traz resultado natural, seguro e duradouro.
+                </p>
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {[
+                    { title: 'Cabines Privativas & Laser', desc: 'Salas equipadas com Soprano Ice, fotobiomodulação LED e climatização.' },
+                    { title: 'Biossegurança Rigorosa', desc: 'Insumos originais rastreados por lote e protocolos certificados ANVISA.' },
+                    { title: 'Acompanhamento Pós-Sessão', desc: 'Chat direto com sua biomédica e lembretes de manutenção preventiva.' },
+                    { title: 'Transparência nos Pacotes', desc: 'Veja seu saldo de sessões usadas e restantes em tempo real no portal.' },
+                  ].map((item) => (
+                    <div key={item.title} className="rounded-2xl border border-[#EAE2D6] bg-[#FAF8F5] p-4">
+                      <div className="text-xs font-bold text-[#2B211E]">{item.title}</div>
+                      <div className="mt-1 text-[11px] leading-relaxed text-[#6B5A53]">{item.desc}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
           {/* PROTOCOLS & PACKAGES */}
-          <section id="protocolos" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <section id="protocolos" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#9E6B55]">
@@ -1202,8 +1274,36 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
             </div>
           </section>
 
+          {/* SPECIALISTS TEAM */}
+          <section id="especialistas" className="border-t border-[#EAE2D6] bg-white py-16">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#9E6B55]">
+                Corpo Clínico
+              </span>
+              <h2 style={serif} className="mt-1 text-2xl font-bold text-[#2B211E] sm:text-3xl">
+                Especialistas dedicadas à sua segurança e naturalidade
+              </h2>
+              <div className="mt-7 grid gap-5 md:grid-cols-3">
+                {[
+                  { name: 'Dra. Larissa Monteiro', reg: 'CRBM-2 4812 · Biomédica Esteta', bio: 'Especialista em harmonização facial natural, toxina preventiva e protocolos a laser.', initials: 'LM' },
+                  { name: 'Est. Camila Duarte', reg: 'Esteticista & Cosmetóloga', bio: 'Foco em tratamento de melasma, revitalização cutânea e limpeza de pele com LED.', initials: 'CD' },
+                  { name: 'Est. Juliana Paiva', reg: 'Especialista Corporal', bio: 'Habilitada no método Renata França, pós-operatório e modelagem corporal segura.', initials: 'JP' },
+                ].map((sp) => (
+                  <div key={sp.name} className="rounded-3xl border border-[#EAE2D6] bg-[#FAF8F5] p-6">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#8C5B47] text-sm font-bold text-white">
+                      {sp.initials}
+                    </div>
+                    <div style={serif} className="mt-3 text-base font-bold text-[#2B211E]">{sp.name}</div>
+                    <div className="text-[11px] font-bold text-[#9E6B55]">{sp.reg}</div>
+                    <p className="mt-2 text-xs leading-relaxed text-[#6B5A53]">{sp.bio}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
           {/* INTERACTIVE BEFORE & AFTER PROTOCOL COMPARATOR */}
-          <section id="resultados" className="border-t border-[#EAE2D6] bg-white py-14">
+          <section id="resultados" className="border-t border-[#EAE2D6] bg-[#FAF8F5] py-16">
             <div className="mx-auto max-w-4xl px-4 sm:px-6">
               <div className="text-center">
                 <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#9E6B55]">
@@ -1217,7 +1317,7 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
                 </p>
               </div>
 
-              <div className="mt-6 rounded-3xl border border-[#EAE2D6] bg-[#FAF8F5] p-6">
+              <div className="mt-6 rounded-3xl border border-[#EAE2D6] bg-white p-6">
                 <div className="relative h-44 overflow-hidden rounded-2xl border border-[#E2D6C8]">
                   <div className="absolute inset-0 flex items-center justify-end bg-gradient-to-r from-[#EBDCD0] to-[#D9B8A3] px-6 text-right">
                     <div>
@@ -1263,8 +1363,84 @@ export function EsteticaDemoPage({ params, onNavigate }: EsteticaDemoPageProps) 
             </div>
           </section>
 
-          <footer className="border-t border-[#EAE2D6] bg-[#2B211E] py-8 text-center text-xs text-[#D5C7BC]">
-            {client.nome} · {client.endereco} · {client.telFormatted}
+          {/* TESTIMONIALS */}
+          <section id="depoimentos-est" className="border-t border-[#EAE2D6] bg-white py-16">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="text-center">
+                <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#9E6B55]">
+                  Avaliações Reais
+                </span>
+                <h2 style={serif} className="mt-1 text-2xl font-bold text-[#2B211E] sm:text-3xl">
+                  O que dizem nossas pacientes
+                </h2>
+              </div>
+              <div className="mt-7 grid gap-5 md:grid-cols-3">
+                {[
+                  {
+                    quote: 'Ambiente impecável e atendimento super humano. Amo poder acompanhar quantas sessões faltam no meu pacote de laser e remarcar pelo portal sem burocracia.',
+                    author: 'Mariana Alencar',
+                    proc: 'Pacote Depilação a Laser',
+                  },
+                  {
+                    quote: 'Fiz toxina preventiva com a Dra. Larissa e o resultado ficou extremamente natural. O lembrete de retorno e o pós-procedimento pelo chat fazem toda a diferença.',
+                    author: 'Fernanda Nóbrega',
+                    proc: 'Harmonização Preventiva',
+                  },
+                  {
+                    quote: 'A limpeza de pele com LED transformou a textura do meu rosto. A ficha de anamnese digital já estava preenchida quando cheguei — atendimento pontualíssimo.',
+                    author: 'Carolina Medeiros',
+                    proc: 'Protocolo Facial LED',
+                  },
+                ].map((dep) => (
+                  <div key={dep.author} className="rounded-3xl border border-[#EAE2D6] bg-[#FAF8F5] p-6">
+                    <div className="flex gap-0.5 text-amber-400">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star key={s} className="h-3.5 w-3.5 fill-amber-400" />
+                      ))}
+                    </div>
+                    <p className="mt-3 text-xs leading-relaxed text-[#6B5A53]">&ldquo;{dep.quote}&rdquo;</p>
+                    <div className="mt-4 border-t border-[#EAE2D6] pt-3">
+                      <div className="text-xs font-bold text-[#2B211E]">{dep.author}</div>
+                      <div className="text-[11px] text-[#9E6B55]">{dep.proc}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* INSTITUTIONAL FOOTER */}
+          <footer className="border-t border-[#3E302B] bg-[#2B211E] py-12 text-[#D5C7BC]">
+            <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 md:grid-cols-4">
+              <div className="md:col-span-2">
+                <div style={serif} className="text-lg font-bold text-white">{client.nome}</div>
+                <p className="mt-2 max-w-sm text-xs leading-relaxed text-[#BFAEA2]">
+                  Clínica de estética avançada, harmonização natural e protocolos corporais com
+                  agendamento online e acompanhamento digital personalizado.
+                </p>
+              </div>
+              <div className="text-xs">
+                <div className="font-bold text-white">Horários</div>
+                <div className="mt-2 space-y-1 text-[#BFAEA2]">
+                  <div>Seg a Sex · 09h às 19h</div>
+                  <div>Sábado · 09h às 14h</div>
+                  <div>WhatsApp: {client.telFormatted}</div>
+                </div>
+              </div>
+              <div className="text-xs">
+                <div className="font-bold text-white">Endereço</div>
+                <div className="mt-2 space-y-1 text-[#BFAEA2]">
+                  <div>{client.endereco}</div>
+                  <button
+                    type="button"
+                    onClick={() => handleQuickRole('admin')}
+                    className="mt-2 inline-block font-semibold text-[#E5C1A8] hover:underline"
+                  >
+                    Acesso Gestão Clínica →
+                  </button>
+                </div>
+              </div>
+            </div>
           </footer>
         </>
       )}
