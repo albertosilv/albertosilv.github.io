@@ -7,7 +7,9 @@ import {
   Crown,
   Database,
   ExternalLink,
+  Flower2,
   Globe,
+  GraduationCap,
   Layout,
   MessageCircle,
   Monitor,
@@ -20,6 +22,7 @@ import {
   Smartphone,
   Sparkles,
   Stethoscope,
+  Store,
   UtensilsCrossed,
   Workflow,
 } from 'lucide-react';
@@ -44,6 +47,33 @@ const DEMO_SHOWCASE: {
   features: string[];
   icon: typeof Sparkles;
 }[] = [
+  {
+    route: '/demo/escola',
+    kind: 'web',
+    title: 'Escolas & Cursos Online (AVA)',
+    tag: 'Web + Mobile',
+    desc: 'Vitrine de cursos com matrícula online via Pix, Portal do Aluno (player de aulas, progresso, boletim e certificado) e Secretaria com Kanban arrastável de matrículas.',
+    features: ['Player AVA + Certificado', 'Funil Kanban Drag & Drop', 'Boletim & Pix'],
+    icon: GraduationCap,
+  },
+  {
+    route: '/demo/estetica',
+    kind: 'web',
+    title: 'Clínica de Estética & Harmonização',
+    tag: 'Web + Mobile',
+    desc: 'Protocolos e pacotes de sessões com comparador Antes & Depois, área da cliente com saldo de sessões e anamnese digital, agenda por sala/equipamento e alertas de retorno.',
+    features: ['Saldo de Pacotes', 'Agenda por Sala/Laser', 'Anamnese & CRM Retorno'],
+    icon: Flower2,
+  },
+  {
+    route: '/demo/ecommerce',
+    kind: 'web',
+    title: 'E-commerce Moderno D2C',
+    tag: 'Web + Mobile',
+    desc: 'Loja virtual com variações de tamanho/cor, barra dinâmica de frete grátis, cupom, checkout Pix transparente, rastreio do cliente e Kanban arrastável de pedidos no painel lojista.',
+    features: ['Checkout Pix + Frete', 'Kanban de Pedidos', 'Estoque & Recuperação'],
+    icon: Store,
+  },
   {
     route: '/demo/buffet',
     kind: 'web',

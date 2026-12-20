@@ -13,6 +13,9 @@ export type RoutePath =
   | '/demo/juridico'
   | '/demo/imobiliaria'
   | '/demo/restaurante'
+  | '/demo/escola'
+  | '/demo/estetica'
+  | '/demo/ecommerce'
   | '/demo/app-delivery'
   | '/demo/app-fidelidade'
   | '/prospeccao';
@@ -30,6 +33,9 @@ const VALID_ROUTES: RoutePath[] = [
   '/demo/juridico',
   '/demo/imobiliaria',
   '/demo/restaurante',
+  '/demo/escola',
+  '/demo/estetica',
+  '/demo/ecommerce',
   '/demo/app-delivery',
   '/demo/app-fidelidade',
   '/prospeccao',

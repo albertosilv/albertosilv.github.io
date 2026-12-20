@@ -17,7 +17,17 @@ interface ProspeccaoPageProps {
   onNavigate: (to: RoutePath, query?: Record<string, string>) => void;
 }
 
-type NicheKey = 'buffet' | 'odonto' | 'vet' | 'barbearia' | 'juridico' | 'imobiliaria' | 'restaurante';
+type NicheKey =
+  | 'buffet'
+  | 'odonto'
+  | 'vet'
+  | 'barbearia'
+  | 'juridico'
+  | 'imobiliaria'
+  | 'restaurante'
+  | 'escola'
+  | 'estetica'
+  | 'ecommerce';
 type ContactStatus = 'novo' | 'contatado' | 'respondeu' | 'fechado';
 type MessageMode = 'inicial' | 'followup3' | 'followup7';
 
@@ -72,6 +82,21 @@ const NICHE_META: Record<
     label: 'Restaurante & Delivery',
     route: '/demo/restaurante',
     hook: 'com cardápio digital rápido, sacola de delivery sem taxas de marketplace (pedido já chega estruturado no WhatsApp) e sistema de reserva de mesa online',
+  },
+  escola: {
+    label: 'Escolas & Cursos',
+    route: '/demo/escola',
+    hook: 'com matrícula online em 2 minutos via Pix, Portal do Aluno (aulas em vídeo, progresso, boletim e certificado) e painel da secretaria com funil de matrículas',
+  },
+  estetica: {
+    label: 'Clínica de Estética',
+    route: '/demo/estetica',
+    hook: 'com agendamento online por sala/equipamento, área da cliente com saldo de sessões de pacotes, ficha de anamnese digital e alertas de retorno',
+  },
+  ecommerce: {
+    label: 'E-commerce D2C',
+    route: '/demo/ecommerce',
+    hook: 'com loja rápida mobile-first, barra de frete grátis, cupom, checkout Pix transparente, rastreio para o cliente e gestão de pedidos em Kanban',
   },
 };
 

@@ -34,6 +34,15 @@ const ImobiliariaDemoPage = lazy(() =>
 const RestauranteDemoPage = lazy(() =>
   import('./demos/RestauranteDemoPage').then((m) => ({ default: m.RestauranteDemoPage })),
 );
+const EscolaDemoPage = lazy(() =>
+  import('./demos/EscolaDemoPage').then((m) => ({ default: m.EscolaDemoPage })),
+);
+const EsteticaDemoPage = lazy(() =>
+  import('./demos/EsteticaDemoPage').then((m) => ({ default: m.EsteticaDemoPage })),
+);
+const EcommerceDemoPage = lazy(() =>
+  import('./demos/EcommerceDemoPage').then((m) => ({ default: m.EcommerceDemoPage })),
+);
 const AppDeliveryDemoPage = lazy(() =>
   import('./demos/AppDeliveryDemoPage').then((m) => ({ default: m.AppDeliveryDemoPage })),
 );
@@ -164,6 +173,36 @@ export function App() {
             onNavigate={navigate}
           >
             <RestauranteDemoPage params={params} onNavigate={navigate} />
+          </DemoViewportShell>
+        )}
+        {route === '/demo/escola' && (
+          <DemoViewportShell
+            route={route}
+            params={params}
+            title="Escolas & Cursos Online"
+            onNavigate={navigate}
+          >
+            <EscolaDemoPage params={params} onNavigate={navigate} />
+          </DemoViewportShell>
+        )}
+        {route === '/demo/estetica' && (
+          <DemoViewportShell
+            route={route}
+            params={params}
+            title="Clínica de Estética"
+            onNavigate={navigate}
+          >
+            <EsteticaDemoPage params={params} onNavigate={navigate} />
+          </DemoViewportShell>
+        )}
+        {route === '/demo/ecommerce' && (
+          <DemoViewportShell
+            route={route}
+            params={params}
+            title="E-commerce Moderno D2C"
+            onNavigate={navigate}
+          >
+            <EcommerceDemoPage params={params} onNavigate={navigate} />
           </DemoViewportShell>
         )}
         {route === '/demo/app-delivery' && (
