@@ -1294,9 +1294,9 @@ export function EscolaDemoPage({ params, onNavigate }: EscolaDemoPageProps) {
             <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6">
                 <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1 text-xs font-bold text-indigo-700">
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                  <GraduationCap className="h-3.5 w-3.5" />
                   <span>
-                    {client.nota} Google ({client.aval} avaliações) · Matrículas Abertas 2027
+                    MATRÍCULAS ABERTAS 2027 · PRESENCIAL &amp; DIGITAL
                   </span>
                 </div>
                 <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl">

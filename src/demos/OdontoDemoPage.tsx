@@ -843,10 +843,9 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
         <>
           {/* CENTERED EDITORIAL HERO + PANORAMIC PHOTO BELOW */}
           <section className="mx-auto max-w-5xl px-5 pt-16 pb-12 text-center sm:px-8 sm:pt-24">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#DFD8CA] bg-white px-4 py-1.5 text-xs font-medium text-stone-600">
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#DFD8CA] bg-white px-4 py-1.5 text-xs font-semibold tracking-wide text-[#2E473B]">
               <span>
-                {client.nota} no Google ({client.aval} avaliações) · {client.bairro}
+                ODONTOLOGIA DIGITAL &amp; ESTÉTICA · {client.bairro.toUpperCase()}
               </span>
             </div>
 
@@ -892,9 +891,9 @@ export function OdontoDemoPage({ params, onNavigate }: OdontoDemoPageProps) {
             <div className="mt-10 grid grid-cols-3 divide-x divide-[#DFD8CA] border-y border-[#DFD8CA] py-6 text-center">
               <div>
                 <div style={serif} className="text-2xl font-semibold text-[#2E473B] sm:text-3xl">
-                  {client.nota}★
+                  10+ anos
                 </div>
-                <div className="mt-1 text-xs text-stone-500">{client.aval} pacientes</div>
+                <div className="mt-1 text-xs text-stone-500">Excelência clínica</div>
               </div>
               <div>
                 <div style={serif} className="text-2xl font-semibold text-[#1F2421] sm:text-3xl">

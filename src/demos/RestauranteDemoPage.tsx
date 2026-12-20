@@ -14,7 +14,6 @@ import {
   Pizza,
   Plus,
   ShoppingBag,
-  Star,
   Trash2,
   Truck,
   Users,
@@ -754,9 +753,9 @@ export function RestauranteDemoPage({ params, onNavigate }: RestauranteDemoPageP
           )}
 
           <div className="mt-7 flex flex-wrap items-center gap-5 text-xs text-[#E5D5C5]">
-            <span className="inline-flex items-center gap-1">
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-              {client.nota} ({client.aval} avaliações)
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-amber-400" />
+              Entrega própria em 30–45 min · Sem taxas de app
             </span>
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5" />

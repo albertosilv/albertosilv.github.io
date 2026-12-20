@@ -961,9 +961,9 @@ export function VetDemoPage({ params, onNavigate }: VetDemoPageProps) {
               <div className="flex flex-col justify-between rounded-[2rem] bg-[#1E1B4B] p-8 text-white shadow-xl shadow-indigo-950/15 sm:p-12 lg:col-span-7">
                 <div>
                   <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-indigo-200">
-                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                    <PawPrint className="h-3.5 w-3.5 text-orange-300" />
                     <span>
-                      {client.nota} no Google ({client.aval} tutores) · {client.bairro}
+                      HOSPITAL VETERINÁRIO 24H &amp; BANHO E TOSA · {client.bairro}
                     </span>
                   </div>
 

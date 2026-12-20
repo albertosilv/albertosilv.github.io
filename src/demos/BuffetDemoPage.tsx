@@ -13,7 +13,6 @@ import {
   Phone,
   Plus,
   QrCode,
-  Star,
   Users,
   X,
 } from 'lucide-react';
@@ -745,9 +744,8 @@ export function BuffetDemoPage({ params, onNavigate }: BuffetDemoPageProps) {
 
         <div className="relative mx-auto max-w-3xl">
           <div className="inline-flex items-center gap-2 border-y border-amber-300/40 px-5 py-1.5 text-[11px] uppercase tracking-[0.25em] text-amber-200">
-            <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
             <span>
-              {client.nota} no Google ({client.aval} avaliações)
+              CASA DE RECEPÇÕES &amp; ALTA GASTRONOMIA · {client.bairro}
             </span>
           </div>
 

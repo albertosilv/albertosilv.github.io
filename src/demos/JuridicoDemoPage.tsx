@@ -1038,10 +1038,10 @@ export function JuridicoDemoPage({ params, onNavigate }: JuridicoDemoPageProps) 
                 </div>
                 <div className="border-b border-white/10 pb-4">
                   <div className="font-serif text-3xl font-semibold text-[#E2C285]">
-                    {client.nota} ★
+                    +1.200
                   </div>
                   <div className="mt-1 text-xs text-slate-300">
-                    {client.aval} avaliações verificadas
+                    Empresas e clientes assessorados
                   </div>
                 </div>
                 <div className="pt-1">

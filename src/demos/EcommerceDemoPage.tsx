@@ -1041,8 +1041,7 @@ export function EcommerceDemoPage({ params, onNavigate }: EcommerceDemoPageProps
             <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6">
                 <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-zinc-200">
-                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                  <span>{client.nota} ({client.aval} avaliações verificadas) · Cupom: BEMVINDO10</span>
+                  <span>NOVA COLEÇÃO 2027 · CUPOM: BEMVINDO10</span>
                 </div>
                 <h1 className="mt-4 text-4xl font-black leading-[1.06] tracking-tight sm:text-5xl">
                   Design essencial feito para durar, com{' '}

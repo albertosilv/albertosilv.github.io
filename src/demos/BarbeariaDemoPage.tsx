@@ -17,7 +17,6 @@ import {
   Plus,
   Scissors,
   ShoppingBag,
-  Star,
   User,
   Users,
   X,
@@ -982,9 +981,9 @@ export function BarbeariaDemoPage({ params, onNavigate }: BarbeariaDemoPageProps
               <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-7 lg:border-r lg:border-zinc-800 lg:py-16">
                 <div>
                   <div className="inline-flex items-center gap-2 border border-yellow-500/40 bg-yellow-500/10 px-3 py-1 font-mono-tech text-[11px] uppercase tracking-wider text-yellow-400">
-                    <Star className="h-3 w-3 fill-yellow-400" />
+                    <Scissors className="h-3 w-3" />
                     <span>
-                      {client.nota} GOOGLE ({client.aval} AVALIAÇÕES) · {client.bairro}
+                      BARBEARIA CLÁSSICA &amp; CLUBE · {client.bairro}
                     </span>
                   </div>
 
