@@ -101,6 +101,58 @@ const NICHE_META: Record<
 };
 
 const ALL_LEADS: LeadPreset[] = [
+  // ================= LOTE NOVOS NICHOS (+45 NOVOS — ESCOLAS, ESTÉTICA & E-COMMERCE — CG & JP — 100% WHATSAPP) =================
+  // Clínicas de Estética & Harmonização (15)
+  { id: 'est-1', niche: 'estetica', nome: 'Clínica de Estética Gadelha', bairro: 'Miramar', cidade: 'João Pessoa - PB', nota: '5.0', aval: '1.219', tel: '83996073075', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'est-2', niche: 'estetica', nome: 'Biomedicali Clínica de Estética Avançada', bairro: 'Miramar', cidade: 'João Pessoa - PB', nota: '5.0', aval: '235', tel: '83986408974', situacao: 'Só Linktree', defaultStatus: 'novo' },
+  { id: 'est-3', niche: 'estetica', nome: 'Dra. Estrias Campina Grande', bairro: 'Catolé', cidade: 'Campina Grande - PB', nota: '4.8', aval: '150', tel: '83994125207', situacao: 'Só WhatsApp', defaultStatus: 'novo' },
+  { id: 'est-4', niche: 'estetica', nome: "D'LUMINA Estética Avançada", bairro: 'Aeroclube', cidade: 'João Pessoa - PB', nota: '4.9', aval: '132', tel: '83996770125', situacao: 'Só Linktree', defaultStatus: 'novo' },
+  { id: 'est-5', niche: 'estetica', nome: 'Cia do Pelo Depilação e Estética', bairro: 'Manaíra', cidade: 'João Pessoa - PB', nota: '5.0', aval: '57', tel: '83987217308', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'est-6', niche: 'estetica', nome: 'Allure Harmonização Facial', bairro: 'Manaíra', cidade: 'João Pessoa - PB', nota: '5.0', aval: '46', tel: '83988539507', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'est-7', niche: 'estetica', nome: "Espaço D'Corpo e Face Clínica", bairro: 'Catolé', cidade: 'Campina Grande - PB', nota: '4.9', aval: '39', tel: '83988014969', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'est-8', niche: 'estetica', nome: 'Instituto Plena Harmonização Facial', bairro: 'Manaíra', cidade: 'João Pessoa - PB', nota: '5.0', aval: '33', tel: '83981059525', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'est-9', niche: 'estetica', nome: 'Kathyenne Morais Estética Avançada', bairro: 'Estação Velha', cidade: 'Campina Grande - PB', nota: '5.0', aval: '27', tel: '83988767413', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'est-10', niche: 'estetica', nome: 'Clínica Dra. Dafne Imperiano', bairro: 'José Pinheiro', cidade: 'Campina Grande - PB', nota: '5.0', aval: '25', tel: '83996077599', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'est-11', niche: 'estetica', nome: 'Centro Médico Estético Renove-se', bairro: 'Jardim Tavares', cidade: 'Campina Grande - PB', nota: '4.5', aval: '21', tel: '83981539880', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'est-12', niche: 'estetica', nome: 'Dra. Priscila Santtos Estética', bairro: 'Prata', cidade: 'Campina Grande - PB', nota: '5.0', aval: '19', tel: '83999320255', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'est-13', niche: 'estetica', nome: 'Dra. Luana Macêdo Harmonização', bairro: 'Torre', cidade: 'João Pessoa - PB', nota: '5.0', aval: '16', tel: '83991386767', situacao: 'Só Linktree', defaultStatus: 'novo' },
+  { id: 'est-14', niche: 'estetica', nome: 'Luana Serra Estética', bairro: 'São José', cidade: 'Campina Grande - PB', nota: '5.0', aval: '12', tel: '83999643089', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'est-15', niche: 'estetica', nome: 'Dra. Carolina Bandeira Harmonização', bairro: 'Tambauzinho', cidade: 'João Pessoa - PB', nota: '5.0', aval: '9', tel: '83988382000', situacao: 'Sem site', defaultStatus: 'novo' },
+
+  // Escolas & Cursos (15)
+  { id: 'esc-1', niche: 'escola', nome: 'World Soft Cursos', bairro: 'Mangabeira', cidade: 'João Pessoa - PB', nota: '4.9', aval: '103', tel: '83987736624', situacao: 'Só WhatsApp', defaultStatus: 'novo' },
+  { id: 'esc-2', niche: 'escola', nome: 'Matrix Centro de Treinamento', bairro: 'Centro', cidade: 'João Pessoa - PB', nota: '5.0', aval: '102', tel: '83987068054', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'esc-3', niche: 'escola', nome: 'Instituto Técnico ITAN', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '4.7', aval: '66', tel: '83998940098', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'esc-4', niche: 'escola', nome: 'Luana Borborema Acompanhamento Pedagógico', bairro: 'Jardim Tavares', cidade: 'Campina Grande - PB', nota: '5.0', aval: '60', tel: '83998341537', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'esc-5', niche: 'escola', nome: 'Escola EDC - Excel das Coisas', bairro: 'Centro', cidade: 'João Pessoa - PB', nota: '4.8', aval: '59', tel: '83998004574', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'esc-6', niche: 'escola', nome: 'TEC Cursos Profissionalizantes', bairro: 'Centro', cidade: 'João Pessoa - PB', nota: '4.9', aval: '58', tel: '83991351061', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'esc-7', niche: 'escola', nome: 'SIA Idiomas - Escola de Inglês', bairro: 'Brisamar', cidade: 'João Pessoa - PB', nota: '5.0', aval: '51', tel: '83988034377', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'esc-8', niche: 'escola', nome: 'Ronaebson Matemática Criativa', bairro: 'Miramar', cidade: 'João Pessoa - PB', nota: '5.0', aval: '35', tel: '83996781613', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'esc-9', niche: 'escola', nome: 'Centro de Idiomas Mariane Telles', bairro: 'Tambauzinho', cidade: 'João Pessoa - PB', nota: '5.0', aval: '31', tel: '83991243113', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'esc-10', niche: 'escola', nome: 'IVSON Estudos Dirigidos', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '4.9', aval: '27', tel: '83986102162', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'esc-11', niche: 'escola', nome: 'Nave Curso', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '4.5', aval: '17', tel: '83998108600', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'esc-12', niche: 'escola', nome: 'RK Matemática Pré-ENEM', bairro: 'Estados', cidade: 'João Pessoa - PB', nota: '5.0', aval: '14', tel: '83988563464', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'esc-13', niche: 'escola', nome: 'Aprova Med', bairro: 'Miramar', cidade: 'João Pessoa - PB', nota: '4.6', aval: '14', tel: '83987953756', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'esc-14', niche: 'escola', nome: 'MedWay Campina Grande', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '4.7', aval: '12', tel: '83996540324', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'esc-15', niche: 'escola', nome: 'Reforço Escolar ACOMPEDCG', bairro: 'Itararé', cidade: 'Campina Grande - PB', nota: '5.0', aval: '6', tel: '83986329856', situacao: 'Sem site', defaultStatus: 'novo' },
+
+  // Lojas / E-commerce D2C (15)
+  { id: 'eco-1', niche: 'ecommerce', nome: 'Sua Loja Moda Feminina', bairro: 'Cristo Redentor', cidade: 'João Pessoa - PB', nota: '4.9', aval: '195', tel: '83996236245', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'eco-2', niche: 'ecommerce', nome: 'Bella Jú Concept', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '5.0', aval: '182', tel: '83999038441', situacao: 'Só WhatsApp', defaultStatus: 'novo' },
+  { id: 'eco-3', niche: 'ecommerce', nome: 'Bello Modas e Acessórios', bairro: 'Bessa', cidade: 'João Pessoa - PB', nota: '4.4', aval: '152', tel: '83987032068', situacao: 'Só Linktree', defaultStatus: 'novo' },
+  { id: 'eco-4', niche: 'ecommerce', nome: 'Bella Moça Moda Feminina', bairro: 'Manaíra', cidade: 'João Pessoa - PB', nota: '4.8', aval: '68', tel: '83998169993', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'eco-5', niche: 'ecommerce', nome: 'La Bella Make e Acessórios', bairro: 'Centro', cidade: 'João Pessoa - PB', nota: '4.9', aval: '47', tel: '83999873701', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'eco-6', niche: 'ecommerce', nome: 'ZAHA Jóias Prata 925', bairro: 'Sandra Cavalcante', cidade: 'Campina Grande - PB', nota: '4.6', aval: '28', tel: '83987633925', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'eco-7', niche: 'ecommerce', nome: 'Cheia de Charme Cosméticos', bairro: 'Manaíra', cidade: 'João Pessoa - PB', nota: '5.0', aval: '27', tel: '83991627896', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'eco-8', niche: 'ecommerce', nome: 'Lamoriê Acessórios', bairro: 'José Pinheiro', cidade: 'Campina Grande - PB', nota: '5.0', aval: '18', tel: '83993360188', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'eco-9', niche: 'ecommerce', nome: 'Je Store Moda Feminina', bairro: 'Cuiá', cidade: 'João Pessoa - PB', nota: '5.0', aval: '16', tel: '83999849184', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'eco-10', niche: 'ecommerce', nome: 'Kauzei Moda Praia', bairro: 'Manaíra', cidade: 'João Pessoa - PB', nota: '4.9', aval: '16', tel: '83988994998', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'eco-11', niche: 'ecommerce', nome: 'Linda Lira Moda Feminina', bairro: 'Manaíra', cidade: 'João Pessoa - PB', nota: '5.0', aval: '15', tel: '83996401434', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'eco-12', niche: 'ecommerce', nome: 'LIVLA Moda Feminina', bairro: 'Catolé', cidade: 'Campina Grande - PB', nota: '4.7', aval: '12', tel: '83991737318', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'eco-13', niche: 'ecommerce', nome: 'Closet da Flora', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '5.0', aval: '10', tel: '83996397366', situacao: 'Só Instagram', defaultStatus: 'novo' },
+  { id: 'eco-14', niche: 'ecommerce', nome: 'Liz SemiJoias', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '5.0', aval: '7', tel: '83991750636', situacao: 'Sem site', defaultStatus: 'novo' },
+  { id: 'eco-15', niche: 'ecommerce', nome: 'Blessen Semijoias', bairro: 'Centro', cidade: 'Campina Grande - PB', nota: '5.0', aval: '7', tel: '83998651203', situacao: 'Só Instagram', defaultStatus: 'novo' },
+
   // ================= LOTE EXPANSÃO (+52 NOVOS — CG, JP & CABEDELO — 100% CELULAR WHATSAPP) =================
   // Restaurantes & Deliveries (10)
   { id: 'exp-r1', niche: 'restaurante', nome: 'Maria Pimenta Pizzaria', bairro: 'Aeroclube', cidade: 'João Pessoa - PB', nota: '4.4', aval: '2.027', tel: '83991190909', situacao: 'Só Instagram', defaultStatus: 'novo' },
